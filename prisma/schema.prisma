@@ -1,0 +1,91 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String
+  bio       String?
+  avatarUrl String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  projects  CraftProject[]
+  likes     Like[]
+  comments  Comment[]
+}
+
+model CraftProject {
+  id          String   @id @default(cuid())
+  title       String
+  description String
+  category    String
+  mediaUrls   String   @default("[]")
+  authorId    String
+  author      User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  materials   Material[]
+  tools       Tool[]
+  steps       Step[]
+  likes       Like[]
+  comments    Comment[]
+
+  @@index([authorId])
+  @@index([category])
+}
+
+model Material {
+  id        String       @id @default(cuid())
+  name      String
+  quantity  String
+  project   CraftProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId String
+}
+
+model Tool {
+  id        String       @id @default(cuid())
+  name      String
+  project   CraftProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId String
+}
+
+model Step {
+  id          String       @id @default(cuid())
+  order       Int
+  description String
+  imageUrl    String?
+  project     CraftProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId   String
+
+  @@index([projectId, order])
+}
+
+model Like {
+  id        String       @id @default(cuid())
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  project   CraftProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId String
+  createdAt DateTime     @default(now())
+
+  @@unique([userId, projectId])
+}
+
+model Comment {
+  id        String       @id @default(cuid())
+  content   String
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  project   CraftProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId String
+  createdAt DateTime     @default(now())
+}

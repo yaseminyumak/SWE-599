@@ -1,0 +1,85 @@
+"use client";
+
+
+import { Suspense } from "react";
+import { useEffect, useState } from "react";
+import { useParams, useRouter } from "next/navigation";
+import { useAuth } from "@/components/AuthProvider";
+import { ProjectForm, ProjectFormValues } from "@/components/project/ProjectForm";
+
+function EditProjectPage() {
+  const params = useParams<{ id: string }>();
+  const id = params.id;
+  const router = useRouter();
+  const { user, loading: authLoading } = useAuth();
+  const [initial, setInitial] = useState<Partial<ProjectFormValues> | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (authLoading) return;
+    if (!user) {
+      router.push("/login");
+      return;
+    }
+    fetch(`/api/projects/${id}`)
+      .then((r) => r.json())
+      .then((data) => {
+        const p = data.project;
+        if (!p || p.author.id !== user.id) {
+          router.push(`/projects/${id}`);
+          return;
+        }
+        let media: string[] = [];
+        try {
+          media = JSON.parse(p.mediaUrls || "[]");
+        } catch {
+          media = [];
+        }
+        setInitial({
+          title: p.title,
+          description: p.description,
+          category: p.category,
+          mediaUrls: media,
+          materials: p.materials.map((m: { name: string; quantity: string }) => ({
+            name: m.name,
+            quantity: m.quantity,
+          })),
+          tools: p.tools.map((t: { name: string }) => ({ name: t.name })),
+          steps: p.steps.map((s: { order: number; description: string; imageUrl?: string | null }) => ({
+            order: s.order,
+            description: s.description,
+            imageUrl: s.imageUrl ?? "",
+          })),
+        });
+        setLoading(false);
+      });
+  }, [authLoading, user, id, router]);
+
+  if (authLoading || loading || !initial) return <p className="text-gray-500">Loading...</p>;
+
+  const submit = async (values: ProjectFormValues) => {
+    const res = await fetch(`/api/projects/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(values),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error ?? "Failed to update");
+    router.push(`/projects/${id}`);
+  };
+
+  return (
+    <div className="mx-auto max-w-2xl">
+      <h1 className="mb-4 text-2xl font-bold">Edit project</h1>
+      <ProjectForm initial={initial} onSubmit={submit} submitLabel="Save changes" />
+    </div>
+  );
+}
+
+export default function EditProjectPageWrapper() {
+  return (
+    <Suspense fallback={<p className="text-gray-500">Loading...</p>}>
+      <EditProjectPage />
+    </Suspense>
+  );
+}
