@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Input";
-import { CATEGORIES } from "@/lib/utils";
+import { CATEGORIES, getCategoryLabel } from "@/lib/utils";
 
 type Material = { name: string; quantity: string };
 type Tool = { name: string };
@@ -33,7 +33,7 @@ export function ProjectForm({
   const router = useRouter();
   const [title, setTitle] = useState(initial?.title ?? "");
   const [description, setDescription] = useState(initial?.description ?? "");
-  const [category, setCategory] = useState(initial?.category ?? "other");
+  const [category, setCategory] = useState(initial?.category ?? CATEGORIES[0].value);
   const [mediaText, setMediaText] = useState((initial?.mediaUrls ?? []).join("\n"));
   const [materials, setMaterials] = useState<Material[]>(initial?.materials ?? []);
   const [tools, setTools] = useState<Tool[]>(initial?.tools ?? []);
@@ -95,7 +95,7 @@ export function ProjectForm({
     try {
       await onSubmit(values);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed");
+      setError(err instanceof Error ? err.message : "İşlem tamamlanamadı.");
     } finally {
       setLoading(false);
     }
@@ -104,25 +104,32 @@ export function ProjectForm({
   return (
     <form onSubmit={submit} className="space-y-6">
       <div className="space-y-2">
-        <label className="text-sm font-medium">Title</label>
-        <Input value={title} onChange={(e) => setTitle(e.target.value)} required />
+        <label htmlFor="project-title" className="text-sm font-medium text-foreground">Proje başlığı</label>
+        <Input id="project-title" placeholder="Projene bir isim ver" value={title} onChange={(e) => setTitle(e.target.value)} minLength={3} maxLength={100} required />
       </div>
       <div className="space-y-2">
-        <label className="text-sm font-medium">Description</label>
+        <label htmlFor="project-description" className="text-sm font-medium text-foreground">Projenin hikâyesi</label>
         <Textarea
+          id="project-description"
           rows={4}
+          placeholder="Neler ürettin? Hikâyesini ve sana ilham verenleri paylaş."
           value={description}
           onChange={(e) => setDescription(e.target.value)}
+          minLength={10}
           required
         />
       </div>
       <div className="space-y-2">
-        <label className="text-sm font-medium">Category</label>
+        <label htmlFor="project-category" className="text-sm font-medium text-foreground">Kategori</label>
         <select
+          id="project-category"
           value={category}
           onChange={(e) => setCategory(e.target.value)}
-          className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+          className="w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground"
         >
+          {!CATEGORIES.some((c) => c.value === category) && (
+            <option value={category}>{getCategoryLabel(category)}</option>
+          )}
           {CATEGORIES.map((c) => (
             <option key={c.value} value={c.value}>
               {c.label}
@@ -131,30 +138,33 @@ export function ProjectForm({
         </select>
       </div>
       <div className="space-y-2">
-        <label className="text-sm font-medium">Media URLs (one per line)</label>
-        <Textarea rows={3} value={mediaText} onChange={(e) => setMediaText(e.target.value)} />
+        <label htmlFor="project-media" className="text-sm font-medium text-foreground">Görsel bağlantıları</label>
+        <p className="text-xs text-foreground/70">Her satıra bir görsel bağlantısı ekleyebilirsin.</p>
+        <Textarea id="project-media" rows={3} placeholder="https://..." value={mediaText} onChange={(e) => setMediaText(e.target.value)} />
       </div>
 
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <label className="text-sm font-medium">Materials</label>
+          <span className="text-sm font-medium text-foreground">Malzemeler</span>
           <Button type="button" variant="secondary" size="sm" onClick={addMaterial}>
-            Add
+            Ekle
           </Button>
         </div>
         {materials.map((m, i) => (
           <div key={i} className="flex gap-2">
             <Input
-              placeholder="Name"
+              placeholder="Ad"
+              aria-label={`Malzeme ${i + 1} adı`}
               value={m.name}
               onChange={(e) => updateMaterial(i, "name", e.target.value)}
             />
             <Input
-              placeholder="Quantity"
+              placeholder="Miktar"
+              aria-label={`Malzeme ${i + 1} miktarı`}
               value={m.quantity}
               onChange={(e) => updateMaterial(i, "quantity", e.target.value)}
             />
-            <Button type="button" variant="ghost" size="sm" onClick={() => removeMaterial(i)}>
+            <Button type="button" variant="ghost" size="sm" aria-label={`${i + 1}. malzemeyi kaldır`} onClick={() => removeMaterial(i)}>
               ✕
             </Button>
           </div>
@@ -163,19 +173,20 @@ export function ProjectForm({
 
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <label className="text-sm font-medium">Tools</label>
+          <span className="text-sm font-medium text-foreground">Araçlar</span>
           <Button type="button" variant="secondary" size="sm" onClick={addTool}>
-            Add
+            Ekle
           </Button>
         </div>
         {tools.map((t, i) => (
           <div key={i} className="flex gap-2">
             <Input
-              placeholder="Tool name"
+              placeholder="Araç adı"
+              aria-label={`Araç ${i + 1} adı`}
               value={t.name}
               onChange={(e) => updateTool(i, e.target.value)}
             />
-            <Button type="button" variant="ghost" size="sm" onClick={() => removeTool(i)}>
+            <Button type="button" variant="ghost" size="sm" aria-label={`${i + 1}. aracı kaldır`} onClick={() => removeTool(i)}>
               ✕
             </Button>
           </div>
@@ -184,27 +195,29 @@ export function ProjectForm({
 
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <label className="text-sm font-medium">Steps</label>
+          <span className="text-sm font-medium text-foreground">Adım adım yapılışı</span>
           <Button type="button" variant="secondary" size="sm" onClick={addStep}>
-            Add
+            Ekle
           </Button>
         </div>
         {steps.map((s, i) => (
-          <div key={i} className="space-y-2 rounded-md border border-gray-200 p-3">
+          <div key={i} className="space-y-2 rounded-md border border-border bg-surface p-3">
             <div className="flex items-center justify-between">
-              <span className="text-sm font-medium">Step {i + 1}</span>
-              <Button type="button" variant="ghost" size="sm" onClick={() => removeStep(i)}>
+              <span className="text-sm font-medium text-foreground">Adım {i + 1}</span>
+              <Button type="button" variant="ghost" size="sm" aria-label={`${i + 1}. adımı kaldır`} onClick={() => removeStep(i)}>
                 ✕
               </Button>
             </div>
             <Textarea
               rows={2}
-              placeholder="Description"
+              placeholder="Açıklama"
+              aria-label={`${i + 1}. adım açıklaması`}
               value={s.description}
               onChange={(e) => updateStep(i, "description", e.target.value)}
             />
             <Input
-              placeholder="Image URL (optional)"
+              placeholder="Görsel URL (isteğe bağlı)"
+              aria-label={`${i + 1}. adım görsel bağlantısı`}
               value={s.imageUrl}
               onChange={(e) => updateStep(i, "imageUrl", e.target.value)}
             />
@@ -212,14 +225,14 @@ export function ProjectForm({
         ))}
       </div>
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
 
       <div className="flex gap-2">
         <Button type="submit" disabled={loading}>
-          {loading ? "Saving..." : submitLabel}
+          {loading ? "Kaydediliyor..." : submitLabel}
         </Button>
         <Button type="button" variant="ghost" onClick={() => router.back()}>
-          Cancel
+          İptal
         </Button>
       </div>
     </form>

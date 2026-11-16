@@ -7,6 +7,7 @@ import {
   useEffect,
   useState,
 } from "react";
+import { getUiError } from "@/lib/ui-errors";
 
 export interface AuthUser {
   id: string;
@@ -55,7 +56,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       body: JSON.stringify({ email, password }),
     });
     const data = await res.json();
-    if (!res.ok) return data.error?.email?.[0] ?? data.error ?? "Login failed";
+    if (!res.ok) return getUiError(data.error, "Giriş yapılamadı. Lütfen tekrar deneyin.");
     setUser(data.user);
     return null;
   }, []);
@@ -69,12 +70,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       });
       const data = await res.json();
       if (!res.ok) {
-        const first =
-          data.error?.name?.[0] ??
-          data.error?.email?.[0] ??
-          data.error?.password?.[0] ??
-          (typeof data.error === "string" ? data.error : null);
-        return first ?? "Registration failed";
+        return getUiError(data.error, "Kayıt oluşturulamadı. Lütfen tekrar deneyin.");
       }
       setUser(data.user);
       return null;

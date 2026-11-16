@@ -20,42 +20,48 @@ export default function LoginPage() {
     e.preventDefault();
     setLoading(true);
     setError(null);
-    const err = await login(email, password);
-    setLoading(false);
-    if (err) setError(err);
-    else router.push("/");
+    try {
+      const err = await login(email, password);
+      if (err) setError(err);
+      else router.push("/");
+    } catch (err) {
+      console.error(err);
+      setError("Giriş yapılamadı. Bağlantınızı kontrol edip tekrar deneyin.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <div className="mx-auto max-w-md">
       <Card>
         <CardHeader>
-          <h1 className="text-xl font-semibold">Log in</h1>
+          <h1 className="font-serif text-xl text-foreground">Giriş Yap</h1>
         </CardHeader>
         <CardContent>
           <form onSubmit={submit} className="space-y-4">
             <Input
               type="email"
-              placeholder="Email"
+              placeholder="E-posta"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
             />
             <Input
               type="password"
-              placeholder="Password"
+              placeholder="Şifre"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
             />
             {error && <p className="text-sm text-red-600">{error}</p>}
             <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? "Logging in..." : "Log in"}
+              {loading ? "Giriş yapılıyor..." : "Giriş Yap"}
             </Button>
-            <p className="text-center text-sm text-gray-600">
-              No account?{" "}
-              <Link href="/register" className="text-indigo-600 hover:underline">
-                Sign up
+            <p className="text-center text-sm text-foreground/70">
+              Hesabınız yok mu?{" "}
+              <Link href="/register" className="text-primary hover:underline">
+                Kayıt Ol
               </Link>
             </p>
           </form>

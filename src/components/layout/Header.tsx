@@ -1,50 +1,45 @@
 "use client";
 
 import Link from "next/link";
+import { Search } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import { Button } from "@/components/ui/Button";
+import { Avatar } from "@/components/ui/Avatar";
 
 export function Header() {
-  const { user, logout } = useAuth();
+  const { user, logout, loading } = useAuth();
 
   return (
-    <header className="border-b border-gray-200 bg-white">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-        <Link href="/" className="text-xl font-bold text-indigo-600">
-          ELCE
+    <header className="border-b border-border bg-surface">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-5 py-4 sm:px-8">
+        <Link href="/" aria-label="elce ana sayfa" className="font-serif text-4xl leading-none tracking-tight text-foreground">
+          elce<span className="text-primary">.</span>
         </Link>
-        <nav className="flex items-center gap-3">
-          <Link href="/" className="text-sm text-gray-700 hover:text-indigo-600">
-            Explore
+        <nav aria-label="Ana menü" className="order-3 flex w-full items-center gap-6 overflow-x-auto pb-1 text-sm font-medium sm:order-none sm:w-auto sm:pb-0">
+          <Link className="whitespace-nowrap hover:text-primary-hover" href="/#kesfet">Keşfet</Link>
+          <Link className="whitespace-nowrap hover:text-primary-hover" href="/#projeler">Projeler</Link>
+          <Link className="whitespace-nowrap hover:text-primary-hover" href="/#kategoriler">Kategoriler</Link>
+          <Link className="whitespace-nowrap hover:text-primary-hover" href="/#topluluk">Topluluk</Link>
+        </nav>
+        <div className="flex items-center gap-3">
+          <Link href="/#proje-ara" aria-label="Proje ara" className="hidden p-2 hover:text-primary-hover sm:block">
+            <Search size={19} aria-hidden="true" />
           </Link>
-          {user ? (
+          {!loading && (user ? (
             <>
-              <Link href="/projects/new">
-                <Button size="sm">New Project</Button>
+              <Link href="/projects/new" className="hidden text-sm font-medium hover:text-primary-hover md:block">Proje Paylaş</Link>
+              <Link href={`/profile/${user.id}`} aria-label="Profilim">
+                <Avatar name={user.name} src={user.avatarUrl} />
               </Link>
-              <Link
-                href={`/profile/${user.id}`}
-                className="text-sm text-gray-700 hover:text-indigo-600"
-              >
-                {user.name}
-              </Link>
-              <Button variant="ghost" size="sm" onClick={logout}>
-                Log out
-              </Button>
+              <Button variant="ghost" size="sm" onClick={logout}>Çıkış Yap</Button>
             </>
           ) : (
             <>
-              <Link href="/login">
-                <Button variant="ghost" size="sm">
-                  Log in
-                </Button>
-              </Link>
-              <Link href="/register">
-                <Button size="sm">Sign up</Button>
-              </Link>
+              <Link href="/login" className="text-sm font-medium hover:text-primary-hover">Giriş Yap</Link>
+              <Link href="/register" className="bg-foreground px-4 py-2.5 text-sm font-medium text-surface transition-colors hover:bg-[#56343a]">Kayıt Ol</Link>
             </>
-          )}
-        </nav>
+          ))}
+        </div>
       </div>
     </header>
   );

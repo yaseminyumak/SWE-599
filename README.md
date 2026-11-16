@@ -54,6 +54,21 @@ Niche social platform for craft enthusiasts, makers, and creative businesses.
 - Likes & comments
 - Search & category filtering
 
+## Categories and localization
+
+The interface is in Turkish; category values and API responses remain in English.
+Existing projects keep their stored categories. In the UI, pottery maps to ceramics,
+knitting and embroidery to yarn, woodworking to wood carving, jewelry to accessories,
+painting to wood painting, and sewing to sewing/upcycling. Legacy `other` projects
+are shown as "Diğer" under "Tümü" and retain their category when edited.
+
+The discovery page uses the existing projects API. When there are no projects and
+no search or category filter is active, it shows a clearly labeled inspiration
+board; these examples are not database records or interactive project cards.
+The bundled editorial photographs are credited in the site footer and are used
+under the Unsplash license. Image URLs can be added to projects; file uploads,
+saved projects, and creator follows are not implemented.
+
 ## Agentic evaluation
 
 Prompt history and revisions are tracked in `docs/ai-prompts/`. Token/cost metrics should be recorded per SDLC phase.

@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useAuth } from "@/components/AuthProvider";
 import { ProjectForm, ProjectFormValues } from "@/components/project/ProjectForm";
+import { getUiError } from "@/lib/ui-errors";
 
 function EditProjectPage() {
   const params = useParams<{ id: string }>();
@@ -55,30 +56,33 @@ function EditProjectPage() {
       });
   }, [authLoading, user, id, router]);
 
-  if (authLoading || loading || !initial) return <p className="text-gray-500">Loading...</p>;
+  if (authLoading || loading || !initial) return <p className="text-foreground/60">Yükleniyor...</p>;
 
   const submit = async (values: ProjectFormValues) => {
     const res = await fetch(`/api/projects/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(values),
+    }).catch((err) => {
+      console.error(err);
+      throw new Error("Bağlantı kurulamadı. Lütfen tekrar deneyin.");
     });
     const data = await res.json();
-    if (!res.ok) throw new Error(data.error ?? "Failed to update");
+    if (!res.ok) throw new Error(getUiError(data.error, "Proje güncellenemedi. Lütfen tekrar deneyin."));
     router.push(`/projects/${id}`);
   };
 
   return (
     <div className="mx-auto max-w-2xl">
-      <h1 className="mb-4 text-2xl font-bold">Edit project</h1>
-      <ProjectForm initial={initial} onSubmit={submit} submitLabel="Save changes" />
+      <h1 className="mb-4 font-serif text-2xl text-foreground">Projeyi Düzenle</h1>
+      <ProjectForm initial={initial} onSubmit={submit} submitLabel="Değişiklikleri Kaydet" />
     </div>
   );
 }
 
 export default function EditProjectPageWrapper() {
   return (
-    <Suspense fallback={<p className="text-gray-500">Loading...</p>}>
+    <Suspense fallback={<p className="text-foreground/60">Yükleniyor...</p>}>
       <EditProjectPage />
     </Suspense>
   );

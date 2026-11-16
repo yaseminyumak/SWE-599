@@ -1,6 +1,10 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
-import { Card, CardContent } from "@/components/ui/Card";
-import { formatDate } from "@/lib/utils";
+import { Heart, MessageCircle } from "lucide-react";
+import { Avatar } from "@/components/ui/Avatar";
+import { formatDate, getCategoryLabel } from "@/lib/utils";
 
 export type ProjectCardData = {
   id: string;
@@ -15,39 +19,48 @@ export type ProjectCardData = {
 };
 
 export function ProjectCard({ project }: { project: ProjectCardData }) {
-  let media: string[] = [];
+  const [imageFailed, setImageFailed] = useState(false);
+  let image: string | undefined;
   try {
-    media = JSON.parse(project.mediaUrls || "[]");
+    const media: unknown = JSON.parse(project.mediaUrls || "[]");
+    if (Array.isArray(media) && typeof media[0] === "string") image = media[0];
   } catch {
-    media = [];
+    console.error("Invalid project media for project", project.id);
   }
 
   return (
-    <Card className="overflow-hidden">
-      {media[0] && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={media[0]} alt={project.title} className="h-40 w-full object-cover" />
-      )}
-      <CardContent className="space-y-2">
-        <div className="flex items-center justify-between">
-          <span className="text-xs uppercase tracking-wide text-indigo-600">
-            {project.category}
-          </span>
-          <span className="text-xs text-gray-400">{formatDate(project.createdAt)}</span>
+    <article className="group overflow-hidden border border-border bg-surface">
+      <Link href={`/projects/${project.id}`} aria-label={`${project.title} projesini görüntüle`} className="block overflow-hidden bg-blush">
+        {image && !imageFailed ? (
+          // Project images can come from arbitrary user-provided URLs.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={image} alt={project.title} loading="lazy" onError={() => setImageFailed(true)} className="aspect-[4/3] w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
+        ) : (
+          <div className="flex aspect-[4/3] items-center justify-center bg-[#efdbd3]">
+            <span className="font-serif text-2xl italic text-foreground/60">el emeği</span>
+          </div>
+        )}
+      </Link>
+      <div className="space-y-3 p-5">
+        <div className="flex items-start justify-between gap-3 text-xs text-foreground/70">
+          <span>{getCategoryLabel(project.category)}</span>
+          <span className="shrink-0">{formatDate(project.createdAt)}</span>
         </div>
-        <Link href={`/projects/${project.id}`} className="block">
-          <h3 className="font-semibold text-gray-900 hover:text-indigo-600">
-            {project.title}
-          </h3>
+        <Link href={`/projects/${project.id}`} className="block hover:text-primary-hover">
+          <h3 className="font-serif text-2xl leading-tight">{project.title}</h3>
         </Link>
-        <p className="line-clamp-2 text-sm text-gray-600">{project.description}</p>
-        <div className="flex items-center justify-between text-xs text-gray-500">
-          <span>by {project.author.name}</span>
-          <span>
-            {project._count.likes} likes · {project._count.comments} comments
-          </span>
+        <p className="line-clamp-2 min-h-10 text-sm leading-5 text-foreground/75">{project.description}</p>
+        <div className="flex items-center justify-between gap-3 border-t border-border pt-4 text-xs">
+          <Link href={`/profile/${project.author.id}`} className="flex min-w-0 items-center gap-2 font-medium hover:underline">
+            <Avatar name={project.author.name} src={project.author.avatarUrl} />
+            <span className="truncate">{project.author.name}</span>
+          </Link>
+          <div className="flex shrink-0 items-center gap-3 text-foreground/75">
+            <span className="flex items-center gap-1" aria-label={`${project._count.likes} beğeni`}><Heart size={15} aria-hidden="true" />{project._count.likes}</span>
+            <span className="flex items-center gap-1" aria-label={`${project._count.comments} yorum`}><MessageCircle size={15} aria-hidden="true" />{project._count.comments}</span>
+          </div>
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </article>
   );
 }

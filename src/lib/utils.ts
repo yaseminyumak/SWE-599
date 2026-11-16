@@ -6,7 +6,7 @@ export function cn(...inputs: ClassValue[]): string {
 }
 
 export function formatDate(date: Date | string): string {
-  return new Intl.DateTimeFormat("en-US", {
+  return new Intl.DateTimeFormat("tr-TR", {
     month: "short",
     day: "numeric",
     year: "numeric",
@@ -14,12 +14,32 @@ export function formatDate(date: Date | string): string {
 }
 
 export const CATEGORIES = [
-  { value: "pottery", label: "Pottery" },
-  { value: "knitting", label: "Knitting" },
-  { value: "embroidery", label: "Embroidery" },
-  { value: "woodworking", label: "Woodworking" },
-  { value: "jewelry", label: "Jewelry" },
-  { value: "painting", label: "Painting" },
-  { value: "sewing", label: "Sewing" },
-  { value: "other", label: "Other" },
+  { value: "wood-painting-dekopaj", label: "Ahşap Boyama & Dekopaj" },
+  { value: "ceramics-clay", label: "Seramik & Kil Sanatları" },
+  { value: "yarn-knitting", label: "İplik & Örgü Sanatları" },
+  { value: "wood-carving-carpentry", label: "Ahşap Oyma & Marangozluk" },
+  { value: "paper-print", label: "Kağıt & Baskı Sanatları" },
+  { value: "jewelry-accessory", label: "Takı & Aksesuar Tasarımı" },
+  { value: "candle-soap-natural", label: "Mum, Sabun & Doğal Yaşam" },
+  { value: "sewing-upcycling", label: "Dikiş & İleri Dönüşüm" },
+  { value: "resin-glass-decor", label: "Reçine, Cam & Ev Dekorasyonu" },
 ] as const;
+
+const LEGACY_CATEGORIES: Record<string, string> = {
+  pottery: "ceramics-clay",
+  knitting: "yarn-knitting",
+  embroidery: "yarn-knitting",
+  woodworking: "wood-carving-carpentry",
+  jewelry: "jewelry-accessory",
+  painting: "wood-painting-dekopaj",
+  sewing: "sewing-upcycling",
+};
+
+export function getCategoryValue(value: string): string {
+  return LEGACY_CATEGORIES[value] ?? value;
+}
+
+export function getCategoryLabel(value: string): string {
+  if (value === "other") return "Diğer";
+  return CATEGORIES.find((c) => c.value === getCategoryValue(value))?.label ?? value;
+}

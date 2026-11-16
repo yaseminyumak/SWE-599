@@ -8,7 +8,8 @@ import Link from "next/link";
 import { useAuth } from "@/components/AuthProvider";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent, CardHeader } from "@/components/ui/Card";
-import { formatDate } from "@/lib/utils";
+import { formatDate, getCategoryLabel } from "@/lib/utils";
+import { Avatar } from "@/components/ui/Avatar";
 
 type Project = {
   id: string;
@@ -41,20 +42,30 @@ function ProjectDetailPage() {
   const [comment, setComment] = useState("");
   const [likes, setLikes] = useState(0);
   const [liked, setLiked] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [actionLoading, setActionLoading] = useState(false);
 
   const load = async () => {
     setLoading(true);
-    const res = await fetch(`/api/projects/${id}`);
-    if (!res.ok) {
-      setProject(null);
+    setLoadError(null);
+    try {
+      const res = await fetch(`/api/projects/${id}`);
+      if (res.status === 404) {
+        setProject(null);
+        return;
+      }
+      if (!res.ok) throw new Error(`Project request failed: ${res.status}`);
+      const data = await res.json();
+      setProject(data.project);
+      setLikes(data.project._count.likes);
+      setLiked(data.project.likedByMe);
+    } catch (err) {
+      console.error(err);
+      setLoadError("Proje yüklenemedi. Lütfen tekrar deneyin.");
+    } finally {
       setLoading(false);
-      return;
     }
-    const data = await res.json();
-    setProject(data.project);
-    setLikes(data.project._count.likes);
-    setLiked(data.project.likedByMe);
-    setLoading(false);
   };
 
   useEffect(() => {
@@ -68,10 +79,20 @@ function ProjectDetailPage() {
       router.push("/login");
       return;
     }
-    const res = await fetch(`/api/projects/${id}/like`, { method: "POST" });
-    const data = await res.json();
-    setLiked(data.liked);
-    setLikes(data.count);
+    setActionLoading(true);
+    setActionError(null);
+    try {
+      const res = await fetch(`/api/projects/${id}/like`, { method: "POST" });
+      if (!res.ok) throw new Error(`Like request failed: ${res.status}`);
+      const data = await res.json();
+      setLiked(data.liked);
+      setLikes(data.count);
+    } catch (err) {
+      console.error(err);
+      setActionError("Beğeni güncellenemedi. Lütfen tekrar deneyin.");
+    } finally {
+      setActionLoading(false);
+    }
   };
 
   const submitComment = async (e: React.FormEvent) => {
@@ -80,25 +101,47 @@ function ProjectDetailPage() {
       router.push("/login");
       return;
     }
-    const res = await fetch(`/api/projects/${id}/comments`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ content: comment }),
-    });
-    if (res.ok) {
+    if (!comment.trim()) {
+      setActionError("Yorumunu yazdıktan sonra gönderebilirsin.");
+      return;
+    }
+    setActionLoading(true);
+    setActionError(null);
+    try {
+      const res = await fetch(`/api/projects/${id}/comments`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ content: comment }),
+      });
+      if (!res.ok) throw new Error(`Comment request failed: ${res.status}`);
       setComment("");
-      load();
+      await load();
+    } catch (err) {
+      console.error(err);
+      setActionError("Yorum gönderilemedi. Lütfen tekrar deneyin.");
+    } finally {
+      setActionLoading(false);
     }
   };
 
   const deleteProject = async () => {
-    if (!confirm("Delete this project?")) return;
-    const res = await fetch(`/api/projects/${id}`, { method: "DELETE" });
-    if (res.ok) router.push("/");
+    if (!confirm("Bu projeyi silmek istiyor musunuz?")) return;
+    setActionLoading(true);
+    setActionError(null);
+    try {
+      const res = await fetch(`/api/projects/${id}`, { method: "DELETE" });
+      if (!res.ok) throw new Error(`Delete request failed: ${res.status}`);
+      router.push("/");
+    } catch (err) {
+      console.error(err);
+      setActionError("Proje silinemedi. Lütfen tekrar deneyin.");
+      setActionLoading(false);
+    }
   };
 
-  if (loading) return <p className="text-gray-500">Loading...</p>;
-  if (!project) return <p className="text-gray-500">Not found.</p>;
+  if (loading) return <p className="text-foreground/60">Yükleniyor...</p>;
+  if (loadError) return <div role="alert"><p>{loadError}</p><Button className="mt-4" onClick={load}>Tekrar Dene</Button></div>;
+  if (!project) return <p className="text-foreground/60">Bulunamadı.</p>;
 
   let media: string[] = [];
   try {
@@ -112,24 +155,21 @@ function ProjectDetailPage() {
     <div className="space-y-6">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold">{project.title}</h1>
-          <p className="text-sm text-gray-500">
-            by{" "}
-            <Link href={`/profile/${project.author.id}`} className="text-indigo-600 hover:underline">
-              {project.author.name}
-            </Link>{" "}
-            · {formatDate(project.createdAt)} · {project.category}
-          </p>
+          <p className="text-xs font-medium uppercase tracking-wider text-foreground/70">{getCategoryLabel(project.category)} · {formatDate(project.createdAt)}</p>
+          <h1 className="mt-3 font-serif text-4xl text-foreground">{project.title}</h1>
+          <Link href={`/profile/${project.author.id}`} className="mt-4 inline-flex items-center gap-2 text-sm font-medium hover:underline">
+            <Avatar name={project.author.name} src={project.author.avatarUrl} /> {project.author.name}
+          </Link>
         </div>
         {isAuthor && (
           <div className="flex gap-2">
             <Link href={`/projects/${id}/edit`}>
               <Button variant="secondary" size="sm">
-                Edit
+                Düzenle
               </Button>
             </Link>
-            <Button variant="danger" size="sm" onClick={deleteProject}>
-              Delete
+            <Button variant="danger" size="sm" disabled={actionLoading} onClick={deleteProject}>
+              Sil
             </Button>
           </div>
         )}
@@ -146,24 +186,24 @@ function ProjectDetailPage() {
 
       <Card>
         <CardContent>
-          <p className="whitespace-pre-wrap text-gray-700">{project.description}</p>
+          <p className="whitespace-pre-wrap text-foreground/80">{project.description}</p>
         </CardContent>
       </Card>
 
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
           <CardHeader>
-            <h2 className="font-semibold">Materials</h2>
+            <h2 className="font-serif text-foreground">Malzemeler</h2>
           </CardHeader>
           <CardContent>
             {project.materials.length === 0 ? (
-              <p className="text-sm text-gray-500">None listed.</p>
+              <p className="text-sm text-foreground/60">Listelenmemiş.</p>
             ) : (
               <ul className="space-y-1 text-sm">
                 {project.materials.map((m) => (
                   <li key={m.id} className="flex justify-between">
                     <span>{m.name}</span>
-                    <span className="text-gray-500">{m.quantity}</span>
+                    <span className="text-foreground/60">{m.quantity}</span>
                   </li>
                 ))}
               </ul>
@@ -172,11 +212,11 @@ function ProjectDetailPage() {
         </Card>
         <Card>
           <CardHeader>
-            <h2 className="font-semibold">Tools</h2>
+            <h2 className="font-serif text-foreground">Araçlar</h2>
           </CardHeader>
           <CardContent>
             {project.tools.length === 0 ? (
-              <p className="text-sm text-gray-500">None listed.</p>
+              <p className="text-sm text-foreground/60">Listelenmemiş.</p>
             ) : (
               <ul className="space-y-1 text-sm">
                 {project.tools.map((t) => (
@@ -190,20 +230,20 @@ function ProjectDetailPage() {
 
       <Card>
         <CardHeader>
-          <h2 className="font-semibold">Steps</h2>
+          <h2 className="font-serif text-foreground">Adım Adım Yapılışı</h2>
         </CardHeader>
         <CardContent>
           {project.steps.length === 0 ? (
-            <p className="text-sm text-gray-500">No steps provided.</p>
+            <p className="text-sm text-foreground/60">Henüz adım eklenmemiş.</p>
           ) : (
             <ol className="space-y-4">
               {project.steps.map((s) => (
                 <li key={s.id} className="flex gap-3">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-sm font-semibold text-indigo-700">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/20 text-sm font-semibold text-foreground">
                     {s.order}
                   </span>
                   <div className="space-y-1">
-                    <p className="text-gray-700">{s.description}</p>
+                    <p className="text-foreground/80">{s.description}</p>
                     {s.imageUrl && (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={s.imageUrl} alt="" className="rounded-md" />
@@ -217,37 +257,40 @@ function ProjectDetailPage() {
       </Card>
 
       <div className="flex items-center gap-3">
-        <Button variant={liked ? "secondary" : "primary"} onClick={toggleLike}>
-          {liked ? "Unlike" : "Like"} · {likes}
+        <Button variant={liked ? "secondary" : "primary"} aria-pressed={liked} disabled={actionLoading} onClick={toggleLike}>
+          {liked ? "Beğenmekten vazgeç" : "Beğen"} · {likes}
         </Button>
       </div>
+      {actionError && <p role="alert" className="text-sm text-red-700">{actionError}</p>}
 
       <Card>
         <CardHeader>
-          <h2 className="font-semibold">Comments ({project.comments.length})</h2>
+          <h2 className="font-serif text-foreground">Yorumlar ({project.comments.length})</h2>
         </CardHeader>
         <CardContent className="space-y-4">
           <form onSubmit={submitComment} className="flex gap-2">
             <input
               value={comment}
               onChange={(e) => setComment(e.target.value)}
-              placeholder="Add a comment..."
-              className="flex-1 rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              aria-label="Yorumun"
+              placeholder="Yorum ekle..."
+              maxLength={500}
+              className="flex-1 rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
             />
-            <Button type="submit">Post</Button>
+            <Button type="submit" disabled={actionLoading}>Yorum Yap</Button>
           </form>
           <div className="space-y-3">
             {project.comments.map((c) => (
-              <div key={c.id} className="border-b border-gray-100 pb-2">
+              <div key={c.id} className="border-b border-border pb-2">
                 <div className="flex items-center justify-between text-sm">
                   <span className="font-medium">{c.user.name}</span>
-                  <span className="text-gray-400">{formatDate(c.createdAt)}</span>
+                  <span className="text-foreground/60">{formatDate(c.createdAt)}</span>
                 </div>
-                <p className="text-sm text-gray-700">{c.content}</p>
+                <p className="text-sm text-foreground/80">{c.content}</p>
               </div>
             ))}
             {project.comments.length === 0 && (
-              <p className="text-sm text-gray-500">No comments yet.</p>
+              <p className="text-sm text-foreground/60">Henüz yorum yok.</p>
             )}
           </div>
         </CardContent>
@@ -257,7 +300,7 @@ function ProjectDetailPage() {
 }
 export default function ProjectDetailPageWrapper() {
   return (
-    <Suspense fallback={<p className="text-gray-500">Loading...</p>}>
+    <Suspense fallback={<p className="text-foreground/60">Yükleniyor...</p>}>
       <ProjectDetailPage />
     </Suspense>
   );

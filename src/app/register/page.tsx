@@ -21,48 +21,54 @@ export default function RegisterPage() {
     e.preventDefault();
     setLoading(true);
     setError(null);
-    const err = await register(name, email, password);
-    setLoading(false);
-    if (err) setError(err);
-    else router.push("/");
+    try {
+      const err = await register(name, email, password);
+      if (err) setError(err);
+      else router.push("/");
+    } catch (err) {
+      console.error(err);
+      setError("Kayıt oluşturulamadı. Bağlantınızı kontrol edip tekrar deneyin.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <div className="mx-auto max-w-md">
       <Card>
         <CardHeader>
-          <h1 className="text-xl font-semibold">Create account</h1>
+          <h1 className="font-serif text-xl text-foreground">Hesap Oluştur</h1>
         </CardHeader>
         <CardContent>
           <form onSubmit={submit} className="space-y-4">
             <Input
-              placeholder="Name"
+              placeholder="Ad"
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
             />
             <Input
               type="email"
-              placeholder="Email"
+              placeholder="E-posta"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
             />
             <Input
               type="password"
-              placeholder="Password (min 6)"
+              placeholder="Şifre (en az 6)"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
             />
             {error && <p className="text-sm text-red-600">{error}</p>}
             <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? "Creating..." : "Sign up"}
+              {loading ? "Oluşturuluyor..." : "Kayıt Ol"}
             </Button>
-            <p className="text-center text-sm text-gray-600">
-              Have an account?{" "}
-              <Link href="/login" className="text-indigo-600 hover:underline">
-                Log in
+            <p className="text-center text-sm text-foreground/70">
+              Hesabınız var mı?{" "}
+              <Link href="/login" className="text-primary hover:underline">
+                Giriş Yap
               </Link>
             </p>
           </form>

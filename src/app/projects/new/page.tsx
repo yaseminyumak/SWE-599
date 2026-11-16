@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/AuthProvider";
 import { ProjectForm, ProjectFormValues } from "@/components/project/ProjectForm";
+import { getUiError } from "@/lib/ui-errors";
 
 export default function NewProjectPage() {
   const { user, loading } = useAuth();
@@ -13,23 +14,26 @@ export default function NewProjectPage() {
     if (!loading && !user) router.push("/login");
   }, [loading, user, router]);
 
-  if (loading || !user) return <p className="text-gray-500">Loading...</p>;
+  if (loading || !user) return <p className="text-foreground/60">Yükleniyor...</p>;
 
   const submit = async (values: ProjectFormValues) => {
     const res = await fetch("/api/projects", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(values),
+    }).catch((err) => {
+      console.error(err);
+      throw new Error("Bağlantı kurulamadı. Lütfen tekrar deneyin.");
     });
     const data = await res.json();
-    if (!res.ok) throw new Error(data.error ?? "Failed to create");
+    if (!res.ok) throw new Error(getUiError(data.error, "Proje oluşturulamadı. Lütfen tekrar deneyin."));
     router.push(`/projects/${data.project.id}`);
   };
 
   return (
     <div className="mx-auto max-w-2xl">
-      <h1 className="mb-4 text-2xl font-bold">New project</h1>
-      <ProjectForm onSubmit={submit} submitLabel="Publish" />
+      <h1 className="mb-4 font-serif text-3xl text-foreground">Yeni Proje Oluştur</h1>
+      <ProjectForm onSubmit={submit} submitLabel="Yayınla" />
     </div>
   );
 }
