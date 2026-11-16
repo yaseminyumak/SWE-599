@@ -15,7 +15,7 @@ export function Footer() {
           <Link href="/#topluluk" className="hover:underline">Topluluk</Link>
         </nav>
         <div className="text-xs leading-6 text-foreground/75">
-          <p>Fotoğraflar: <a className="underline" href="https://unsplash.com/photos/a-potter-molds-clay-on-a-wheel-in-his-workshop-xUlNEFpNIaY">Vitaly Gariev</a>, <a className="underline" href="https://unsplash.com/photos/person-knitting-beige-garment-cqIygVsfrgM">Rebecca Grant</a>, <a className="underline" href="https://unsplash.com/photos/white-ceramic-bowl-with-dark-marbled-texture-aCzCvpzNPWQ">Danielle-Claude Bélanger</a></p>
+          <p>Fotoğraflar: <a className="underline" href="https://unsplash.com/photos/a-potter-molds-clay-on-a-wheel-in-his-workshop-xUlNEFpNIaY">Vitaly Gariev</a>, <a className="underline" href="https://unsplash.com/photos/person-knitting-beige-garment-cqIygVsfrgM">Rebecca Grant</a>, <a className="underline" href="https://unsplash.com/photos/white-ceramic-bowl-with-dark-marbled-texture-aCzCvpzNPWQ">Danielle-Claude Bélanger</a>, <a className="underline" href="https://unsplash.com/photos/a-pile-of-wooden-spoons-sitting-on-top-of-a-table-sZlrMMgkcq8">Maria Kovalets</a>, <a className="underline" href="https://unsplash.com/photos/gray-knitted-beanie-hat-y7NBxZuL-_w">la crafter</a>, <a className="underline" href="https://unsplash.com/photos/a-crocheted-purse-sitting-next-to-a-plant-ow7iZxEsux4">Olga Bondarenko</a>, <a className="underline" href="https://unsplash.com/photos/a-macrame-macrame-hanging-from-a-wall-QnYoMpdbgT8">Maria Sime</a></p>
           <p><a className="underline" href="https://unsplash.com/license">Unsplash lisansı</a></p>
         </div>
       </div>

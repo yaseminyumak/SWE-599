@@ -44,6 +44,7 @@ Niche social platform for craft enthusiasts, makers, and creative businesses.
 - `npm run build` - production build
 - `npm run start` - start production
 - `npm run lint` - lint
+- `npm run seed:demo` - add example profiles and projects without replacing existing records
 
 ## Features (Phase 1 MVP)
 
@@ -80,6 +81,11 @@ the database. Local storage requires a persistent, writable filesystem and is
 not suitable for serverless deployments. Uploaded files are not automatically
 deleted when a project is edited or deleted. Saved projects and creator follows
 are not implemented.
+
+The optional demo seed creates three clearly labeled example profiles and six
+projects across different categories, including local images, materials, and steps.
+The example profiles have no usable login password. Re-running the seed leaves
+existing example records unchanged; it does not delete or overwrite user data.
 
 ## Agentic evaluation
 
