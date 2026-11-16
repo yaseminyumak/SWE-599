@@ -48,7 +48,7 @@ Niche social platform for craft enthusiasts, makers, and creative businesses.
 
 ## Features (Phase 1 MVP)
 
-- User authentication & profiles
+- User authentication & profiles with owner-editable biographies
 - Craft project publishing with category & media
 - Structured material & tool lists
 - Ordered step-by-step instructions

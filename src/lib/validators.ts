@@ -34,6 +34,10 @@ export const loginSchema = z.object({
   password: z.string().min(1, "Password is required"),
 });
 
+export const profileBioSchema = z.strictObject({
+  bio: z.string().trim().nullable().transform((value) => value || null),
+});
+
 export const materialSchema = z.object({
   name: z.string().min(1, "Material name required"),
   quantity: z.string().min(1, "Quantity required"),
