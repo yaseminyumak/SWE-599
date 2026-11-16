@@ -62,6 +62,12 @@ knitting and embroidery to yarn, woodworking to wood carving, jewelry to accesso
 painting to wood painting, and sewing to sewing/upcycling. Legacy `other` projects
 are shown as "Diğer" under "Tümü" and retain their category when edited.
 
+New registrations require a unique username, email, and password, with the
+username used as the display name. Usernames are normalized to lowercase using
+Turkish casing rules; they may contain letters, numbers, periods, underscores,
+and hyphens. Existing accounts retain their names and may have no username. The
+registration API continues to accept earlier payloads for existing clients.
+
 The discovery page uses the existing projects API. When there are no projects and
 no search or category filter is active, it shows a clearly labeled inspiration
 board; these examples are not database records or interactive project cards.

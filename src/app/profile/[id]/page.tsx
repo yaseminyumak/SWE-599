@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/Button";
 type Profile = {
   id: string;
   name: string;
+  username?: string | null;
   bio?: string | null;
   avatarUrl?: string | null;
   createdAt: string;
@@ -94,6 +95,7 @@ function CardBlock({ profile }: { profile: Profile }) {
     <div className="border border-border bg-blush p-6 sm:p-8">
       <Avatar name={profile.name} src={profile.avatarUrl} />
       <h1 className="mt-4 font-serif text-3xl text-foreground">{profile.name}</h1>
+      {profile.username && profile.username !== profile.name && <p className="mt-1 text-sm text-foreground/70">@{profile.username}</p>}
       {profile.bio && <p className="mt-2 text-foreground/70">{profile.bio}</p>}
       <p className="mt-2 text-sm text-foreground/70">{formatDate(profile.createdAt)} tarihinde katıldı</p>
     </div>

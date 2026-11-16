@@ -1,9 +1,31 @@
 import { z } from "zod";
 
 export const registerSchema = z.object({
-  name: z.string().min(2, "Name must be at least 2 characters").max(50),
+  name: z.string().trim().min(2, "Name must be at least 2 characters").max(101).optional(),
+  firstName: z.string().trim().min(2, "First name must be at least 2 characters").max(50).optional(),
+  lastName: z.string().trim().min(1, "Last name is required").max(50).optional(),
+  username: z.string().trim().normalize("NFC").min(3, "Username must be at least 3 characters")
+    .max(30).regex(/^[\p{L}\p{N}_.-]+$/u, "Invalid username")
+    .transform((value) => value.toLocaleLowerCase("tr-TR")).optional(),
   email: z.string().email("Invalid email"),
   password: z.string().min(6, "Password must be at least 6 characters"),
+}).superRefine((data, ctx) => {
+  if (data.firstName !== undefined || data.lastName !== undefined) {
+    for (const field of ["firstName", "lastName", "username"] as const) {
+      if (data[field] === undefined) {
+        ctx.addIssue({ code: "custom", path: [field], message: `${field} is required` });
+      }
+    }
+  }
+}).transform((data, ctx) => {
+  const name = data.firstName && data.lastName
+    ? `${data.firstName} ${data.lastName}`
+    : data.name ?? data.username;
+  if (!name) {
+    ctx.addIssue({ code: "custom", path: ["username"], message: "Username or name is required" });
+    return z.NEVER;
+  }
+  return { ...data, name };
 });
 
 export const loginSchema = z.object({

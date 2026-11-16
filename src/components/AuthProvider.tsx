@@ -12,6 +12,9 @@ import { getUiError } from "@/lib/ui-errors";
 export interface AuthUser {
   id: string;
   name: string;
+  firstName?: string | null;
+  lastName?: string | null;
+  username?: string | null;
   email: string;
   bio?: string | null;
   avatarUrl?: string | null;
@@ -22,7 +25,7 @@ interface AuthContextValue {
   loading: boolean;
   refresh: () => Promise<void>;
   login: (email: string, password: string) => Promise<string | null>;
-  register: (name: string, email: string, password: string) => Promise<string | null>;
+  register: (username: string, email: string, password: string) => Promise<string | null>;
   logout: () => Promise<void>;
 }
 
@@ -62,11 +65,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const register = useCallback(
-    async (name: string, email: string, password: string) => {
+    async (username: string, email: string, password: string) => {
       const res = await fetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, password }),
+        body: JSON.stringify({ username, email, password }),
       });
       const data = await res.json();
       if (!res.ok) {
