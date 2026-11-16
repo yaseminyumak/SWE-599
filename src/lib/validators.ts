@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { UPLOAD_URL_PATTERN } from "@/lib/uploads";
 
 export const registerSchema = z.object({
   name: z.string().trim().min(2, "Name must be at least 2 characters").max(101).optional(),
@@ -45,7 +46,7 @@ export const toolSchema = z.object({
 export const stepSchema = z.object({
   order: z.number().int().positive(),
   description: z.string().min(1, "Step description required"),
-  imageUrl: z.string().url().optional().or(z.literal("")),
+  imageUrl: z.string().url().or(z.string().regex(UPLOAD_URL_PATTERN)).optional().or(z.literal("")),
 });
 
 export const projectSchema = z.object({
@@ -70,7 +71,7 @@ export const projectSchema = z.object({
     "sewing-upcycling",
     "resin-glass-decor",
   ]),
-  mediaUrls: z.array(z.string().url()).default([]),
+  mediaUrls: z.array(z.string().url().or(z.string().regex(UPLOAD_URL_PATTERN))).default([]),
   materials: z.array(materialSchema).default([]),
   tools: z.array(toolSchema).default([]),
   steps: z.array(stepSchema).default([]),

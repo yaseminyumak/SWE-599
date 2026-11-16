@@ -72,8 +72,14 @@ The discovery page uses the existing projects API. When there are no projects an
 no search or category filter is active, it shows a clearly labeled inspiration
 board; these examples are not database records or interactive project cards.
 The bundled editorial photographs are credited in the site footer and are used
-under the Unsplash license. Image URLs can be added to projects; file uploads,
-saved projects, and creator follows are not implemented.
+under the Unsplash license. Project and step images can be uploaded as JPEG,
+PNG, or WebP files of up to 10 MB per image. Previously saved image URLs remain
+supported. Uploads are converted to WebP and stored
+in the gitignored `data/uploads/` directory; back up this directory alongside
+the database. Local storage requires a persistent, writable filesystem and is
+not suitable for serverless deployments. Uploaded files are not automatically
+deleted when a project is edited or deleted. Saved projects and creator follows
+are not implemented.
 
 ## Agentic evaluation
 
