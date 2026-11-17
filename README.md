@@ -82,10 +82,13 @@ not suitable for serverless deployments. Uploaded files are not automatically
 deleted when a project is edited or deleted. Saved projects and creator follows
 are not implemented.
 
-The optional demo seed creates three clearly labeled example profiles and six
-projects across different categories, including local images, materials, and steps.
-The example profiles have no usable login password. Re-running the seed leaves
-existing example records unchanged; it does not delete or overwrite user data.
+The optional demo seed creates twenty clearly labeled example profiles and twenty
+projects across different categories. Each project has a local cover image;
+some also include step images. Example likes and comments give projects varied
+interaction counts. The example profiles have no usable login password.
+Re-running the seed adds missing example records and interactions without
+overwriting existing records or deleting user data. Real interactions can
+change the displayed counts.
 
 ## Agentic evaluation
 
