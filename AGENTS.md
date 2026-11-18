@@ -7,3 +7,13 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+# Project Instructions
+
+- Follow the repository's existing architecture and conventions.
+- Do not impose a new architecture or technology without a task requirement.
+- Prefer the smallest sufficient implementation.
+- Preserve unrelated user changes.
+- Never commit secrets, credentials, tokens, or local environment files.
+- Do not merge, cherry-pick, reset, push, or alter the user's main branch without
+  explicit user approval.

@@ -92,4 +92,7 @@ change the displayed counts.
 
 ## Agentic evaluation
 
-Prompt history and revisions are tracked in `docs/ai-prompts/`. Token/cost metrics should be recorded per SDLC phase.
+The [OpenCode benchmark guide](.opencode/README.md) describes the agents,
+manual workflow, fairness requirements, and current automation limitations.
+Shared project instructions are in [AGENTS.md](AGENTS.md); OpenCode loads the
+benchmark rules from [.opencode/benchmark-instructions.md](.opencode/benchmark-instructions.md).

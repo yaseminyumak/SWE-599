@@ -1,0 +1,5 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "default_agent": "host",
+  "instructions": ["AGENTS.md", ".opencode/benchmark-instructions.md"]
+}
