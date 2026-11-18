@@ -148,6 +148,39 @@ worktrees at the working database or upload directory. Set up dependencies,
 environment variables, and fixtures equivalently without copying credentials
 or committing local environment files.
 
+#### Local Docker preparation
+
+On November 18, 2026, five independent local checkouts were prepared from commit
+`e5b88dc6f65ceecbe1845e02dd3c848af209e3f5`, each with its own copied
+dependencies, SQLite database, and demo uploads. Their seeded databases had
+identical hashes and contained 20 example users and projects. The database and
+uploads are demo fixtures, not copies of the working application data.
+
+The following opens a disposable, network-disabled container for one checkout.
+Replace the placeholder with that candidate's absolute checkout path:
+
+```bash
+docker run --rm -it --network none \
+  --mount "type=bind,src=/absolute/path/to/candidate-a,dst=/workspace" \
+  --workdir /workspace --env DATABASE_URL=file:./dev.db \
+  node:24.22.0-bookworm@sha256:925de64a85319052d6971ae81ef2417da956e8a3a2c4a0fac732327970f017f5 \
+  bash
+```
+
+In this network-disabled configuration, each checkout was tested separately:
+the other candidate paths, working project path, and Docker socket were not
+visible, and a file created in candidate A did not appear in the others. Do not
+mount the host home, Docker socket, other candidates, or working application
+data into candidate containers.
+
+This verifies the local filesystem setup only. OpenCode, model authentication,
+candidate invocation, and a network configuration that permits model access
+without exposing other candidates have not yet been verified in these
+containers. Do not treat this as a ready-to-run benchmark until those checks
+are completed. Before an actual task, recreate or refresh candidates from its
+approved base commit with equivalent fixtures; the commit above is only the
+preparation snapshot.
+
 The `coding` agent is configured as a subagent. In OpenCode V2, subagents run
 in child sessions; the starter scaffold's `opencode run --dir ... --agent
 coding` example should not be used as a primary-agent invocation. Check
