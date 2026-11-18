@@ -61,6 +61,8 @@ Do not proceed until the user approves the task and its acceptance criteria.
 ### 3. Freeze the experiment definition
 Before launching candidates, record:
 - task ID and task-spec version/hash;
+- approved scorecard version/hash, task-specific target time, repetition count,
+  corrective-round limit, and timeout policy;
 - repository URL/name (if available);
 - exact base commit SHA;
 - candidate model/provider and exact model ID/version;
@@ -117,6 +119,15 @@ Do not reduce the result to one unexplained winner score. Present:
 - human interventions;
 - tool/model/harness differences;
 - missing or unreliable measurements.
+
+Use the [approved scorecard](../../docs/benchmark-scorecard.md):
+apply the mandatory acceptance gate. A verified mandatory failure at the final
+evaluation after the agreed corrective rounds scores 0;
+infrastructure-blocked or insufficiently evidenced runs are `unknown`, not
+automatically failures. For other runs, calculate a score only when the
+task-specific inputs and required evidence are available. Keep token/cost and
+traceability outside the score and present component scores and raw evidence.
+Never invent or renormalize missing measurements.
 
 Recommend a candidate with reasons. If no candidate meets mandatory criteria,
 say that no candidate is eligible. The user may choose a different candidate

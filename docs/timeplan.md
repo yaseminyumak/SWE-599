@@ -71,7 +71,42 @@ are marked `unknown`, not estimated.
 7. **Defect rate** — number and severity of introduced defects found.
 8. **Traceability** — completeness of task references, prompt history and evaluation evidence (NFR-16–NFR-19).
 
-### 3.3 Data Collection
+### 3.3 Weighted Score
+
+The comparison score is out of 100 points:
+
+| Criterion | Maximum points |
+|---|---:|
+| Task success | 35 |
+| Code quality and maintainability | 25 |
+| Introduced defects | 15 |
+| Time efficiency | 15 |
+| Corrective iterations | 10 |
+| **Total** | **100** |
+
+- A run earns all 35 task-success points only when every mandatory acceptance
+  criterion and check passes without manual code correction. A verified
+  mandatory failure at the final evaluation after the agreed corrective rounds
+  gives the run a total score of 0, regardless of the other components. If
+  manual code correction is needed to pass, record the original attempt as
+  unsuccessful with a total score of 0. Corrective prompts are recorded
+  separately; report first-attempt and final outcomes separately.
+- A run blocked by infrastructure or with insufficient evidence is not
+  automatically a model failure. Record the reason and mark its score
+  `unknown`; do not turn missing measurements into zeros.
+- Quality is evaluated blindly using the existing Quality rubric; deterministic
+  test results remain separate. Defect scoring considers verified, newly
+  introduced findings and their severity, not pre-existing findings.
+- Report token/cost data where available and traceability separately; neither
+  contributes to the weighted score. Present the score breakdown and raw
+  evidence alongside any comparison, not an unexplained winner.
+- The conversion and repetition aggregation rules are defined in the
+  [approved scorecard](benchmark-scorecard.md). Before benchmark runs, freeze
+  its version or hash and agree on task-specific time targets, mandatory checks,
+  run limits, timeout policy and repetition count. Do not invent missing inputs
+  or renormalize missing components.
+
+### 3.4 Data Collection
 - Save the approved task, SRS requirement IDs and acceptance criteria, then one
   immutable record per task and candidate under `.benchmark/` or a user-approved
   storage location. Include chronological prompts, response summaries,

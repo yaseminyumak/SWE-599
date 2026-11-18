@@ -2,7 +2,7 @@
 
 ## ELCE — *A world made by hand.*
 
-**Document Version:** 1.4<br>
+**Document Version:** 1.5<br>
 **Date:** November 18, 2026<br>
 **Course:** SWE 599 — Non-Thesis Master's Project  
 **Author:** Yasemin Yumak  
@@ -20,6 +20,7 @@
 | 1.2 | November 16, 2026 | Clarified the brand and visual requirements; refined the color hierarchy and category labels; added saved projects, project metadata, draft publishing, UI states, accessibility, verification criteria, and traceability guidance. |
 | 1.3 | November 18, 2026 | Aligned craft category labels and identifiers with the application and moved agent evaluation records to the OpenCode benchmark workflow. |
 | 1.4 | November 18, 2026 | Replaced the free-versus-paid comparison with an OpenCode model comparison and aligned task traceability with the benchmark workflow. |
+| 1.5 | November 18, 2026 | Added the agreed weighted evaluation framework and mandatory acceptance gate; aligned the baseline wording with all candidates and linked the approved scorecard. |
 
 ## 1. Introduction
 
@@ -421,6 +422,18 @@ The following eight metrics shall be used for task-level evaluation:
 7. **Maintainability:** Readability, modularity, and ease of extending the generated implementation.
 8. **Traceability:** Completeness of prompt logs, task references, and evaluation evidence.
 
+For the weighted comparison, task success, code quality and maintainability,
+introduced defects, time efficiency, and corrective iterations have maximum
+weights of 35, 25, 15, 15, and 10 points respectively. A verified failure of a
+mandatory acceptance criterion or check at the final evaluation after the agreed
+corrective rounds yields a total of 0 for that run.
+Infrastructure-blocked or insufficiently evidenced runs shall be reported
+separately as `unknown`, not assumed to be failures. Token/cost and traceability
+remain separate reporting metrics. The approved
+[scorecard](benchmark-scorecard.md) specifies conversion and repetition
+aggregation rules. Its version and task-specific inputs shall be frozen before
+benchmark runs.
+
 ---
 
 ## 4. High-Level Data Model (Prisma Overview)
@@ -591,13 +604,13 @@ Visual evaluation evidence should include screenshots of the homepage, discovery
 
 ### 6.1 SRS Baseline
 
-Version 1.4 shall serve as the proposed baseline for equivalent candidate evaluation tasks.
+Version 1.5 shall serve as the proposed baseline for equivalent candidate evaluation tasks.
 
 Once the baseline is approved:
-- The same SRS version shall be provided to both agents.
+- The same SRS version shall be provided to all candidates.
 - Equivalent tasks shall use the same requirement IDs and acceptance criteria.
 - Any clarification or change shall be documented with a version number, date, and rationale.
-- If a requirement changes during the experiment, both agents shall be evaluated against the same updated baseline for comparable tasks.
+- If a requirement changes during the experiment, all candidates shall be evaluated against the same updated baseline for comparable tasks.
 
 ### 6.2 Task-Level Traceability
 

@@ -88,6 +88,14 @@ conditions for all candidates. Document which steps were manual.
 8. Present the results for user selection. Integrate only after explicit
    approval, then run the required regression checks.
 
+The [weighted score framework](../docs/timeplan.md#33-weighted-score) defines
+the agreed weights and mandatory acceptance gate. The
+[approved scorecard](../docs/benchmark-scorecard.md) specifies conversion and
+aggregation rules and includes a manual recording template. Freeze its version
+and agree on task-specific targets, checks, limits, timeout policy and repetition
+count before any benchmark runs. Quality performs the blind review; Host reports
+the score breakdown and raw evidence separately.
+
 ### Experiment records
 
 Keep the approved task, its SRS requirement IDs and acceptance criteria, and
@@ -130,6 +138,8 @@ in the corresponding task and experiment files.
   "defects": "<findings-severity-or-none>",
   "quality_review": "<anonymized-review-reference-or-unknown>",
   "acceptance_decision": "unknown",
+  "weighted_score": "unknown",
+  "score_breakdown_and_method": "<record-or-unknown>",
   "limitations": "<record-or-none>"
 }
 ```

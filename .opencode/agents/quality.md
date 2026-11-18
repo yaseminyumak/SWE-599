@@ -81,9 +81,11 @@ Also score these dimensions from 0 to 5, with a short evidence-based reason:
 - test design and coverage;
 - security and failure handling.
 
-Do not calculate or invent a weighted leaderboard score. The Host combines
-these review judgments with deterministic results and separately measured
-efficiency metrics. Do not double-penalize the same issue in multiple dimensions.
+Do not calculate or invent a weighted leaderboard score. The Host applies the
+approved [scorecard](../../docs/benchmark-scorecard.md) after the blind review.
+For the maintainability and architecture scores used by the scorecard, assess
+structural quality separately from verified defects counted in its defect
+component. Do not double-penalize the same finding or omit it from the review.
 
 ## Findings
 For every finding include:
