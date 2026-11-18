@@ -11,48 +11,94 @@
 
 ## 2. Problem Statement
 
-ELCE addresses the fragmentation of craft knowledge and maker communities: hobbyists and artisans lack a single, structured platform to publish handmade projects with material/tool lists and step-by-step instructions, while craft enthusiasts lack a discoverable, community-driven place to learn and recreate. Beyond the product itself, the project serves as a controlled case study for evaluating agentic (AI-driven) software development across the full SDLC, comparing a free-plan agent against a paid-plan agent under identical, well-defined criteria.
+ELCE addresses the fragmentation of craft knowledge and maker communities: hobbyists and artisans lack a single, structured platform to publish handmade projects with material/tool lists and step-by-step instructions, while craft enthusiasts lack a discoverable, community-driven place to learn and recreate. Beyond the product itself, the project serves as a case study for evaluating agentic (AI-driven) software development across selected SDLC tasks, comparing five coding models under equivalent, well-defined conditions.
 
 ## 3. Agentic Performance Evaluation Framework
 
-### 3.1 Agents Under Evaluation
-| Agent | Plan | Role in Study |
-|-------|------|---------------|
-| Agent A | Free plan (current) | Baseline agent used for initial scaffolding, refactoring and feature implementation |
-| Agent B | Paid plan | Second agent used to re-implement/extend selected tasks for comparison |
+### 3.1 OpenCode Workflow and Candidates
 
-Both agents are given the same prompts, codebase context and acceptance criteria for each task; results are recorded per task in `docs/ai-prompts/`.
+OpenCode is the development and benchmark environment. Host coordinates the
+workflow, PM prepares a bounded task, Coding implements candidate solutions,
+and Quality reviews anonymized results. The following five models are selected
+as candidates through the GitHub Copilot provider in OpenCode:
 
-### 3.2 Evaluation Criteria (must be measured for every task)
-1. **Token & cost efficiency** — prompt/completion tokens, total tokens, financial credit usage per task and per SDLC phase.
+| Model | OpenCode model ID |
+|-------|-------------------|
+| Claude Sonnet 5.5 | `github-copilot/claude-sonnet-5.5` |
+| Claude Opus 5.5 | `github-copilot/claude-opus-5.5` |
+| GPT-5.3-Codex | `github-copilot/gpt-5.3-codex` |
+| GPT-6.1 Terra | `github-copilot/gpt-6.1-terra` |
+| Gemini 4 Hydrogen | `github-copilot/gemini-4-hydrogen` |
+
+These are representative models from widely used model families, not a claimed
+popularity ranking. They were listed by `opencode models --standalone` on
+November 18, 2026; listing does not prove that the account can run each model.
+Verify access, model selection, permissions and applicable usage limits before
+the benchmark. Availability depends on the account and may change; see
+[GitHub's supported models](https://docs.github.com/en/copilot/reference/ai-models/supported-models).
+The Copilot assistant in VS Code is used for learning and preparation; it is
+not the benchmark harness, even though OpenCode uses the GitHub Copilot provider.
+
+For each comparison, the user approves the task and acceptance criteria before
+implementation. Candidates receive the same task and Coding instructions, start
+from the same recorded base commit in isolated worktrees or checkouts, and use
+equivalent permissions, environments and checks. Each candidate also needs an
+independent SQLite database and upload directory with equivalent fixtures.
+Quality reviews anonymized changes; objective checks are recorded separately.
+The user selects a candidate and explicitly approves integration. Earlier work
+is context, not a controlled comparison unless equivalent conditions and
+evidence can be established.
+
+The benchmark will initially use a semi-manual workflow: prepare and verify
+isolation, model selection, checks and record collection before the progress
+report, then run the pilot and approved tasks afterward. The current
+configuration is an instruction scaffold, not an automated runner; manual
+steps and missing capabilities must be reported honestly.
+The number of repetitions and the measurement collection procedure must be
+decided and documented before benchmark runs.
+See the [preparation checklist and record template](../.opencode/README.md#semi-manual-preparation)
+in the OpenCode benchmark guide.
+
+### 3.2 Evaluation Criteria
+Record the following for each task where applicable; unavailable measurements
+are marked `unknown`, not estimated.
+1. **Token & cost efficiency** — input/output tokens and financial cost per task, where available from actual telemetry.
 2. **Time efficiency** — wall-clock time from prompt to accepted solution.
-3. **Correctness** — build success, lint/type-check pass, runtime smoke-test pass.
-4. **Code quality** — adherence to clean architecture, TypeScript safety, Tailwind standards, naming/structure consistency.
+3. **Task success rate (correctness)** — per-task acceptance and build, lint, test or smoke-test outcomes; aggregate the proportion of tasks passing without manual code correction.
+4. **Code quality and architecture** — TypeScript safety, separation of concerns and adherence to project conventions.
 5. **Maintainability** — readability, modularity, ease of subsequent change (qualitative rubric).
-6. **Iteration count** — number of prompt rounds / corrections needed to reach acceptance.
-7. **Defect rate** — bugs/regressions introduced and caught.
-8. **Traceability** — completeness of logged prompts, revisions and metrics (NFR-01/NFR-02).
+6. **Iteration count** — number of corrective prompt rounds needed to reach acceptance.
+7. **Defect rate** — number and severity of introduced defects found.
+8. **Traceability** — completeness of task references, prompt history and evaluation evidence (NFR-16–NFR-19).
 
 ### 3.3 Data Collection
-- Per-task log files under `docs/ai-prompts/` (prompt, agent, plan tier, tokens, cost, duration, outcome, notes).
-- Aggregated comparison table in the final report (free vs. paid).
+- Save the approved task, SRS requirement IDs and acceptance criteria, then one
+  immutable record per task and candidate under `.benchmark/` or a user-approved
+  storage location. Include chronological prompts, response summaries,
+  corrective iterations, base commit, model/tool details, environment, timings,
+  available telemetry, outcomes and supporting evidence. Do not record secrets.
+- Record checks and anonymized Quality reviews separately; distinguish missing
+  evidence from failed checks. Aggregate comparable results in the final report.
+- The scaffold does not persist records or collect telemetry automatically;
+  document manual collection and do not claim runs or measurements without evidence.
 
 ## 4. Timeline and Milestones
 
 | Date | Milestone | Work Content |
 |------|-----------|--------------|
-| Oct 30, 2026, 23:59 (fixed) | Work Plan submission | Submit work plan; define ELCE scope (auth, profiles, craft project publishing, material/tool lists, ordered steps, likes/comments, search/filtering); agentic evaluation framework; scaffold Next.js + Prisma app; initial schema (User, CraftProject, Material, Tool, Step, Like, Comment); prompt-logging setup |
-| Nov 8, 2026 (target) | Checkpoint 1 finalized | Agent A implements authentication (register/login/JWT, httpOnly cookie), user profiles, base UI components (Button, Input, Card, Badge), layout/header; record tokens/cost/time/iterations for Agent A |
-| Nov 15, 2026 (target) | Checkpoint 2 finalized | Agent A implements craft project CRUD, category & media URLs, structured material/tool lists, ordered step-by-step instructions, project detail & edit pages, profile pages; record metrics |
-| Nov 22, 2026, 23:59 (fixed) | Progress Report submission | Social features (likes toggle, comments), search & category filtering, API + UI integration, seed data, smoke tests; Agent A metrics collected; comparison methodology defined; progress report document |
-| Nov 29, 2026 (target) | Checkpoint 3 finalized | Agent B re-implements selected tasks (auth or project module) under same prompts; refactoring, TypeScript safety, Tailwind polish, edge cases, unit/integration tests; Agent A vs. Agent B comparison draft; record metrics for Agent B |
-| Dec 6, 2026 (target) | Checkpoint 4 finalized | Aggregate metrics (tokens, cost, time, iterations, defects), comparison analysis, documentation finalization (README, time plan, prompt logs), deployment readiness |
-| Dec 13, 2026, 23:59 (fixed) | Final Project submission | Final report/survey paper, final code revision, complete agentic evaluation metrics and comparison, final build/lint verification |
+| Oct 30, 2026, 23:59 (fixed) | Work Plan submission | Define ELCE scope, initial architecture and agentic evaluation framework; submit work plan. Historical deadline; verify submission evidence separately. |
+| Nov 8, 2026 (target) | Checkpoint 1 | Target for initial authentication, profiles and shared UI. Check existing implementation and evidence; do not assume completion or attribute it to a benchmark candidate. |
+| Nov 15, 2026 (target) | Checkpoint 2 | Target for project CRUD, categories, media, materials, tools and steps. Check existing implementation and evidence; do not treat earlier work as a controlled run without records. |
+| Nov 21, 2026 (target) | Benchmark preparation | Verify candidate access and selection, isolated OpenCode invocation, equivalent environments, checks and record collection. Define benchmark tasks, SRS references, acceptance criteria, repetitions and measurement procedures; review and approve the baseline and task specifications. Record any remaining limitations. |
+| Nov 22, 2026, 23:59 (fixed) | Progress Report submission | Document verified product and preparation status, planned tasks and methodology; report unverified setup and missing data honestly. Submit the progress report before candidate implementation and comparison begins. |
+| Nov 29, 2026 (target) | Checkpoint 3 | After the progress report, run a pilot on an approved task with equal conditions, capture evidence and resolve process issues. Begin comparable task runs only after preparation is verified. |
+| Dec 6, 2026 (target) | Checkpoint 4 | Complete planned comparable runs where feasible; aggregate available metrics and anonymized reviews, document limitations, finalize supporting documentation and assess deployment readiness. |
+| Dec 13, 2026, 23:59 (fixed) | Final Project submission | Submit final report/survey paper and final code revision; present the evidence-backed agent comparison and missing measurements; run final build/lint verification. |
 | TBA | Final Presentation & Demo | Physical presentation and live demo on the announced poster day (mandatory) |
 
 ## 5. Notes
 
-- Work is finalized on the due date day; the due date is used for submission only.
+- Complete preparation before the submission deadline; reserve the due date for submission.
 - Fixed dates are submission deadlines (23:59).
 - Target dates are internal checkpoints and may shift; fixed dates may not.
 - SWE 599 Final Presentation and Demo Deadline: TBA. You MUST present your SWE599 project and demo physically on the announced poster day.

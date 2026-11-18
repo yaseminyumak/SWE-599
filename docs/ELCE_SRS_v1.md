@@ -2,8 +2,8 @@
 
 ## ELCE — *A world made by hand.*
 
-**Document Version:** 1.2  
-**Date:** November 16, 2026  
+**Document Version:** 1.4<br>
+**Date:** November 18, 2026<br>
 **Course:** SWE 599 — Non-Thesis Master's Project  
 **Author:** Yasemin Yumak  
 **Primary Focus:** Performance Evaluation of Agentic Software Development  
@@ -18,6 +18,8 @@
 | 1.0 | — | Initial SRS |
 | 1.1 | November 16, 2026 | Defined the product scope, technical stack, localization strategy, visual identity, functional requirements, data model, and agent evaluation metrics. |
 | 1.2 | November 16, 2026 | Clarified the brand and visual requirements; refined the color hierarchy and category labels; added saved projects, project metadata, draft publishing, UI states, accessibility, verification criteria, and traceability guidance. |
+| 1.3 | November 18, 2026 | Aligned craft category labels and identifiers with the application and moved agent evaluation records to the OpenCode benchmark workflow. |
+| 1.4 | November 18, 2026 | Replaced the free-versus-paid comparison with an OpenCode model comparison and aligned task traceability with the benchmark workflow. |
 
 ## 1. Introduction
 
@@ -28,7 +30,7 @@ This Software Requirements Specification (SRS) defines the functional, non-funct
 This document serves two purposes:
 
 1. It establishes a consistent product and implementation baseline for the development of the ELCE Phase 1 Minimum Viable Product (MVP).
-2. It provides a standardized specification for evaluating and comparing AI coding agents (Free vs. Paid tiers) across selected Software Development Life Cycle (SDLC) tasks.
+2. It provides a standardized specification for evaluating and comparing AI coding models through OpenCode across selected Software Development Life Cycle (SDLC) tasks.
 
 All participating agents shall receive the same baseline requirements and equivalent task-level acceptance criteria to support a fair comparison.
 
@@ -87,8 +89,7 @@ The English tagline is an approved brand-language exception. All other user-faci
 | UX | User Experience |
 | ORM | Object-Relational Mapping |
 | CRUD | Create, Read, Update, Delete |
-| Agent A | Baseline AI coding agent operating on a free tier |
-| Agent B | Comparative AI coding agent operating on a paid tier |
+| Candidate | A coding model evaluated through the same OpenCode workflow under a neutral label |
 | Maker / Creator | A registered user who publishes handmade projects |
 | Project | A handmade creation documented with media, materials, tools, and instructions |
 
@@ -270,22 +271,25 @@ The implementation should avoid hard-coding user-facing strings throughout compo
 
 #### 3.1.4 Craft Categories
 
-The backend shall use stable English enum identifiers. The frontend shall display the corresponding Turkish labels.
+The backend shall use stable English category string identifiers. The frontend shall display the corresponding Turkish labels.
 
-| Backend enum | Turkish UI label |
+| Category identifier | Turkish UI label |
 |---|---|
-| `ALL` (filter only; not a project category) | Tümü |
-| `WOOD_PAINTING` | Ahşap Boyama |
-| `POTTERY_CLAY` | Seramik ve Kil Sanatları |
-| `YARN_FIBER` | Örgü ve İplik Sanatları |
-| `WOODWORKING` | Ahşap İşleri |
-| `PAPER_PRINT` | Kâğıt ve Baskı Sanatları |
-| `JEWELRY` | Takı ve Aksesuar Tasarımı |
-| `CANDLES_SOAP` | Mum ve Sabun |
-| `SEWING_UPCYCLING` | Dikiş ve İleri Dönüşüm |
-| `RESIN_GLASS_HOME` | Reçine, Cam ve Ev Dekorasyonu |
+| Empty filter (not a project category) | Tümü |
+| `wood-painting-dekopaj` | Ahşap Boyama & Dekopaj |
+| `ceramics-clay` | Seramik & Kil Sanatları |
+| `yarn-knitting` | İplik & Örgü Sanatları |
+| `wood-carving-carpentry` | Ahşap Oyma & Marangozluk |
+| `paper-print` | Kağıt & Baskı Sanatları |
+| `jewelry-accessory` | Takı & Aksesuar Tasarımı |
+| `candle-soap-natural` | Mum, Sabun & Doğal Yaşam |
+| `sewing-upcycling` | Dikiş & İleri Dönüşüm |
+| `resin-glass-decor` | Reçine, Cam & Ev Dekorasyonu |
 
-`ALL` is a discovery filter and shall not be stored as a project category.
+Tümü is a discovery filter and shall not be stored as a project category.
+Existing projects with legacy category values shall retain their stored values;
+the interface shall continue to display their mapped labels, including Diğer
+for legacy `other` projects.
 
 #### 3.1.5 Social Engagement and Personal Collections
 
@@ -399,9 +403,9 @@ The following palette shall be used consistently:
 
 ### 3.5 Agentic Software Development Traceability and Evaluation
 
-To objectively compare Agent A (Free Tier) and Agent B (Paid Tier), both agents shall work against the same versioned SRS baseline and equivalent task descriptions.
+To compare the selected coding models objectively, all candidates shall work against the same versioned SRS baseline and equivalent task descriptions. The selected models and experiment schedule are documented in the [time plan](timeplan.md).
 
-- **NFR-16 — Prompt and Interaction Logging:** Prompts, agent response summaries, task outcomes, and relevant corrective iterations shall be recorded chronologically in `docs/ai-prompts/`.
+- **NFR-16 — Prompt and Interaction Logging:** Prompts, agent response summaries, task outcomes, and relevant corrective iterations shall be recorded chronologically as part of the task and candidate records under `.benchmark/` (or a user-approved storage location). Records shall not contain secrets.
 - **NFR-17 — Evaluation Evidence:** Each evaluated task shall have evidence of its outcome, such as build results, lint results, test results, screenshots, or documented manual verification.
 - **NFR-18 — Baseline Consistency:** Agents shall not receive materially different functional requirements for equivalent comparison tasks. Any SRS change shall be versioned and recorded.
 - **NFR-19 — Task Traceability:** Each development task shall reference the relevant SRS requirement IDs and its acceptance criteria.
@@ -448,7 +452,7 @@ The following entities describe the logical Phase 1 data model. Exact field type
 - `id`
 - `title`
 - `description`
-- `category` (enum)
+- `category` (string identifier; see Section 3.1.4)
 - `mediaUrls` (ordered collection or equivalent normalized representation)
 - `estimatedDuration` (optional)
 - `difficulty` (optional enum, e.g. `BEGINNER`, `INTERMEDIATE`, `ADVANCED`)
@@ -514,7 +518,7 @@ The following entities describe the logical Phase 1 data model. Exact field type
 
 ### 4.3 Data Model Scope Notes
 
-- `ALL` is a UI filter and shall not be stored as a project category.
+- Tümü is a UI filter and shall not be stored as a project category.
 - Social media links are optional and are not required for the Phase 1 MVP data model.
 - Workshop, ticket, order, payment, product listing, and marketplace entities are out of scope for this release.
 - Project images may be represented as an ordered string collection or as a separate media entity. The implementation shall choose one approach consistently and preserve ordering.
@@ -587,7 +591,7 @@ Visual evaluation evidence should include screenshots of the homepage, discovery
 
 ### 6.1 SRS Baseline
 
-Version 1.2 shall serve as the proposed baseline for equivalent Agent A and Agent B evaluation tasks.
+Version 1.4 shall serve as the proposed baseline for equivalent candidate evaluation tasks.
 
 Once the baseline is approved:
 - The same SRS version shall be provided to both agents.
@@ -601,7 +605,7 @@ Each implementation task should record:
 - Task identifier and title
 - Related SRS requirement IDs
 - Prompt supplied to the agent
-- Agent/tool and model tier
+- Agent/tool, provider and exact model ID/version
 - Start and end time
 - Token and cost data, where available
 - Build, lint, and test outcomes

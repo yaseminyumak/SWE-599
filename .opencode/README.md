@@ -33,7 +33,40 @@ opencode models
 ```
 
 Use the exact model IDs available in your own setup and record them for each
-candidate. Model availability, permissions, and billing depend on the provider.
+candidate. The five selected candidates and their IDs are listed in the
+[time plan](../docs/timeplan.md#31-opencode-workflow-and-candidates).
+Model availability, permissions, and billing depend on the provider and account;
+listing a model does not verify that it can be run.
+
+Before the November 22 progress report, prepare and verify the environment and
+agree on the tasks and acceptance criteria. Candidate implementation, the pilot,
+and model comparison start after the report is submitted.
+
+## Semi-manual preparation
+
+Use the existing agent instructions with manual setup, checks, and record
+collection; do not assume an automated runner exists. Before the progress
+report:
+
+- [ ] Agree on bounded benchmark tasks, SRS requirement IDs and acceptance
+      criteria, repetitions, limits, and measurement procedures.
+- [ ] Check the selected models' account access and usage limits. With user
+      approval for any billable calls, verify each model and the model actually
+      used by the Coding child session. Record evidence or mark it unverified.
+- [ ] Prepare equivalent isolated candidate workspaces, databases, uploads,
+      fixtures, permissions, and dependencies from the same recorded base.
+      Worktrees alone do not prevent access to other candidates' files; verify
+      access restrictions separately. If isolation cannot be verified, do not
+      treat the result as a controlled comparison.
+- [ ] Verify the same build, lint, and applicable test or smoke-test commands,
+      and decide how their outputs and exit codes will be saved.
+- [ ] Exercise the workflow with a small disposable, non-benchmark check:
+      invocation, record collection, checks, and anonymized review. Do not
+      implement an actual benchmark task before the progress report. Record
+      failures and limitations rather than claiming readiness.
+
+After the report, run the pilot and approved benchmark tasks under the same
+conditions for all candidates. Document which steps were manual.
 
 ## Benchmark workflow
 
@@ -54,6 +87,57 @@ candidate. Model availability, permissions, and billing depend on the provider.
    review rubric. Compare its review with the separately recorded test results.
 8. Present the results for user selection. Integrate only after explicit
    approval, then run the required regression checks.
+
+### Experiment records
+
+Keep the approved task, its SRS requirement IDs and acceptance criteria, and
+one immutable record per task and candidate under `.benchmark/` or a
+user-approved storage location, following the layout in
+[host.md](agents/host.md). Include chronological prompts, response summaries,
+corrective iterations, results, and supporting evidence. Do not record secrets.
+These records must currently be created manually; the scaffold does not
+automatically persist them or collect telemetry. Mark unavailable measurements
+as `unknown`.
+
+The following is a manual starting template for each candidate result. Replace
+placeholders with observed values; preserve separate raw check outputs under
+`test-results/` and the anonymized review under `quality/` as described in
+[host.md](agents/host.md). Record the approved task and shared run configuration
+in the corresponding task and experiment files.
+
+```json
+{
+  "task_id": "<task-id>",
+  "experiment_id": "<experiment-id>",
+  "candidate_id": "<neutral-candidate-id>",
+  "requirement_ids": ["<SRS-id>"],
+  "task_version_or_hash": "<version-or-hash>",
+  "base_commit": "<commit-sha>",
+  "model_id": "<provider/model-id>",
+  "model_selection_evidence": "unknown",
+  "opencode_version": "<version>",
+  "environment_permissions_limits_and_commands": "<record-or-reference>",
+  "started_at": "<timestamp-with-timezone>",
+  "ended_at": "<timestamp-with-timezone-or-unknown>",
+  "elapsed_time": "unknown",
+  "prompt_and_response_history": "<chronological-record-reference>",
+  "corrective_iterations": "unknown",
+  "human_interventions": "<record-or-none>",
+  "input_tokens": "unknown",
+  "output_tokens": "unknown",
+  "cost": "unknown",
+  "acceptance_and_check_results": "<statuses-exit-codes-and-output-references>",
+  "defects": "<findings-severity-or-none>",
+  "quality_review": "<anonymized-review-reference-or-unknown>",
+  "acceptance_decision": "unknown",
+  "limitations": "<record-or-none>"
+}
+```
+
+Keep model identities, usage and cost data, other candidates' results, and
+identifying metadata out of the Quality review input until its review is
+complete. Do not copy credentials or other secrets into records or review
+materials.
 
 ### Local data and candidate runs
 

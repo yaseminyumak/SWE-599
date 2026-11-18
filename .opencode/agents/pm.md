@@ -50,6 +50,10 @@ Do not force Clean Code, SOLID, DDD, or a design pattern where it is not relevan
 State that the existing project conventions should be followed and the smallest
 sufficient solution is preferred.
 
+Identify the applicable SRS requirement IDs for every task. Use only IDs present
+in the current SRS; if no relevant requirement can be identified, flag this as
+an unresolved issue through Host instead of inventing an ID.
+
 ## Required task fields
 Return both readable Markdown and valid JSON with these fields:
 
@@ -60,6 +64,7 @@ Return both readable Markdown and valid JSON with these fields:
   "source": "user_request | repository_discovery",
   "category": "feature | bugfix | refactor | performance | architecture | integration | testing | security | maintenance | documentation",
   "difficulty": "easy | medium | hard",
+  "requirement_ids": ["FR-01"],
   "scope": {
     "in_scope": [],
     "out_of_scope": []
@@ -87,6 +92,9 @@ Return both readable Markdown and valid JSON with these fields:
   "unresolved_questions": []
 }
 
+`requirement_ids` is required and must contain at least one applicable SRS
+requirement ID before the task is ready for approval.
+
 ## Acceptance criteria quality
 Each criterion must be observable and unambiguous. Avoid vague statements such
 as "works correctly", "is performant", or "follows best practices". Define
@@ -106,7 +114,7 @@ affect reproducibility.
 ## Final response
 Return:
 1. Task summary and motivation.
-2. Scope and explicit exclusions.
+2. Scope, explicit exclusions, and related SRS requirement IDs.
 3. Acceptance criteria.
 4. Risks, assumptions, and unresolved questions.
 5. Difficulty and category.
