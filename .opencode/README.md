@@ -13,6 +13,9 @@ task-by-task coding benchmark. It is not an automated benchmark runner.
 - `sonar-review`: reviews results from an existing Sonar setup when available.
 - [benchmark-instructions.md](benchmark-instructions.md): benchmark fairness
   rules and task lifecycle, loaded through [opencode.jsonc](../opencode.jsonc).
+- [Benchmark Requirements and Protocol](../docs/benchmark-requirements.md):
+  benchmark-process requirements and evaluation methodology, separate from the
+  ELCE product requirements in the SRS.
 - [AGENTS.md](../AGENTS.md): shared repository instructions.
 
 ## Getting started

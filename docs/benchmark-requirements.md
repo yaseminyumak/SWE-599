@@ -1,0 +1,138 @@
+# Benchmark Requirements and Protocol
+
+**Document Version:** 0.1  
+**Date:** November 19, 2026  
+**Status:** Existing benchmark-process baseline migrated from the ELCE SRS; new pilot and scored-benchmark functional requirements remain to be decided.
+
+## 1. Purpose and Scope
+
+This document separates the AI coding-model comparison methodology from the
+ELCE product requirements in the [ELCE SRS](ELCE_SRS_v1.md). It carries forward
+the benchmark-process requirements and evaluation framework previously
+included in SRS v1.10. It does not define the new functional requirements
+needed to operate the pilot or scored benchmark; those will be specified and
+approved separately.
+
+The ELCE SRS remains the source of product requirements. A benchmark task may
+reference relevant ELCE requirement IDs, but the benchmark's models, runner,
+records, isolation, and review workflow are not ELCE product functionality.
+
+## 2. Existing Benchmark-Process Requirements
+
+The following requirements were moved from SRS v1.10 NFR-16 through NFR-20.
+They use separate `BR-NFR` identifiers to distinguish benchmark-process
+requirements from ELCE product requirements.
+
+- **BR-NFR-01 — Prompt and Interaction Logging:** Prompts, agent response
+  summaries, task outcomes, and relevant corrective iterations shall be
+  recorded chronologically as part of the task and candidate records under
+  `.benchmark/` or another user-approved storage location. Records shall not
+  contain secrets.
+- **BR-NFR-02 — Evaluation Evidence:** Each evaluated task shall have evidence
+  of its outcome, such as build results, lint results, test results,
+  screenshots, or documented manual verification.
+- **BR-NFR-03 — Baseline Consistency:** Agents shall not receive materially
+  different functional requirements for equivalent comparison tasks. Any
+  change shall be versioned and recorded.
+- **BR-NFR-04 — Task Traceability:** Each benchmark task shall reference the
+  relevant ELCE SRS requirement IDs and its acceptance criteria, be tracked in
+  one approved GitHub Issue shared by all candidates, and link each candidate
+  run's neutral branch and (when published) pull request.
+- **BR-NFR-05 — Human Review and Selection Traceability:** The same human
+  reviewer shall audit each candidate's anonymized Quality findings before
+  model identities are revealed and record each finding's disposition and
+  evidence. After unblinding, the user shall record the selected candidate,
+  weighted-score winner, whether they match, selected implementation `run_id`,
+  selection rationale, and explicit integration approval. Report these human
+  decisions separately from the weighted model score; only verified defects
+  count toward its defect component.
+
+## 3. Evaluation Methodology Baseline
+
+### 3.1 Roles and Evaluator
+
+The Coding model is the independent variable. Host and PM procedures remain
+fixed. Quality is a fixed evaluator, not another candidate being compared.
+
+The selected evaluator is **Kimi K3**
+(`github-copilot/kimi-k3`, Moonshot AI), outside the five Coding candidates'
+Anthropic, OpenAI, and Google model families. This avoids direct self-review
+and may reduce within-family bias, but does not eliminate reviewer judgment
+bias. Use the same evaluator model, review prompt, rubric, and evidence format
+for every anonymized candidate. Verify account access and the actual evaluator
+model in the pilot. Obtain user approval and disclose any replacement rather
+than silently switching models. Freeze the exact Quality model/provider ID and
+prompt/rubric versions before scored runs.
+
+### 3.2 Reported Measures
+
+Report the following for each task where applicable:
+
+1. **Token and cost efficiency:** Input/output tokens and financial cost per
+   task, when actual telemetry is available.
+2. **Time efficiency:** Wall-clock time from initial prompt to accepted result.
+3. **Task success:** Whether agreed build, lint, test, or smoke-test criteria
+   pass without manual code correction.
+4. **Iteration count:** Corrective prompt rounds needed to reach acceptance.
+5. **Defect rate:** Number and severity of introduced syntax, runtime, visual,
+   or integration defects.
+6. **Code quality and architecture:** TypeScript safety, separation of
+   concerns, and adherence to project conventions.
+7. **Maintainability:** Readability, modularity, and ease of extension.
+8. **Traceability:** Completeness of task references, prompt history, and
+   evaluation evidence.
+9. **Human validation and selection:** Blind dispositions of Quality findings,
+   final user-selected candidate and run, selection rationale, and whether the
+   choice matches the weighted-score winner. Report outside the weighted score.
+
+### 3.3 Weighted Score
+
+The weighted comparison is out of 100 points. Task success, code quality,
+maintainability, introduced defects, time efficiency, and corrective
+iterations have maximum weights of 35, 25, 15, 15, and 10 points,
+respectively. A verified failure of a mandatory acceptance criterion or check
+at final evaluation, after the agreed corrective rounds, yields a total of 0
+for that run.
+
+Infrastructure-blocked or insufficiently evidenced runs shall be reported as
+`unknown`, not assumed to be failures. Token/cost and traceability remain
+separate reporting measures. The [approved scorecard](benchmark-scorecard.md)
+specifies conversion and repetition aggregation rules. Freeze its version and
+task-specific inputs before scored runs.
+
+## 4. Run Records and Traceability
+
+Each implementation run should have an immutable record. Store shared task
+and experiment configuration once in the experiment manifest. Record:
+
+- Task identifier and title
+- Candidate label and unique run ID
+- Shared GitHub Issue number and URL
+- Relevant ELCE SRS requirement IDs
+- Prompt supplied to the agent
+- Agent/tool, provider, and exact model ID/version
+- Fixed Quality evaluator model/provider ID and review prompt/rubric version
+- Anonymized human finding dispositions, final selected candidate and run ID,
+  score-winner match/mismatch, selection rationale, and integration approval
+- Neutral run branch name and pull request URL, when published
+- Start and end time
+- Token and cost data, where available
+- Build, lint, and test outcomes
+- Corrective iteration count
+- Defects found and their severity
+- Acceptance decision
+- Relevant screenshots or logs
+
+## 5. Requirements to Define Separately
+
+No new functional requirements are established here for:
+
+- **Pilot execution:** its required capabilities, inputs, outputs, checks,
+  pass criteria, and failure handling.
+- **Scored benchmark execution:** its required runner or manual controls,
+  run limits, evidence collection, blinding, and result publication.
+
+These requirements shall be proposed, reviewed, and approved before the pilot
+or scored benchmark that depends on them. This document's existing process
+requirements do not by themselves establish that the pilot or benchmark is
+ready to run.

@@ -2,11 +2,11 @@
 
 ## ELCE — *A world made by hand.*
 
-**Document Version:** 1.10<br>
+**Document Version:** 1.11<br>
 **Date:** November 19, 2026<br>
 **Course:** SWE 599 — Non-Thesis Master's Project  
 **Author:** Yasemin Yumak  
-**Primary Focus:** Performance Evaluation of Agentic Software Development  
+**Primary Focus:** ELCE Phase 1 MVP
 **Status:** Baseline candidate for Phase 1 MVP
 
 ---
@@ -26,6 +26,7 @@
 | 1.8 | November 19, 2026 | Selected Kimi K3 as the fixed Quality evaluator and documented its independence rationale and access verification. |
 | 1.9 | November 19, 2026 | Added a pilot verification gate, strict anonymization, and required human audit and final-selection records outside the weighted score. |
 | 1.10 | November 19, 2026 | Clarified that benchmark evidence is recorded per run and the selected implementation run is recorded separately from the model-level score. |
+| 1.11 | November 19, 2026 | Refocused this SRS on ELCE product requirements and moved benchmark methodology and traceability requirements to a separate document. |
 
 ## 1. Introduction
 
@@ -33,12 +34,7 @@
 
 This Software Requirements Specification (SRS) defines the functional, non-functional, architectural, data, localization, and visual requirements for **ELCE**, a niche social platform dedicated to handicrafts.
 
-This document serves two purposes:
-
-1. It establishes a consistent product and implementation baseline for the development of the ELCE Phase 1 Minimum Viable Product (MVP).
-2. It provides a standardized specification for evaluating and comparing AI coding models through OpenCode across selected Software Development Life Cycle (SDLC) tasks.
-
-All participating agents shall receive the same baseline requirements and equivalent task-level acceptance criteria to support a fair comparison.
+This document establishes the product and implementation baseline for advancing the ELCE Phase 1 Minimum Viable Product (MVP). Benchmark methodology and requirements for pilot or scored benchmark execution are maintained separately in the [Benchmark Requirements and Protocol](benchmark-requirements.md); they are not product requirements in this SRS.
 
 ### 1.2 Product Scope
 
@@ -95,7 +91,6 @@ The English tagline is an approved brand-language exception. All other user-faci
 | UX | User Experience |
 | ORM | Object-Relational Mapping |
 | CRUD | Create, Read, Update, Delete |
-| Candidate | A coding model evaluated through the same OpenCode workflow under a neutral label |
 | Maker / Creator | A registered user who publishes handmade projects |
 | Project | A handmade creation documented with media, materials, tools, and instructions |
 
@@ -104,10 +99,11 @@ The English tagline is an approved brand-language exception. All other user-faci
 - ISO/IEC/IEEE 29148:2018, *Systems and software engineering — Life cycle processes — Requirements engineering*. This SRS uses the standard as general requirements-engineering guidance; it does not claim formal compliance or certification.
 - Existing ELCE project repository conventions and approved technical decisions.
 - Course requirements for SWE 599.
+- [Benchmark Requirements and Protocol](benchmark-requirements.md), maintained separately from ELCE product requirements.
 
 ### 1.6 Document Overview
 
-Section 2 describes the product context, user classes, operating environment, constraints, assumptions, and dependencies. Section 3 defines functional, interface, visual, and non-functional requirements. Section 4 describes the high-level data model. Section 5 defines verification and acceptance guidance. Section 6 describes agentic development evaluation and traceability.
+Section 2 describes the product context, user classes, operating environment, constraints, assumptions, and dependencies. Section 3 defines functional, interface, visual, and non-functional requirements. Section 4 describes the high-level data model. Section 5 defines verification and acceptance guidance. Section 6 describes product baseline and scope change management.
 
 ---
 
@@ -407,62 +403,6 @@ The following palette shall be used consistently:
 - **NFR-14 — Accessible Feedback:** Validation and status messages shall be perceivable and associated with the relevant controls where applicable.
 - **NFR-15 — Touch Usability:** Interactive controls shall have practical touch target sizes on mobile devices.
 
-### 3.5 Agentic Software Development Traceability and Evaluation
-
-To compare the selected coding models objectively, all candidates shall work
-against the same versioned SRS baseline and equivalent task descriptions. The
-model used by Coding is the independent variable. Host and PM procedures shall
-remain fixed; Quality is a fixed evaluator, not another candidate being
-compared. Quality shall use **Kimi K3**
-(`github-copilot/kimi-k3`, Moonshot AI), which is outside the five Coding
-candidates and their Anthropic, OpenAI, and Google model families. This
-selection avoids direct self-review and may reduce within-family bias, but it
-does not eliminate reviewer judgment bias. Use the same evaluator model, review
-prompt, rubric, and evidence format for every anonymized candidate. Verify
-account access and the actual evaluator model in the pilot, after preparation
-is complete and before scored runs; obtain user approval and disclose any
-replacement rather than silently switching models.
-Record and freeze the exact Quality model/provider ID and prompt/rubric versions.
-The selected Coding models, evaluator rationale, and experiment schedule are
-documented in the [time plan](timeplan.md).
-
-- **NFR-16 — Prompt and Interaction Logging:** Prompts, agent response summaries, task outcomes, and relevant corrective iterations shall be recorded chronologically as part of the task and candidate records under `.benchmark/` (or a user-approved storage location). Records shall not contain secrets.
-- **NFR-17 — Evaluation Evidence:** Each evaluated task shall have evidence of its outcome, such as build results, lint results, test results, screenshots, or documented manual verification.
-- **NFR-18 — Baseline Consistency:** Agents shall not receive materially different functional requirements for equivalent comparison tasks. Any SRS change shall be versioned and recorded.
-- **NFR-19 — Task Traceability:** Each benchmark task shall reference the relevant SRS requirement IDs and its acceptance criteria, be tracked in one approved GitHub Issue shared by all candidates, and link each candidate run's neutral branch and (when published) pull request.
-- **NFR-20 — Human Review and Selection Traceability:** The same human
-  reviewer shall audit each candidate's anonymized Quality findings before
-  model identities are revealed and record each finding's disposition and
-  evidence. After unblinding, the user shall record the selected candidate,
-  the weighted-score winner, whether they match, the selected implementation
-  `run_id`, the selection rationale, and explicit integration approval. Report
-  these human decisions separately from the weighted model score; only verified
-  defects count toward its defect component.
-
-The following nine metrics shall be used for task-level evaluation:
-
-1. **Token and Cost Efficiency:** Input/output token counts and financial cost per task, where available.
-2. **Time Efficiency:** Wall-clock duration from the initial prompt to an accepted result.
-3. **Task Success Rate (Correctness):** Percentage of tasks passing agreed build, lint, and test or smoke-test criteria without manual code correction.
-4. **Iteration Count:** Number of corrective prompt rounds required to reach acceptance.
-5. **Defect Rate:** Number and severity of syntax, runtime, visual, or integration defects introduced.
-6. **Code Quality and Architecture:** Adherence to TypeScript safety, separation of concerns, and project conventions.
-7. **Maintainability:** Readability, modularity, and ease of extending the generated implementation.
-8. **Traceability:** Completeness of prompt logs, task references, and evaluation evidence.
-9. **Human validation and selection:** Finding dispositions under blind candidate labels, final selected candidate and implementation run, selection rationale, and whether the choice matches the weighted-score winner. Report outside the weighted score.
-
-For the weighted comparison, task success, code quality and maintainability,
-introduced defects, time efficiency, and corrective iterations have maximum
-weights of 35, 25, 15, 15, and 10 points respectively. A verified failure of a
-mandatory acceptance criterion or check at the final evaluation after the agreed
-corrective rounds yields a total of 0 for that run.
-Infrastructure-blocked or insufficiently evidenced runs shall be reported
-separately as `unknown`, not assumed to be failures. Token/cost and traceability
-remain separate reporting metrics. The approved
-[scorecard](benchmark-scorecard.md) specifies conversion and repetition
-aggregation rules. Its version and task-specific inputs shall be frozen before
-benchmark runs.
-
 ---
 
 ## 4. High-Level Data Model (Prisma Overview)
@@ -625,50 +565,22 @@ Visual evaluation evidence should include screenshots of the homepage, discovery
 | FR-20–FR-26: Social engagement | Interaction tests and UI demonstration |
 | UI-01–UI-24: UI and visual requirements | Inspection and desktop/mobile screenshots |
 | NFR-01–NFR-15: Quality, security, accessibility | Build/lint results, tests, code inspection, and manual checks |
-| NFR-16–NFR-20: Agent evaluation | Prompt logs, task records, anonymized Quality reviews, human finding dispositions, and final selection record |
 
 ---
 
-## 6. Project Evaluation and Change Management
+## 6. Project Baseline and Change Management
 
 ### 6.1 SRS Baseline
 
-Version 1.10 shall serve as the proposed baseline for equivalent candidate evaluation tasks.
+Version 1.11 is the proposed baseline for implementing and verifying the ELCE
+Phase 1 MVP scope. It is not, by itself, a benchmark execution specification.
 
-Once the baseline is approved:
-- The same SRS version shall be provided to all candidates.
-- Equivalent tasks shall use the same requirement IDs and acceptance criteria.
-- Any clarification or change shall be documented with a version number, date, and rationale.
-- If a requirement changes during the experiment, all candidates shall be evaluated against the same updated baseline for comparable tasks.
-
-### 6.2 Task-Level Traceability
-
-Each implementation run should have an immutable record, with shared task and
-experiment configuration recorded once in the experiment manifest. Record:
-- Task identifier and title
-- Candidate label and unique run ID
-- Shared GitHub Issue number and URL
-- Related SRS requirement IDs
-- Prompt supplied to the agent
-- Agent/tool, provider and exact model ID/version
-- Fixed Quality evaluator model/provider ID and review prompt/rubric version
-- Anonymized human finding dispositions, final selected candidate and run ID, score-winner match/mismatch, selection rationale, and integration approval
-- Neutral candidate branch name and pull request URL, when published
-- Start and end time
-- Token and cost data, where available
-- Build, lint, and test outcomes
-- Number of corrective iterations
-- Defects found and their severity
-- Acceptance decision
-- Relevant screenshots or logs
-
-### 6.3 Scope Change Control
+### 6.2 Scope Change Control
 
 New features shall not be added to the Phase 1 baseline informally. Proposed changes shall be reviewed for:
 - Product value
 - Implementation effort
 - Impact on existing requirements
-- Impact on the agent comparison experiment
 - Whether the feature belongs in Phase 1 or a future phase
 
 ---
@@ -702,7 +614,7 @@ The following implementation details require confirmation in the project reposit
 5. **Content moderation:** Define whether users can report projects/comments and whether moderation is required for the MVP.
 6. **Comment management:** Confirm whether users can edit or delete their own comments.
 7. **Project visibility:** Confirm whether an owner can unpublish a previously published project.
-8. **Performance test conditions:** Define seed dataset size, test environment, and measurement method before using the 500 ms target for agent comparison.
+8. **Performance test conditions:** Define seed dataset size, test environment, and measurement method before using the 500 ms target to verify the product performance requirement.
 
 Until these decisions are confirmed, agents shall preserve existing repository decisions and avoid introducing unsupported external dependencies.
 

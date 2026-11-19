@@ -125,7 +125,9 @@ are marked `unknown`, not estimated.
 5. **Maintainability** — readability, modularity, ease of subsequent change (qualitative rubric).
 6. **Iteration count** — number of corrective prompt rounds needed to reach acceptance.
 7. **Defect rate** — number and severity of introduced defects found.
-8. **Traceability** — completeness of task references, prompt history and evaluation evidence (NFR-16–NFR-20).
+8. **Traceability** — completeness of task references, prompt history and
+   evaluation evidence (BR-NFR-01–BR-NFR-05 in the
+   [Benchmark Requirements and Protocol](benchmark-requirements.md)).
 9. **Human validation and selection** — blind human dispositions of Quality findings and the final user-selected candidate, its rationale, and whether it matches the weighted-score winner. Report separately; do not add points to the 100-point model score.
 
 ### 3.3 Weighted Score
