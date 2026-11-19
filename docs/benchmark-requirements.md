@@ -1,8 +1,8 @@
 # Benchmark Requirements and Protocol
 
-**Document Version:** 0.5<br>
+**Document Version:** 0.6<br>
 **Date:** November 20, 2026  
-**Status:** Benchmark-process baseline and planned task topics recorded; detailed task, pilot, and scored-benchmark requirements remain to be decided.
+**Status:** Benchmark-process baseline, pilot topic, and planned task topics recorded; detailed task, pilot execution, and scored-benchmark requirements remain to be decided.
 
 ## 1. Purpose and Scope
 
@@ -47,7 +47,20 @@ requirements from ELCE product requirements.
   decisions separately from the weighted model score; only verified defects
   count toward its defect component.
 
-### 2.1 Planned Benchmark Task: Craft Interest Selection
+### 2.1 Pilot Task: Comment Character Counter
+
+As an unscored pilot, add a live character counter to the project detail
+comment field, showing the existing 500-character limit. The counter updates
+as the user types and resets when a comment is successfully submitted.
+Preserve the existing comment submission behavior.
+
+The pilot is separate from the scored tasks. Use it to verify model access,
+actual child-session model selection, isolation, checks, and the fixed Quality
+review workflow before scored runs. The detailed pilot task and execution
+requirements, checks, pass criteria, and failure handling require review and
+approval; choosing the topic alone does not establish pilot readiness.
+
+### 2.2 Planned Benchmark Task: Craft Interest Selection
 
 Implement a way for authenticated users to select and update multiple
 preferred craft categories and display those selections on their profiles.
@@ -63,23 +76,25 @@ shared GitHub Issue require user review and approval before any benchmark run.
 Task-specific behavior not defined above remains to be decided; this entry
 does not freeze the experiment or approve a particular implementation.
 
-### 2.2 Planned Benchmark Task: Interaction History
+### 2.3 Planned Benchmark Task: Liked Project History
 
-Implement dedicated profile sections where authenticated users can view their
-previously liked projects and posted comments, with links to the related
-projects. This task was moved out of the ELCE SRS (formerly FR-08) for
-benchmark use.
+Provide a profile section where authenticated users can view their previously
+liked projects, with links to those projects. This is part of the former
+FR-08, moved out of the ELCE SRS for benchmark use.
 
-Related current SRS requirements are FR-03 (public profile), FR-09 (project
-creation), FR-20 (likes), and FR-21 (comments). The task should
-preserve existing projects, likes, comments, and access restrictions.
+Related current SRS requirements are FR-03 (public profile) and FR-20 (likes).
+Preserve existing projects, likes, and access restrictions.
 
-The detailed task specification, acceptance criteria, verification plan, and
-shared GitHub Issue require user review and approval before any benchmark run.
-Task-specific behavior not defined above remains to be decided; this entry
-does not freeze the experiment or approve a particular implementation.
+### 2.4 Planned Benchmark Task: Comment History
 
-### 2.3 Planned Benchmark Task: Follower and Following Lists
+Provide a profile section where authenticated users can view their previously
+posted comments, with links to the related projects. This is the other part of
+the former FR-08.
+
+Related current SRS requirements are FR-03 (public profile) and FR-21
+(comments). Preserve existing projects, comments, and access restrictions.
+
+### 2.5 Planned Benchmark Task: Follower and Following Lists
 
 Make the follower and following counts on a person's profile clickable so
 that users can view the corresponding lists of people.
@@ -93,36 +108,60 @@ detailed task specification, acceptance criteria, verification plan, and
 shared GitHub Issue require user review and approval before any benchmark run.
 This entry does not freeze the experiment or approve a particular implementation.
 
-### 2.4 Planned Benchmark Task: Drafts and Unpublishing
+### 2.6 Planned Benchmark Task: Draft Creation
 
-Implement saving projects as drafts, with only a title required initially, and
-allow their owners to unpublish published projects by returning them to draft
-status. Drafts must be accessible only to their owner; publication must meet
-the cover and material requirements in FR-09. This task was moved out of the
-ELCE SRS, including the former FR-12.
+Implement saving projects as drafts, with only a title required initially,
+and allow owners to edit and publish them. Drafts must be accessible only to
+their owner; publication must meet the cover and material requirements in
+FR-09. This is part of the draft and unpublishing topic moved out of the ELCE
+SRS, including the former FR-12.
 
 Related current SRS requirements are FR-09 (project creation), FR-10
 (editing), FR-15 (ownership), and NFR-06 (authorization). The task should
-preserve existing projects and their data. Draft access and editing workflows,
-acceptance criteria, verification plan, and a shared GitHub Issue require user
-review and approval before any benchmark run.
+preserve existing projects and their data.
 
-### 2.5 Planned Benchmark Task: Saved Projects
+### 2.7 Planned Benchmark Task: Unpublishing
 
-Implement saving and unsaving published projects to a personal collection and
-provide a dedicated profile section where authenticated users can view their
-saved projects. Prevent duplicate saved-project records for the same user and
-project. These requirements were moved out of the ELCE SRS (formerly FR-22
-and FR-23, and the saved-project part of FR-24) for benchmark use.
+Allow project owners to unpublish published projects by returning them to
+draft status. The resulting drafts must remain accessible only to their owner
+and retain their project data. This task depends on a draft-capable baseline.
+
+Related current SRS requirements are FR-10 (editing), FR-15 (ownership), and
+NFR-06 (authorization).
+
+### 2.8 Planned Benchmark Task: Save and Unsave Projects
+
+Allow authenticated users to save and unsave published projects to a personal
+collection. Prevent duplicate saved-project records for the same user and
+project. This covers the former FR-22 and the saved-project part of FR-24,
+moved out of the ELCE SRS for benchmark use.
+
+Related current SRS requirements are FR-09 (project creation) and NFR-06
+(authorization). Preserve existing users, projects, and saved-project records.
+
+### 2.9 Planned Benchmark Task: Saved Project Collection
+
+Provide a dedicated profile section where authenticated users can view their
+saved projects. This covers the former FR-23. Preserve existing users,
+projects, saved-project records, and access restrictions. This task depends on
+saved-project data in its baseline or fixtures.
 
 Related current SRS requirements are FR-03 (public profile), FR-09 (project
-creation), and NFR-06 (authorization). The task should preserve existing users,
-projects, and saved-project records.
+creation), and NFR-06 (authorization).
 
-The detailed task specification, acceptance criteria, verification plan, and
-shared GitHub Issue require user review and approval before any benchmark run.
-Task-specific behavior not defined above remains to be decided; this entry
-does not freeze the experiment or approve a particular implementation.
+### 2.10 Task Preparation and Dependencies
+
+The eight topics above are task drafts, not approved detailed specifications.
+For each task, the specification, acceptance criteria, verification plan,
+and one shared GitHub Issue require user review and approval before any
+benchmark run. Undefined task-specific behavior remains to be decided.
+
+For each task, all candidates must start from the same frozen base commit and
+equivalent isolated fixtures. In particular, unpublishing requires a shared
+draft-capable baseline, and the saved collection requires equivalent existing
+saved-project data. Plan and approve those prerequisites before the affected
+task runs; do not make a candidate's unreviewed output another candidate's
+starting point. Pilot outcomes are not scored or included in benchmark results.
 
 ## 3. Evaluation Methodology Baseline
 
