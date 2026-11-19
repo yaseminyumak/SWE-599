@@ -1,13 +1,16 @@
-# ELCE ("A world made by hand") — Time Plan
+# ELCE — “Ellerimizle güzelleşen bir dünya.” — Time Plan
 
 ## 1. Project Information
 
 | Field | Value |
 |-------|-------|
-| Project title | ELCE - "A world made by hand" (niche social platform for craft enthusiasts) |
-| Course | SWE 599 (Non-Thesis Master's Project) |
+| Capstone project | Performance Evaluation of Agentic Software Development |
+| Advisor | Assoc. Prof. Atay Özgövde |
+| Product / platform | ELCE — “Ellerimizle güzelleşen bir dünya.” (social platform for craft enthusiasts) |
+| Course | SWE 599 — Master's Capstone Project |
+| Semester | Fall 2026 |
 | Student | Yasemin Yumak |
-| Core focus | Performance evaluation of agentic software development |
+| Student ID | 2024719177 |
 
 ## 2. Problem Statement
 
