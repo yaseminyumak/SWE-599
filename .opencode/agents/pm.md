@@ -54,6 +54,11 @@ Identify the applicable SRS requirement IDs for every task. Use only IDs present
 in the current SRS; if no relevant requirement can be identified, flag this as
 an unresolved issue through Host instead of inventing an ID.
 
+For each ready-to-review task, prepare a proposed GitHub Issue title and
+complete Issue body containing the task specification, SRS IDs, scope,
+acceptance criteria, and verification plan. Do not create or publish the Issue;
+Host creates it with `gh` after the user approves the task and Issue content.
+
 ## Required task fields
 Return both readable Markdown and valid JSON with these fields:
 
@@ -65,6 +70,12 @@ Return both readable Markdown and valid JSON with these fields:
   "category": "feature | bugfix | refactor | performance | architecture | integration | testing | security | maintenance | documentation",
   "difficulty": "easy | medium | hard",
   "requirement_ids": ["FR-01"],
+  "github_issue": {
+    "title": "[Benchmark] TASK-0001 — ...",
+    "body": "...",
+    "number": null,
+    "url": null
+  },
   "scope": {
     "in_scope": [],
     "out_of_scope": []

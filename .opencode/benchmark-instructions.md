@@ -19,17 +19,77 @@ For setup, manual workflow details, and current limitations, consult
   environment variables, dependencies, or test commands between candidates.
 - Record unknown measurements as `unknown`; never estimate or invent them.
 - Keep automated test outcomes separate from subjective review scores.
+- Compare only the Coding model. Keep Host and PM procedures fixed, and use one
+  fixed Quality evaluator model, prompt, and rubric for every anonymized review.
+  Quality is an evaluator, not another candidate being compared. The selected
+  evaluator is `github-copilot/kimi-k3` (Kimi K3 by Moonshot AI), outside the
+  candidate set and its Anthropic, OpenAI, and Google model families. This
+  avoids direct self-review and may reduce within-family bias but does not
+  eliminate reviewer judgment bias. Verify account access in the post-preparation
+  pilot, before scored runs; obtain user approval before any replacement and
+  disclose evaluator changes.
+- Keep candidate identities and identifying run metadata out of both Quality
+  and human blind-review inputs. If a neutral review bundle cannot be prepared
+  without altering task-relevant evidence, stop and mark the review compromised.
 - Do not merge, cherry-pick, reset, push, or alter the user's main branch without
   explicit user approval.
 
 ## Task lifecycle
 1. Host gathers the project context and the user's requested outcome.
-2. PM turns the request into a bounded, testable task and identifies ambiguity.
-3. User approves the task and acceptance criteria.
-4. Host records the base commit and launches one isolated run per candidate.
-5. All candidates receive identical task content and equivalent limits.
-6. A deterministic evaluation stage runs the same checks on every candidate.
-7. Quality reviews anonymized candidate outputs using the same rubric.
-8. Host presents the comparison and asks the user to select/approve a candidate.
-9. Only after approval may the selected change be integrated.
-10. The next task starts from the resulting approved project commit.
+2. PM drafts one bounded, testable task with applicable SRS IDs, acceptance
+   criteria, and the proposed GitHub Issue title/body. PM must not invent
+   requirement IDs.
+3. The user approves the task specification, acceptance criteria, and Issue
+   content. Host then creates one GitHub Issue using `gh issue create`; record
+   its number and URL in the task and experiment records. All candidates for
+   this task share that Issue.
+4. Host freezes the approved task/Issue version, base commit, scorecard version,
+   Coding candidate models, fixed Quality evaluator
+   (`github-copilot/kimi-k3`), prompt/rubric versions, limits, and check
+   commands. The post-preparation pilot must verify actual account access and
+   child-session model selection before any scored candidate run. Do not
+   silently substitute a different model if it is unavailable.
+5. Each Coding run uses a separate isolated checkout at that same base commit.
+   Host supplies its neutral candidate ID, unique run ID, and branch name in
+   the form `benchmark/<TASK-ID>/<candidate-id>/<run-id>`. Coding verifies the
+   base, creates only its assigned branch, implements, checks, and commits
+   there. Coding does not push, merge, or access other candidate work.
+6. All candidates receive identical task text and equivalent limits.
+7. A deterministic evaluation stage runs the same checks on every candidate.
+8. Host prepares a separate neutral review bundle for every frozen change,
+   removing candidate/model/provider identity, branch/commit/PR references,
+   author metadata, timing, token/cost data, candidate-specific logs, and
+   workspace names. Preserve repository-relative paths and task-relevant code,
+   tests, and deterministic evidence. Keep the identity mapping Host-only. If
+   identifying information cannot be removed without altering relevant code or
+   evidence, stop and mark the review compromised rather than claim a blind
+   evaluation.
+9. The same fixed Quality evaluator reviews each bundle separately in a fresh
+   session using the same task and rubric. It must stop without scoring if
+   identifying metadata is present. Complete and freeze all blind reviews
+   before proceeding.
+10. The same human reviewer audits each anonymized Quality finding while
+   candidate/model identities remain hidden. Review one candidate at a time,
+   with only its neutral bundle, task/criteria, deterministic evidence, and
+   Quality findings. Record each disposition as confirmed, rejected, modified,
+   or unable to verify with brief evidence.
+   Only verified defects enter the defect component; the human audit does not
+   overwrite Quality's maintainability or architecture scores. Freeze all
+   dispositions before proceeding; report human review separately from the
+   weighted model score.
+11. After the candidate runs, Quality reviews, and human finding audits for the
+   task are frozen, Host asks the user to approve publishing neutral run
+   branches and opening one PR per run, all linked to the shared GitHub Issue.
+   Do not push or open PRs without that approval. Do not disclose model
+   identity in PR metadata or review input.
+12. Host presents the results and PR links, then reveals model identities to
+   the user. Record the selected model/candidate and run, weighted-score
+   winner, whether they match, the user's rationale, and explicit integration
+   approval. The human selection is not a weighted-score component. Merge only
+   the selected run's PR after explicit approval.
+13. Run regression checks, close the shared Issue through the selected PR or
+    Host, and start the next task from the resulting approved commit.
+
+If requirements change after the Issue is created, Host updates the Issue only
+after user approval. All candidates affected by that change must receive the
+same revised specification; disclose any run that cannot be repeated fairly.

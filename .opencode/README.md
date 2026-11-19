@@ -8,7 +8,8 @@ task-by-task coding benchmark. It is not an automated benchmark runner.
 - `host`: coordinates the workflow and user approvals.
 - `pm`: prepares a bounded task and acceptance criteria.
 - `coding`: implements an approved task in an isolated candidate worktree.
-- `quality`: reviews an anonymized candidate against the same rubric.
+- `quality`: fixed evaluator; reviews each anonymized coding candidate against
+  the same task and rubric. Quality itself is not a benchmark candidate.
 - `sonar-review`: reviews results from an existing Sonar setup when available.
 - [benchmark-instructions.md](benchmark-instructions.md): benchmark fairness
   rules and task lifecycle, loaded through [opencode.jsonc](../opencode.jsonc).
@@ -36,11 +37,21 @@ Use the exact model IDs available in your own setup and record them for each
 candidate. The five selected candidates and their IDs are listed in the
 [time plan](../docs/timeplan.md#31-opencode-workflow-and-candidates).
 Model availability, permissions, and billing depend on the provider and account;
-listing a model does not verify that it can be run.
+listing a model does not verify that it can be run. Configure the selected IDs
+during preparation; verify account access and the actual Coding and Quality
+child-session models in the pilot, after preparation is complete and before any
+measured benchmark run. Do not treat a listed or configured model as verified.
+The fixed Quality evaluator is `github-copilot/kimi-k3` (Kimi K3 by Moonshot
+AI), a model family outside the five candidates. This avoids direct self-review
+and may reduce within-family bias; it does not eliminate reviewer judgment
+bias. Verify account access and the actual Quality child-session model during
+the pilot. If unavailable, pause and obtain approval before selecting a
+replacement.
 
-Before the November 22 progress report, prepare and verify the environment and
-agree on the tasks and acceptance criteria. Candidate implementation, the pilot,
-and model comparison start after the report is submitted.
+Submit the progress report by November 22, 2026. The current schedule is:
+pilot during the week of November 23, benchmark runs during the week of
+November 30, and analysis/report/poster preparation during the week of
+December 7. Submit the final report by December 13.
 
 ## Semi-manual preparation
 
@@ -48,64 +59,134 @@ Use the existing agent instructions with manual setup, checks, and record
 collection; do not assume an automated runner exists. Before the progress
 report:
 
-- [ ] Agree on bounded benchmark tasks, SRS requirement IDs and acceptance
-      criteria, repetitions, limits, and measurement procedures.
-- [ ] Check the selected models' account access and usage limits. With user
-      approval for any billable calls, verify each model and the model actually
-      used by the Coding child session. Record evidence or mark it unverified.
+- [ ] Draft bounded benchmark tasks, SRS requirement IDs and acceptance
+      criteria, and proposed repetitions/limits. Finalize the task-specific
+      run parameters after the pilot and freeze them before scored runs.
+- [ ] Record the selected model IDs and known account/usage limits. Defer
+      billable model-invocation and actual child-session verification to the
+      pilot; obtain user approval for any billable pilot calls.
 - [ ] Prepare equivalent isolated candidate workspaces, databases, uploads,
       fixtures, permissions, and dependencies from the same recorded base.
-      Worktrees alone do not prevent access to other candidates' files; verify
-      access restrictions separately. If isolation cannot be verified, do not
+      Worktrees alone do not prevent access to other candidates' files; prepare
+      and document filesystem restrictions. In the pilot, verify that the
+      network-enabled model invocation does not expose other candidates,
+      working data, or credentials. If isolation cannot be verified, do not
       treat the result as a controlled comparison.
 - [ ] Verify the same build, lint, and applicable test or smoke-test commands,
       and decide how their outputs and exit codes will be saved.
-- [ ] Exercise the workflow with a small disposable, non-benchmark check:
-      invocation, record collection, checks, and anonymized review. Do not
-      implement an actual benchmark task before the progress report. Record
-      failures and limitations rather than claiming readiness.
+- [ ] Prepare a small disposable pilot task and the record-collection procedure.
+      After preparation and the progress report, use the pilot to verify model
+      invocation, actual child-session model selection, network-enabled
+      isolation, checks, human-blind-review flow, and records. Do not claim
+      readiness until the pilot passes; do not count pilot results as benchmark
+      results.
 
-After the report, run the pilot and approved benchmark tasks under the same
-conditions for all candidates. Document which steps were manual.
+After the report, run the pilot during November 23–29. If it passes, run the
+approved benchmark during November 30–December 6 under the frozen conditions.
+Use December 7–12 to reconcile results, write the report, and prepare the
+poster. Document manual steps; do not score pilot runs.
 
 ## Benchmark workflow
 
-1. Ask Host to inspect the project and have PM draft a bounded task.
-2. Review and approve the task and its acceptance criteria before any
-   candidate starts coding.
-3. Record the approved task, exact base commit, model IDs, OpenCode version,
-   permissions, commands, environment, and run limits.
-4. Prepare an isolated worktree or checkout for each candidate from that same
-   base commit. Uncommitted files are not included in a new Git worktree;
-   ensure the approved baseline contains the necessary configuration and
-   task, without committing or integrating anything without user approval.
-5. Give every candidate the identical approved task and coding instructions.
-   Keep other candidates' changes, logs, and results out of its context.
-6. Run the same available acceptance checks, build, lint, and tests for each
+1. Ask Host to inspect the project and have PM draft one bounded task with
+   valid SRS requirement IDs and testable acceptance criteria. PM also prepares
+   the GitHub Issue title and body.
+2. The user reviews and approves the task and Issue content. Host then creates
+   one GitHub Issue for the task using `gh issue create` and records its URL and
+   number. That same Issue describes the task shared by all model candidates;
+   do not create a separate task Issue per model.
+3. Before the pilot, freeze the Issue content/version, exact base commit,
+   scorecard version, Coding model IDs, fixed Quality evaluator
+   `github-copilot/kimi-k3`, prompt/rubric versions, OpenCode version,
+   permissions, commands, and environment. Use the pilot to validate the
+   invocation and estimate task-specific limits. Then freeze repetition count,
+   target time, hard timeout, corrective-round limit, and input/output budgets
+   before any scored run. If task requirements change, update the Issue and
+   obtain approval; all affected candidates must receive the same revision.
+4. Prepare an isolated checkout for each run from the same base commit. Give
+   Coding a neutral candidate ID, unique run ID, and branch name:
+   `benchmark/<TASK-ID>/<candidate-id>/<run-id>` (for example,
+   `benchmark/TASK-0001/candidate-a/run-01`).
+5. Coding verifies the checkout is clean and at the recorded base commit,
+   creates only its assigned branch, implements the task, runs the agreed
+   checks, and commits its result on that branch. It must not push, merge, or
+   access another candidate's work.
+6. Give all candidates the identical approved Issue/task and Coding
+   instructions. Keep each candidate's workspace, changes, logs, and results
+   separate. Do not publish branches or PRs while candidate runs are in
+   progress.
+7. Run the same available acceptance checks, build, lint, and tests for each
    candidate. Record missing checks or measurements rather than estimating them.
-7. Give Quality each candidate's anonymized changes and the same task and
-   review rubric. Compare its review with the separately recorded test results.
-8. Present the results for user selection. Integrate only after explicit
-   approval, then run the required regression checks.
+8. Prepare a separate neutral review bundle for each frozen change. Before
+   sending it to Quality, remove candidate/model/provider identity, branch,
+   commit and PR references, author metadata, timing, token/cost data, and
+   candidate-specific logs. Preserve repository-relative source paths and
+   task/test evidence. Keep the identity mapping in Host-only records. If
+   identifying information cannot be removed without altering task-relevant
+   code or evidence, stop and record the review as compromised instead of
+   presenting it as blind. Use a fresh review session and the same fixed
+   Quality model, prompt, and rubric for each candidate.
+9. After all Quality reviews are frozen, have the same human reviewer
+   independently audit the anonymized Quality findings for every candidate,
+   one candidate at a time. Provide only that candidate's neutral bundle,
+   task/criteria, deterministic evidence, and Quality findings. Record each
+   finding as confirmed, rejected, modified, or unable to verify;
+   keep the reviewer blind to candidate/model identity until those
+   dispositions are frozen. Report human review separately from the
+   100-point model score. Do not reveal identities yet.
+10. After candidate runs, Quality reviews, and human finding audits are frozen,
+    Host asks the user for approval to publish neutral run branches and open
+    one PR per run, each linked to the shared Issue. Do not push or open PRs
+    without that approval. Do not put model/provider names in branch names,
+    PR titles, descriptions, or review inputs.
+11. Present the results and PR links, then reveal model identities to the user.
+    Record the selected model/candidate and run, weighted-score winner, whether
+    they match, selection rationale, and explicit integration approval. Merge
+    only the selected run's PR after approval, then run regression checks and
+    close the shared Issue through the selected PR or Host.
 
 The [weighted score framework](../docs/timeplan.md#33-weighted-score) defines
 the agreed weights and mandatory acceptance gate. The
 [approved scorecard](../docs/benchmark-scorecard.md) specifies conversion and
 aggregation rules and includes a manual recording template. Freeze its version
 and agree on task-specific targets, checks, limits, timeout policy and repetition
-count before any benchmark runs. Quality performs the blind review; Host reports
+count before any benchmark runs. Also record the fixed Quality model ID/version
+and review prompt/rubric version. Quality performs the blind review; Host reports
 the score breakdown and raw evidence separately.
 
 ### Experiment records
 
-Keep the approved task, its SRS requirement IDs and acceptance criteria, and
-one immutable record per task and candidate under `.benchmark/` or a
-user-approved storage location, following the layout in
-[host.md](agents/host.md). Include chronological prompts, response summaries,
-corrective iterations, results, and supporting evidence. Do not record secrets.
+Keep the approved task and one immutable result record per candidate run under
+`.benchmark/` or a user-approved storage location, following the layout in
+[host.md](agents/host.md). Give every run a unique `run_id` and a fresh
+checkout of the same base commit. Save the frozen experiment configuration in
+one manifest and preserve chronological prompts, responses, raw check output
+and exit codes, corrective iterations, timestamps, human interventions, and
+supporting evidence. Keep candidate-to-model mapping outside the blind review
+bundles. Do not record secrets.
 These records must currently be created manually; the scaffold does not
 automatically persist them or collect telemetry. Mark unavailable measurements
 as `unknown`.
+
+### Manual run-record procedure
+
+1. After the pilot, freeze one experiment manifest with task/Issue and base
+   commit, model IDs, run count, target and hard time limits, correction limit,
+   common token/output budget, commands, environment, and prompt/rubric
+   versions. Record a value as `unknown` if the provider does not expose it.
+2. Before each run, create a new isolated checkout at the frozen base commit
+   and assign a unique candidate label, `run_id`, and branch using
+   `benchmark/<TASK-ID>/<candidate-id>/<run-id>`. Do not reuse a previous
+   run's edited checkout or session. Record each candidate/run/branch mapping
+   in the frozen manifest.
+3. Record start/end timestamps, prompt and response history, corrective
+   prompts, human interventions, final commit, every check's command/exit code
+   and raw output, and any provider-reported token/cost data in that run's
+   result record. Never infer missing telemetry.
+4. Preserve the raw run records. Build the comparison table from those records
+   only after all scored runs and blind reviews are complete. Keep the mapping
+   and final selection in the experiment manifest/report, not in review
+   bundles.
 
 The following is a manual starting template for each candidate result. Replace
 placeholders with observed values; preserve separate raw check outputs under
@@ -116,13 +197,23 @@ in the corresponding task and experiment files.
 ```json
 {
   "task_id": "<task-id>",
+  "github_issue": {
+    "number": "<issue-number>",
+    "url": "<issue-url>"
+  },
   "experiment_id": "<experiment-id>",
   "candidate_id": "<neutral-candidate-id>",
+  "run_id": "<run-01>",
+  "branch_name": "benchmark/<TASK-ID>/<candidate-id>/<run-id>",
+  "pull_request_url": "unknown",
   "requirement_ids": ["<SRS-id>"],
   "task_version_or_hash": "<version-or-hash>",
   "base_commit": "<commit-sha>",
   "model_id": "<provider/model-id>",
   "model_selection_evidence": "unknown",
+  "quality_evaluator_model_id": "github-copilot/kimi-k3",
+  "quality_prompt_version": "<version-or-hash>",
+  "quality_rubric_version": "<version-or-hash>",
   "opencode_version": "<version>",
   "environment_permissions_limits_and_commands": "<record-or-reference>",
   "started_at": "<timestamp-with-timezone>",
@@ -137,6 +228,11 @@ in the corresponding task and experiment files.
   "acceptance_and_check_results": "<statuses-exit-codes-and-output-references>",
   "defects": "<findings-severity-or-none>",
   "quality_review": "<anonymized-review-reference-or-unknown>",
+  "human_quality_finding_review": {
+    "reviewer_label": "<human-reviewer-label>",
+    "blind_to_candidate_identity": true,
+    "finding_dispositions_reference": "<record with confirmed | rejected | modified | unable_to_verify dispositions>"
+  },
   "acceptance_decision": "unknown",
   "weighted_score": "unknown",
   "score_breakdown_and_method": "<record-or-unknown>",
@@ -144,10 +240,17 @@ in the corresponding task and experiment files.
 }
 ```
 
+Record the experiment's final human selection outside individual run records
+in `manifest.json` or the final report: selected candidate/model, highest
+weighted-score candidate/model, whether they match, the selected implementation
+`run_id`, decision rationale, and explicit integration approval. Human review
+dispositions and the final selection are required reported outcomes, not
+additional points in the weighted score.
+
 Keep model identities, usage and cost data, other candidates' results, and
-identifying metadata out of the Quality review input until its review is
-complete. Do not copy credentials or other secrets into records or review
-materials.
+identifying metadata out of Quality and human finding-audit inputs until the
+respective blind reviews are frozen. Do not copy credentials or other secrets
+into records or review materials.
 
 ### Local data and candidate runs
 
@@ -186,10 +289,11 @@ data into candidate containers.
 This verifies the local filesystem setup only. OpenCode, model authentication,
 candidate invocation, and a network configuration that permits model access
 without exposing other candidates have not yet been verified in these
-containers. Do not treat this as a ready-to-run benchmark until those checks
-are completed. Before an actual task, recreate or refresh candidates from its
-approved base commit with equivalent fixtures; the commit above is only the
-preparation snapshot.
+containers. The post-preparation pilot is the planned gate for verifying
+network-enabled invocation and continued isolation; until it passes, do not
+treat the setup as ready for scored runs. Before an actual task, recreate or
+refresh candidates from its approved base commit with equivalent fixtures; the
+commit above is only the preparation snapshot.
 
 The `coding` agent is configured as a subagent. In OpenCode V2, subagents run
 in child sessions; the starter scaffold's `opencode run --dir ... --agent

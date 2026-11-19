@@ -1,7 +1,11 @@
 # Benchmark Scorecard
 
-**Version:** 1.0<br>
-**Status:** Approved on November 18, 2026
+**Version:** 1.1<br>
+**Status:** Approved on November 19, 2026
+
+Version 1.1 adds required human finding-audit and final-selection records. The
+100-point weights and conversion rules are unchanged; human preference is not
+an additional score component.
 
 This is the approved conversion method for the weights in the
 [time plan](timeplan.md#33-weighted-score). Freeze this scorecard's version or
@@ -35,7 +39,13 @@ Record the cause and evidence; do not silently discard any run.
 
 ### Quality: 0–25
 
-Use the blind Quality review's 0–5 scores for:
+Use the blind Quality review's 0–5 scores for the two dimensions below. Use
+`github-copilot/kimi-k3` as the fixed evaluator; its selection rationale and
+access-verification requirement are documented in the
+[evaluation roles](timeplan.md#fixed-quality-evaluator). Keep the review prompt
+and rubric fixed across candidates and record their versions before the
+benchmark; see the
+[evaluation roles](timeplan.md#roles-and-experimental-variables).
 
 - **Maintainability:** readability, modularity, and ease of change.
 - **Architecture:** fit with existing architecture and project conventions.
@@ -129,12 +139,42 @@ Quality findings, and human interventions separately. Host calculates the
 weighted result after the blind review; Quality does not see model identity,
 cost, timing, or other candidates' results before its review is complete.
 
-## Manual scorecard template
+## Human validation and final selection (reported separately)
+
+After all blind Quality reviews are frozen and before candidate identities are
+revealed, the same human reviewer audits the Quality findings for every
+candidate. Review one candidate at a time using only its neutral bundle, task
+and acceptance criteria, deterministic evidence, and Quality findings. Keep the
+reviewer blind to model identity and other candidates' results. Record each
+finding as `confirmed`, `rejected`, `modified`, or `unable_to_verify`, with
+brief evidence. `confirmed` means the finding's existence, introduced status,
+and severity are verified; count it in the defect component. `rejected` means
+the finding is not a defect or is pre-existing; do not count it. `modified`
+means the reviewer corrected the finding or severity and verified the revised
+result; count only that verified result. If any finding remains
+`unable_to_verify`, follow the existing `unknown` rule rather than guessing.
+The human audit does not replace or adjust Quality's maintainability or
+architecture scores.
+
+After the audit is frozen and the user-approved neutral PR publication step is
+complete, reveal model identities and metrics to the user. Record the final
+selected model/candidate, the highest weighted-score model/candidate, whether
+they match, the particular `run_id` selected for integration, the user's
+rationale, and explicit integration approval. These are required reported
+outcomes, not points in the 100-point score. Report any mismatch between the
+score winner and user selection explicitly.
+
+## Manual run scorecard template
 
 | Field | Record |
 |---|---|
 | Task / SRS IDs / specification version | |
-| Candidate label / run number / base commit | |
+| GitHub Issue number / URL | |
+| Candidate label / run ID / base commit | |
+| Candidate run branch / PR URL (if published) | |
+| Quality evaluator model / prompt / rubric version | |
+| Human reviewer label / blinded status | |
+| Quality finding dispositions / evidence reference | |
 | Mandatory checks and evidence | |
 | Initial and final outcome; manual intervention | |
 | Quality scores and review reference | |
@@ -144,3 +184,17 @@ cost, timing, or other candidates' results before its review is complete.
 | Component scores / total or `unknown` | |
 | Tokens / cost / traceability evidence | |
 | Infrastructure issues / limitations | |
+
+## Experiment-level selection template
+
+| Field | Record |
+|---|---|
+| Experiment / task / frozen manifest version | |
+| Weighted-score winner (candidate/model and aggregate score) | |
+| User-selected candidate/model | |
+| Selected implementation `run_id` | |
+| Selection matches weighted-score winner | |
+| Human finding-audit reference | |
+| Selection rationale | |
+| User approval to publish branches/PRs | |
+| Explicit integration approval / target branch | |

@@ -19,8 +19,9 @@ ELCE addresses the fragmentation of craft knowledge and maker communities: hobby
 
 OpenCode is the development and benchmark environment. Host coordinates the
 workflow, PM prepares a bounded task, Coding implements candidate solutions,
-and Quality reviews anonymized results. The following five models are selected
-as candidates through the GitHub Copilot provider in OpenCode:
+and Quality reviews anonymized results. The independent variable is the model
+used by Coding. Five models are selected as coding candidates through the
+GitHub Copilot provider in OpenCode:
 
 | Model | OpenCode model ID |
 |-------|-------------------|
@@ -33,25 +34,80 @@ as candidates through the GitHub Copilot provider in OpenCode:
 These are representative models from widely used model families, not a claimed
 popularity ranking. They were listed by `opencode models --standalone` on
 November 18, 2026; listing does not prove that the account can run each model.
-Verify access, model selection, permissions and applicable usage limits before
-the benchmark. Availability depends on the account and may change; see
+Configure IDs and permissions during preparation. Verify account access and the
+actual Coding child-session models during the pilot, after preparation is
+complete and before any scored benchmark run. Availability depends on the
+account and may change; see
 [GitHub's supported models](https://docs.github.com/en/copilot/reference/ai-models/supported-models).
 The Copilot assistant in VS Code is used for learning and preparation; it is
 not the benchmark harness, even though OpenCode uses the GitHub Copilot provider.
+
+### Fixed Quality evaluator
+
+Use **Kimi K3** (`github-copilot/kimi-k3`, Moonshot AI) as the fixed Quality
+evaluator for every anonymized candidate review. It is not one of the five
+Coding candidates and comes from a model family outside their Anthropic,
+OpenAI, and Google families. This avoids a candidate reviewing its own work
+and may reduce within-family evaluation bias; it does not eliminate
+subjective or other reviewer bias. Quality remains a fixed evaluator, not a
+sixth candidate.
+
+`opencode models --standalone` listed this model on November 19, 2026, and
+GitHub lists Kimi K3 as a supported model. A model listing does not prove that
+the account can invoke it. Verify account access and the actual Quality
+child-session model in the pilot, after preparation is complete and before any
+scored run. If unavailable, pause and obtain user approval before selecting a
+replacement; do not silently switch models.
+See [GitHub's supported models](https://docs.github.com/en/copilot/reference/ai-models/supported-models)
+and [OpenCode's model documentation](https://opencode.ai/docs/models/).
+
+### Roles and experimental variables
+
+| Role / factor | Purpose | Compared across candidates? |
+|---|---|---|
+| Coding model | Implements the shared task; one of the five listed candidate models per run | **Yes — independent variable** |
+| Host | Applies the same orchestration and approval workflow | No — held constant |
+| PM / Product | Prepares the shared GitHub Issue, SRS references and acceptance criteria | No — held constant |
+| Quality | Independently reviews each anonymized result with `github-copilot/kimi-k3`, the same prompt and rubric | No — fixed evaluator |
+| Outcome measures | Correctness, weighted score components, time, iterations, defects and available token/cost data | **Measured outcomes** |
+
+Use the same approved task/Issue, SRS baseline, Coding instructions, base
+commit, OpenCode configuration, tool permissions, environment, run limits,
+checks and scorecard for all five coding candidates. Host, PM and Quality
+coordinate the process; their performance is not part of this model comparison.
+Freeze the selected Quality evaluator's exact model ID/version,
+`github-copilot/kimi-k3`, and prompt/rubric versions before runs. Do not change
+the evaluator between candidate reviews. If account access requires a
+replacement, obtain user approval first and disclose the change as a study
+limitation; do not compare reviews from different evaluators as equivalent.
 
 For each comparison, the user approves the task and acceptance criteria before
 implementation. Candidates receive the same task and Coding instructions, start
 from the same recorded base commit in isolated worktrees or checkouts, and use
 equivalent permissions, environments and checks. Each candidate also needs an
 independent SQLite database and upload directory with equivalent fixtures.
-Quality reviews anonymized changes; objective checks are recorded separately.
-The user selects a candidate and explicitly approves integration. Earlier work
-is context, not a controlled comparison unless equivalent conditions and
-evidence can be established.
+PM drafts a GitHub Issue for each task; after the user approves its content,
+Host creates one shared Issue for all candidates. Every run gets a neutral
+`benchmark/<TASK-ID>/<candidate-id>/<run-id>` branch in its isolated checkout;
+Coding commits its implementation there and does not push while runs are
+underway. After runs and blind
+Quality reviews are frozen, the same human reviewer audits findings under
+neutral labels and records evidence-based dispositions. Only verified defects
+enter the defect component; the human reviewer does not replace Quality's
+maintainability or architecture scores. After the human audit is frozen, Host
+may publish run branches and open one PR per run linked to the shared Issue.
+The user then sees the unblinded comparison, records the selected
+candidate and implementation `run_id`, rationale (including whether the
+candidate matches the score winner), and separately approves or declines
+integration. Earlier work is context, not a
+controlled comparison unless equivalent conditions and evidence can be
+established.
 
-The benchmark will initially use a semi-manual workflow: prepare and verify
-isolation, model selection, checks and record collection before the progress
-report, then run the pilot and approved tasks afterward. The current
+The benchmark will initially use a semi-manual workflow: configure the models
+and prepare isolation, checks and record collection before the progress report.
+After preparation is complete, the post-report pilot verifies actual model
+access, child-session selection, and network-enabled isolation before any
+scored run. The current
 configuration is an instruction scaffold, not an automated runner; manual
 steps and missing capabilities must be reported honestly.
 The number of repetitions and the measurement collection procedure must be
@@ -69,7 +125,8 @@ are marked `unknown`, not estimated.
 5. **Maintainability** — readability, modularity, ease of subsequent change (qualitative rubric).
 6. **Iteration count** — number of corrective prompt rounds needed to reach acceptance.
 7. **Defect rate** — number and severity of introduced defects found.
-8. **Traceability** — completeness of task references, prompt history and evaluation evidence (NFR-16–NFR-19).
+8. **Traceability** — completeness of task references, prompt history and evaluation evidence (NFR-16–NFR-20).
+9. **Human validation and selection** — blind human dispositions of Quality findings and the final user-selected candidate, its rationale, and whether it matches the weighted-score winner. Report separately; do not add points to the 100-point model score.
 
 ### 3.3 Weighted Score
 
@@ -97,6 +154,11 @@ The comparison score is out of 100 points:
 - Quality is evaluated blindly using the existing Quality rubric; deterministic
   test results remain separate. Defect scoring considers verified, newly
   introduced findings and their severity, not pre-existing findings.
+- The same human reviewer audits Quality findings under neutral candidate
+  labels before identities are revealed. Record dispositions and evidence.
+  Only verified defects enter the defect component; this audit does not replace
+  Quality's maintainability or architecture scores. Record the eventual human
+  selection and rationale separately; it is not a weighted-score component.
 - Report token/cost data where available and traceability separately; neither
   contributes to the weighted score. Present the score breakdown and raw
   evidence alongside any comparison, not an unexplained winner.
@@ -107,13 +169,17 @@ The comparison score is out of 100 points:
   or renormalize missing components.
 
 ### 3.4 Data Collection
-- Save the approved task, SRS requirement IDs and acceptance criteria, then one
-  immutable record per task and candidate under `.benchmark/` or a user-approved
-  storage location. Include chronological prompts, response summaries,
-  corrective iterations, base commit, model/tool details, environment, timings,
-  available telemetry, outcomes and supporting evidence. Do not record secrets.
+- Save the approved task, SRS requirement IDs and acceptance criteria, one
+  immutable record per candidate run, and an experiment-level manifest under
+  `.benchmark/` or a user-approved storage location. Include chronological
+  prompts, response summaries, corrective iterations, base commit, model/tool
+  details, environment, timings, available telemetry, outcomes and supporting
+  evidence. Do not record secrets.
 - Record checks and anonymized Quality reviews separately; distinguish missing
   evidence from failed checks. Aggregate comparable results in the final report.
+- Preserve the blind human finding-audit dispositions, final selected
+  candidate, score-winner match/mismatch, selection rationale, and integration
+  approval as required reported outcomes outside the weighted score.
 - The scaffold does not persist records or collect telemetry automatically;
   document manual collection and do not claim runs or measurements without evidence.
 
@@ -124,10 +190,11 @@ The comparison score is out of 100 points:
 | Oct 30, 2026, 23:59 (fixed) | Work Plan submission | Define ELCE scope, initial architecture and agentic evaluation framework; submit work plan. Historical deadline; verify submission evidence separately. |
 | Nov 8, 2026 (target) | Checkpoint 1 | Target for initial authentication, profiles and shared UI. Check existing implementation and evidence; do not assume completion or attribute it to a benchmark candidate. |
 | Nov 15, 2026 (target) | Checkpoint 2 | Target for project CRUD, categories, media, materials, tools and steps. Check existing implementation and evidence; do not treat earlier work as a controlled run without records. |
-| Nov 21, 2026 (target) | Benchmark preparation | Verify candidate access and selection, isolated OpenCode invocation, equivalent environments, checks and record collection. Define benchmark tasks, SRS references, acceptance criteria, repetitions and measurement procedures; review and approve the baseline and task specifications. Record any remaining limitations. |
-| Nov 22, 2026, 23:59 (fixed) | Progress Report submission | Document verified product and preparation status, planned tasks and methodology; report unverified setup and missing data honestly. Submit the progress report before candidate implementation and comparison begins. |
-| Nov 29, 2026 (target) | Checkpoint 3 | After the progress report, run a pilot on an approved task with equal conditions, capture evidence and resolve process issues. Begin comparable task runs only after preparation is verified. |
-| Dec 6, 2026 (target) | Checkpoint 4 | Complete planned comparable runs where feasible; aggregate available metrics and anonymized reviews, document limitations, finalize supporting documentation and assess deployment readiness. |
+| Nov 21, 2026 (target) | Benchmark preparation | Configure selected model IDs and permissions; prepare isolated environments, checks and manual record collection. Draft benchmark tasks, SRS references, acceptance criteria, and parameter ranges; review and approve the baseline and task specifications. Defer billable model invocation, actual child-session selection and network-enabled isolation verification to the pilot. |
+| Nov 22, 2026, 23:59 (fixed) | Progress Report submission | Document verified product and preparation status, planned tasks and methodology; report unverified setup and missing data honestly. Submit before the pilot and scored comparison. |
+| Nov 23–29, 2026 | Pilot week | After preparation and the progress report, run a disposable, unscored pilot. Verify account access and actual Coding/Quality child-session models, network-enabled isolation, anonymization, human finding audit, record collection, and task-specific budgets. Resolve issues and freeze all scored-run parameters before the benchmark week. Do not include pilot results in model scores. |
+| Nov 30–Dec 6, 2026 | Benchmark week | Run the approved task(s) across the five Coding models under the frozen conditions. Capture each run and human audit, then lock the blinded records. Disclose schedule or infrastructure deviations rather than treating incomplete runs as failures. |
+| Dec 7–12, 2026 | Analysis and final preparation | Reconcile run records, calculate scorecard results, complete the human selection record, write the final report, prepare the poster presentation, and document limitations. |
 | Dec 13, 2026, 23:59 (fixed) | Final Project submission | Submit final report/survey paper and final code revision; present the evidence-backed agent comparison and missing measurements; run final build/lint verification. |
 | TBA | Final Presentation & Demo | Physical presentation and live demo on the announced poster day (mandatory) |
 

@@ -2,8 +2,8 @@
 
 ## ELCE — *A world made by hand.*
 
-**Document Version:** 1.5<br>
-**Date:** November 18, 2026<br>
+**Document Version:** 1.10<br>
+**Date:** November 19, 2026<br>
 **Course:** SWE 599 — Non-Thesis Master's Project  
 **Author:** Yasemin Yumak  
 **Primary Focus:** Performance Evaluation of Agentic Software Development  
@@ -21,6 +21,11 @@
 | 1.3 | November 18, 2026 | Aligned craft category labels and identifiers with the application and moved agent evaluation records to the OpenCode benchmark workflow. |
 | 1.4 | November 18, 2026 | Replaced the free-versus-paid comparison with an OpenCode model comparison and aligned task traceability with the benchmark workflow. |
 | 1.5 | November 18, 2026 | Added the agreed weighted evaluation framework and mandatory acceptance gate; aligned the baseline wording with all candidates and linked the approved scorecard. |
+| 1.6 | November 19, 2026 | Added GitHub Issue, candidate branch, and pull request traceability to the benchmark workflow. |
+| 1.7 | November 19, 2026 | Clarified the independent variable and fixed Host, PM, and Quality roles in the model comparison. |
+| 1.8 | November 19, 2026 | Selected Kimi K3 as the fixed Quality evaluator and documented its independence rationale and access verification. |
+| 1.9 | November 19, 2026 | Added a pilot verification gate, strict anonymization, and required human audit and final-selection records outside the weighted score. |
+| 1.10 | November 19, 2026 | Clarified that benchmark evidence is recorded per run and the selected implementation run is recorded separately from the model-level score. |
 
 ## 1. Introduction
 
@@ -404,14 +409,37 @@ The following palette shall be used consistently:
 
 ### 3.5 Agentic Software Development Traceability and Evaluation
 
-To compare the selected coding models objectively, all candidates shall work against the same versioned SRS baseline and equivalent task descriptions. The selected models and experiment schedule are documented in the [time plan](timeplan.md).
+To compare the selected coding models objectively, all candidates shall work
+against the same versioned SRS baseline and equivalent task descriptions. The
+model used by Coding is the independent variable. Host and PM procedures shall
+remain fixed; Quality is a fixed evaluator, not another candidate being
+compared. Quality shall use **Kimi K3**
+(`github-copilot/kimi-k3`, Moonshot AI), which is outside the five Coding
+candidates and their Anthropic, OpenAI, and Google model families. This
+selection avoids direct self-review and may reduce within-family bias, but it
+does not eliminate reviewer judgment bias. Use the same evaluator model, review
+prompt, rubric, and evidence format for every anonymized candidate. Verify
+account access and the actual evaluator model in the pilot, after preparation
+is complete and before scored runs; obtain user approval and disclose any
+replacement rather than silently switching models.
+Record and freeze the exact Quality model/provider ID and prompt/rubric versions.
+The selected Coding models, evaluator rationale, and experiment schedule are
+documented in the [time plan](timeplan.md).
 
 - **NFR-16 — Prompt and Interaction Logging:** Prompts, agent response summaries, task outcomes, and relevant corrective iterations shall be recorded chronologically as part of the task and candidate records under `.benchmark/` (or a user-approved storage location). Records shall not contain secrets.
 - **NFR-17 — Evaluation Evidence:** Each evaluated task shall have evidence of its outcome, such as build results, lint results, test results, screenshots, or documented manual verification.
 - **NFR-18 — Baseline Consistency:** Agents shall not receive materially different functional requirements for equivalent comparison tasks. Any SRS change shall be versioned and recorded.
-- **NFR-19 — Task Traceability:** Each development task shall reference the relevant SRS requirement IDs and its acceptance criteria.
+- **NFR-19 — Task Traceability:** Each benchmark task shall reference the relevant SRS requirement IDs and its acceptance criteria, be tracked in one approved GitHub Issue shared by all candidates, and link each candidate run's neutral branch and (when published) pull request.
+- **NFR-20 — Human Review and Selection Traceability:** The same human
+  reviewer shall audit each candidate's anonymized Quality findings before
+  model identities are revealed and record each finding's disposition and
+  evidence. After unblinding, the user shall record the selected candidate,
+  the weighted-score winner, whether they match, the selected implementation
+  `run_id`, the selection rationale, and explicit integration approval. Report
+  these human decisions separately from the weighted model score; only verified
+  defects count toward its defect component.
 
-The following eight metrics shall be used for task-level evaluation:
+The following nine metrics shall be used for task-level evaluation:
 
 1. **Token and Cost Efficiency:** Input/output token counts and financial cost per task, where available.
 2. **Time Efficiency:** Wall-clock duration from the initial prompt to an accepted result.
@@ -421,6 +449,7 @@ The following eight metrics shall be used for task-level evaluation:
 6. **Code Quality and Architecture:** Adherence to TypeScript safety, separation of concerns, and project conventions.
 7. **Maintainability:** Readability, modularity, and ease of extending the generated implementation.
 8. **Traceability:** Completeness of prompt logs, task references, and evaluation evidence.
+9. **Human validation and selection:** Finding dispositions under blind candidate labels, final selected candidate and implementation run, selection rationale, and whether the choice matches the weighted-score winner. Report outside the weighted score.
 
 For the weighted comparison, task success, code quality and maintainability,
 introduced defects, time efficiency, and corrective iterations have maximum
@@ -596,7 +625,7 @@ Visual evaluation evidence should include screenshots of the homepage, discovery
 | FR-20–FR-26: Social engagement | Interaction tests and UI demonstration |
 | UI-01–UI-24: UI and visual requirements | Inspection and desktop/mobile screenshots |
 | NFR-01–NFR-15: Quality, security, accessibility | Build/lint results, tests, code inspection, and manual checks |
-| NFR-16–NFR-19: Agent evaluation | Prompt logs, task records, and evaluation artifacts |
+| NFR-16–NFR-20: Agent evaluation | Prompt logs, task records, anonymized Quality reviews, human finding dispositions, and final selection record |
 
 ---
 
@@ -604,7 +633,7 @@ Visual evaluation evidence should include screenshots of the homepage, discovery
 
 ### 6.1 SRS Baseline
 
-Version 1.5 shall serve as the proposed baseline for equivalent candidate evaluation tasks.
+Version 1.10 shall serve as the proposed baseline for equivalent candidate evaluation tasks.
 
 Once the baseline is approved:
 - The same SRS version shall be provided to all candidates.
@@ -614,11 +643,17 @@ Once the baseline is approved:
 
 ### 6.2 Task-Level Traceability
 
-Each implementation task should record:
+Each implementation run should have an immutable record, with shared task and
+experiment configuration recorded once in the experiment manifest. Record:
 - Task identifier and title
+- Candidate label and unique run ID
+- Shared GitHub Issue number and URL
 - Related SRS requirement IDs
 - Prompt supplied to the agent
 - Agent/tool, provider and exact model ID/version
+- Fixed Quality evaluator model/provider ID and review prompt/rubric version
+- Anonymized human finding dispositions, final selected candidate and run ID, score-winner match/mismatch, selection rationale, and integration approval
+- Neutral candidate branch name and pull request URL, when published
 - Start and end time
 - Token and cost data, where available
 - Build, lint, and test outcomes

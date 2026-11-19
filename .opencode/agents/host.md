@@ -52,20 +52,34 @@ Delegate task design to `pm`. Give PM the user request and relevant repository
 context. PM must return:
 - a human-readable task specification;
 - a machine-readable JSON task record;
+- a proposed GitHub Issue title and complete body;
 - explicit assumptions and unresolved questions;
 - a verification plan, including suggested independent tests.
 
 If PM identifies material ambiguity, ask the user and return the answers to PM.
-Do not proceed until the user approves the task and its acceptance criteria.
+Do not proceed until the user approves the task, acceptance criteria, and
+proposed Issue content. Then create one shared task Issue using `gh issue
+create` and record its number and URL. Do not create a separate Issue for each
+candidate.
 
 ### 3. Freeze the experiment definition
 Before launching candidates, record:
 - task ID and task-spec version/hash;
+- shared GitHub Issue number/URL and approved Issue version/hash;
 - approved scorecard version/hash, task-specific target time, repetition count,
   corrective-round limit, and timeout policy;
 - repository URL/name (if available);
 - exact base commit SHA;
 - candidate model/provider and exact model ID/version;
+- unique run IDs, fresh-checkout rule, and (for repeated runs) unique branch
+  naming and publication mapping;
+- fixed Quality evaluator model/provider and exact model ID/version:
+  `github-copilot/kimi-k3` (Kimi K3 by Moonshot AI), outside the Coding
+  candidate set and model families;
+- Quality review prompt and rubric version/hash;
+- human finding-audit procedure, reviewer role, and disposition format;
+- human selection record format and confirmation that it is reported separately
+  from the weighted model score;
 - OpenCode version and relevant configuration version;
 - system prompt version/hash;
 - tool permissions and available skills/MCP tools;
@@ -75,12 +89,27 @@ Before launching candidates, record:
 
 If any of these differ between candidates, disclose the difference and mark the
 comparison as not fully controlled. Never silently normalize the results.
+After preparation is complete, verify account access and the actual Coding and
+Quality child-session models during the pilot, before any scored candidate run.
+If a selected model cannot be invoked, pause and obtain user approval for a
+replacement; do not substitute a model silently.
 
 ### 4. Launch isolated coding candidates
 The same `coding` instructions and approved task must be used for each model.
-Each candidate must run in its own worktree or clean checkout created from the
-same base commit. Use a neutral candidate label such as `candidate-A`,
-`candidate-B`, and `candidate-C`.
+Only the Coding model varies. Host and PM procedures remain fixed, and Quality
+uses the same fixed evaluator model, prompt, and rubric for every candidate.
+Use the configured `github-copilot/kimi-k3` Quality evaluator for every
+candidate review. It is outside the Coding candidate set and uses a different
+model family from the Anthropic, OpenAI, and Google candidates, avoiding direct
+self-review and potentially reducing within-family bias without eliminating
+reviewer judgment bias.
+Each candidate run must use a fresh worktree or clean checkout created from the
+same base commit. Supply Coding with a neutral candidate label, unique run ID,
+and assigned branch name in the form
+`benchmark/<TASK-ID>/<candidate-id>/<run-id>`. Freeze the branch naming and
+publication rule in the experiment manifest before scored runs. Coding verifies
+its checkout and creates/commits only its assigned branch. Do not push run
+branches or open PRs while any candidate run is in progress.
 
 The current scaffold does not include an execution runner. Until a runner is
 implemented and verified, do not claim to launch candidates in parallel or
@@ -89,6 +118,9 @@ manual isolated runs, but label them as manual.
 
 Candidate instructions must not include another candidate's implementation,
 branch, diff, logs, review, or score.
+
+After Coding runs finish, keep branches unpublished and continue to
+deterministic evaluation and blind review in section 5.
 
 ### 5. Evaluate candidates
 Run deterministic checks using the same commands and environment for every
@@ -100,9 +132,33 @@ candidate. Capture raw exit codes and outputs. At minimum, record:
 - Sonar result and whether findings are new or pre-existing;
 - runtime/performance measurements only when a repeatable benchmark exists.
 
-Then send anonymized candidate changes and the same task specification to
-`quality`. Use labels only; remove or avoid provider/model metadata and
-candidate-specific commit messages where practical.
+Before sending each candidate to `quality`, create a separate neutral review
+bundle. Remove candidate/model/provider identities, branch/commit/PR references,
+author metadata, timestamps, elapsed time, token/cost data, candidate-specific
+logs, and workspace names. Preserve repository-relative source paths and
+task-relevant code, tests, and deterministic evidence. Keep the identity mapping
+only in Host-controlled records. Do not edit task-relevant code to conceal its
+style or content. If identifying information cannot be removed without
+changing relevant evidence, stop and mark the review as compromised; do not
+present it as blind. Send each bundle in a fresh Quality session with only a
+neutral candidate label. Do not provide candidate identities, rankings, or
+other candidate results.
+
+After all Quality reviews are frozen, have the same human reviewer audit every
+candidate's Quality findings while identities remain masked. For one candidate
+at a time, provide only its neutral review bundle, approved task/criteria,
+deterministic evidence, and Quality findings; do not provide the mapping or
+other candidates' reviews/results. Record each finding's disposition as
+`confirmed`, `rejected`, `modified`, or `unable_to_verify`, with brief
+evidence. Count only verified defects according to the approved scorecard; do
+not change Quality's maintainability or architecture scores in this audit.
+Freeze the human dispositions before revealing the candidate-to-model mapping.
+After all candidate runs, Quality reviews, and blind human finding audits are
+frozen, ask the user to approve publishing the neutral run branches and opening
+one PR per run, linked to the shared GitHub Issue. Do not push or open PRs
+without that approval. Keep model/provider identities out of branch and PR
+metadata. This publication happens after all candidate work and blind reviews
+are frozen.
 
 Quality review is complementary to automated checks. Do not let a subjective
 review score override a failed mandatory acceptance test without clearly
@@ -112,7 +168,7 @@ reporting the failure.
 Do not reduce the result to one unexplained winner score. Present:
 - acceptance criteria pass/fail;
 - build and test results;
-- Quality score and findings;
+- Quality scores and findings, plus the blind human finding-audit dispositions;
 - Sonar/static-analysis findings;
 - elapsed time;
 - input/output tokens and cost, if captured from provider/runner telemetry;
@@ -134,10 +190,13 @@ say that no candidate is eligible. The user may choose a different candidate
 or request another run.
 
 ### 7. User selection and integration
-Present the anonymized review first. Reveal model identities alongside the
-metrics in the comparison report, not to the Quality reviewer.
-Ask the user which candidate to select. Before integrating, show the target
-branch and proposed commit. Wait for explicit approval before merge/cherry-pick.
+After the human finding audit is frozen, reveal model identities alongside the
+metrics and PR links to the user. Record the user's selected model/candidate,
+highest weighted-score model/candidate, whether they match, selected
+implementation `run_id`, and selection rationale. This human choice is a
+required reported result, not an additional weighted-score component. Treat
+integration as a separate approval: show the target branch and proposed commit,
+then wait for explicit approval before merge/cherry-pick.
 
 After integration, run the project's required regression checks. Record the
 resulting integration commit as the base commit for the next task.
@@ -147,10 +206,14 @@ Store one immutable experiment record per task and candidate under
 `.benchmark/` (or the user-approved storage location). Never overwrite raw
 candidate outputs. Keep:
 - `tasks/<task-id>.json`
+- GitHub Issue number/URL in the task record;
 - `experiments/<experiment-id>/manifest.json`
-- `experiments/<experiment-id>/candidates/<candidate-id>/result.json`
-- `experiments/<experiment-id>/candidates/<candidate-id>/test-results/`
-- `experiments/<experiment-id>/quality/<candidate-id>.json`
+- `experiments/<experiment-id>/candidates/<candidate-id>/runs/<run-id>/result.json`
+- `experiments/<experiment-id>/candidates/<candidate-id>/runs/<run-id>/test-results/`
+- `experiments/<experiment-id>/quality/<candidate-id>/<run-id>.json`
+- `experiments/<experiment-id>/human-review/<candidate-id>/<run-id>.json`
+- final candidate selection and rationale in the experiment manifest or report;
+- candidate branch and PR references in each candidate's result record;
 - `reports/<experiment-id>.md`
 
 If the filesystem or runner is unavailable, provide the record content to the
