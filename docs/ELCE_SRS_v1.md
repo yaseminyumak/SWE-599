@@ -2,7 +2,7 @@
 
 ## ELCE — *Ellerimizle güzelleşen bir dünya.*
 
-**Document Version:** 1.14<br>
+**Document Version:** 1.15<br>
 **Date:** November 20, 2026<br>
 **Course:** SWE 599 — Master's Capstone Project  
 **Author:** Yasemin Yumak  
@@ -30,6 +30,7 @@
 | 1.12 | November 19, 2026 | Updated the brand tagline and clarified the current local image storage and delivery approach. |
 | 1.13 | November 20, 2026 | Clarified draft and publication requirements, owner unpublishing, and the non-mandatory performance target. |
 | 1.14 | November 20, 2026 | Moved craft interest selection out of the MVP requirements for use as a benchmark task. |
+| 1.15 | November 20, 2026 | Moved interaction history out of the MVP requirements for use as a benchmark task. |
 
 ## 1. Introduction
 
@@ -57,7 +58,7 @@ The current release shall focus on the craft community and include:
 - Project discovery through categories and keyword search
 - Liking and saving projects
 - Commenting on projects
-- Personal collections and interaction history
+- Personal saved-project collections
 
 **Phase 2 — Future Roadmap (Out of Current MVP Scope)**
 
@@ -151,7 +152,7 @@ Registered users shall be able to:
 - Save projects to a personal collection
 - Like and unlike projects
 - Post comments
-- View their own published projects, saved projects, likes, and comment history
+- View their own published and saved projects
 
 ### 2.3 Operating Environment
 
@@ -248,7 +249,6 @@ The implementation should avoid hard-coding user-facing strings throughout compo
 - **FR-04 — Profile Management:** Authenticated users shall be able to view, edit, and remove their own biography. Profile image management is covered by FR-05.
 - **FR-05 — Avatar Management:** Authenticated users shall be able to upload or update a profile image. If no image is provided, the interface shall display a consistent avatar placeholder.
 - **FR-07 — User Follow System:** Authenticated users shall be able to follow and unfollow other users. The system shall prevent a user from following themselves and shall update follower/following counts consistently.
-- **FR-08 — Interaction History:** Authenticated users shall be able to view their previously liked projects and posted comments in dedicated profile sections, with links to the related projects.
 
 #### 3.1.2 Craft Project Publishing and Management
 
@@ -576,7 +576,7 @@ Visual evaluation evidence should include screenshots of the homepage, discovery
 
 | Requirement group | Minimum verification evidence |
 |---|---|
-| FR-01–FR-05, FR-07–FR-08: Authentication and profiles | Demonstration and relevant automated tests |
+| FR-01–FR-05, FR-07: Authentication and profiles | Demonstration and relevant automated tests |
 | FR-09–FR-15: Project management | CRUD tests, ownership tests, and UI demonstration |
 | FR-16–FR-19: Discovery and search | Search/filter tests and UI demonstration |
 | FR-20–FR-26: Social engagement | Interaction tests and UI demonstration |
@@ -589,7 +589,7 @@ Visual evaluation evidence should include screenshots of the homepage, discovery
 
 ### 6.1 SRS Baseline
 
-Version 1.13 is the proposed baseline for implementing and verifying the ELCE
+Version 1.15 is the proposed baseline for implementing and verifying the ELCE
 Phase 1 MVP scope. It is not, by itself, a benchmark execution specification.
 
 ### 6.2 Scope Change Control

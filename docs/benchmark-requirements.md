@@ -1,8 +1,8 @@
 # Benchmark Requirements and Protocol
 
-**Document Version:** 0.2  
+**Document Version:** 0.3<br>
 **Date:** November 20, 2026  
-**Status:** Benchmark-process baseline and planned task topic recorded; detailed task, pilot, and scored-benchmark requirements remain to be decided.
+**Status:** Benchmark-process baseline and planned task topics recorded; detailed task, pilot, and scored-benchmark requirements remain to be decided.
 
 ## 1. Purpose and Scope
 
@@ -62,6 +62,36 @@ The detailed task specification, acceptance criteria, verification plan, and
 shared GitHub Issue require user review and approval before any benchmark run.
 Task-specific behavior not defined above remains to be decided; this entry
 does not freeze the experiment or approve a particular implementation.
+
+### 2.2 Planned Benchmark Task: Interaction History
+
+Implement dedicated profile sections where authenticated users can view their
+previously liked projects and posted comments, with links to the related
+projects. This task was moved out of the ELCE SRS (formerly FR-08) for
+benchmark use.
+
+Related current SRS requirements are FR-03 (public profile), FR-12 (project
+publication state), FR-20 (likes), and FR-21 (comments). The task should
+preserve existing projects, likes, comments, and access restrictions.
+
+The detailed task specification, acceptance criteria, verification plan, and
+shared GitHub Issue require user review and approval before any benchmark run.
+Task-specific behavior not defined above remains to be decided; this entry
+does not freeze the experiment or approve a particular implementation.
+
+### 2.3 Planned Benchmark Task: Follower and Following Lists
+
+Make the follower and following counts on a person's profile clickable so
+that users can view the corresponding lists of people.
+
+Related current SRS requirements are FR-03 (public profile counts) and FR-07
+(following and unfollowing). The task should preserve existing follow
+relationships, counts, and follow/unfollow functionality.
+
+List visibility and other task-specific behavior remain to be decided. The
+detailed task specification, acceptance criteria, verification plan, and
+shared GitHub Issue require user review and approval before any benchmark run.
+This entry does not freeze the experiment or approve a particular implementation.
 
 ## 3. Evaluation Methodology Baseline
 
