@@ -7,7 +7,7 @@
 ## 1. Purpose and Scope
 
 This document separates the AI coding-model comparison methodology from the
-ELCE product requirements in the [ELCE SRS](ELCE_SRS_v1.md). It carries forward
+ELCE product requirements in the [ELCE SRS](srs.md). It carries forward
 the benchmark-process requirements and evaluation framework previously
 included in SRS v1.10. It does not define the new functional requirements
 needed to operate the pilot or scored benchmark; those will be specified and
