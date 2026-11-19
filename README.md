@@ -75,7 +75,7 @@ Social platform for craft enthusiasts, makers, and creative businesses.
 - Structured material & tool lists
 - Ordered step-by-step instructions
 - Likes & comments
-- Search & category filtering
+- Search by project title, description, or material name and category filtering
 
 ## Categories and localization
 
@@ -92,7 +92,9 @@ and hyphens. Existing accounts retain their names and may have no username. New
 registration API requests must include a username, including requests using the
 earlier name fields.
 
-The discovery page uses the existing projects API. When there are no projects and
+The discovery page lists published projects only and uses the existing projects API.
+Search and category filters can be cleared together from the empty-results state.
+When there are no projects and
 no search or category filter is active, it shows a clearly labeled inspiration
 board; these examples are not database records or interactive project cards.
 The bundled editorial photographs are credited in the site footer and are used
@@ -104,8 +106,8 @@ the database. Local storage requires a persistent, writable filesystem and is
 not suitable for serverless deployments. Uploaded files are not automatically
 deleted when a profile image is replaced or a project is edited or deleted. Saved projects
 are not implemented. Selecting craft interests is not yet implemented. Public
-profiles exclude drafts, but draft access restrictions across project APIs are
-not yet implemented.
+profiles and the project listing exclude drafts, but draft access restrictions
+across other project APIs are not yet implemented.
 
 Publishing a project requires at least one image and one material with a
 quantity. The first image is the cover. Material units, step titles, duration

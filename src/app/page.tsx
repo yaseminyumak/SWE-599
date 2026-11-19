@@ -128,6 +128,11 @@ export default function HomePage() {
         ) : (
           <div className="mt-7 border border-dashed border-border bg-blush/40 p-8 text-center">
             <p>{category || query ? "Aramana uygun proje bulunamadı." : "Henüz bir proje paylaşılmamış."}</p>
+            {(category || query) && (
+              <button type="button" className="mt-3 text-sm font-semibold underline" onClick={() => { setCategory(""); setSearch(""); setQuery(""); }}>
+                Filtreleri temizle
+              </button>
+            )}
             {!category && !query && <Link href="/projects/new" className="mt-3 inline-block text-sm font-semibold underline">İlk projeyi sen paylaş</Link>}
           </div>
         )}

@@ -14,6 +14,7 @@ const directory = await mkdtemp(join(tmpdir(), "elce-project-test-"));
 let prisma;
 let auth = null;
 let createProject;
+let listProjects;
 let getProject;
 let updateProject;
 let deleteProject;
@@ -43,7 +44,7 @@ before(async () => {
   assert.equal(migration.status, 0, migration.stderr || migration.stdout);
   prisma = new PrismaClient({ datasourceUrl: databaseUrl });
   globalThis.projectTest.prisma = prisma;
-  ({ POST: createProject } = await import("../src/app/api/projects/route.ts"));
+  ({ GET: listProjects, POST: createProject } = await import("../src/app/api/projects/route.ts"));
   ({ GET: getProject, PATCH: updateProject, DELETE: deleteProject } = await import("../src/app/api/projects/[id]/route.ts"));
   await prisma.user.createMany({ data: [
     { id: "owner", name: "Owner", email: "owner@example.test", password: "hash" },
@@ -230,4 +231,45 @@ test("only the owner can delete a project and its related records", async () => 
   assert.equal(await prisma.comment.count({ where: { projectId } }), 0);
   assert.equal(await prisma.savedProject.count({ where: { projectId } }), 0);
   assert.equal(await prisma.craftProject.count(), 1);
+});
+
+test("discovery searches material names and excludes drafts with or without filters", async () => {
+  await prisma.craftProject.create({
+    data: {
+      id: "discovery-published",
+      title: "Discovery title",
+      description: "A distinct description",
+      category: "yarn-knitting",
+      authorId: "owner",
+      materials: { create: [{ name: "Special thread", quantity: "1" }] },
+    },
+  });
+  await prisma.craftProject.create({
+    data: {
+      id: "discovery-draft",
+      title: "Discovery draft",
+      description: "A distinct description",
+      category: "yarn-knitting",
+      authorId: "owner",
+      status: "DRAFT",
+      materials: { create: [{ name: "Special thread", quantity: "1" }] },
+    },
+  });
+  const list = async (query = "") =>
+    (await (await listProjects(new Request(`http://localhost/api/projects${query}`))).json()).projects;
+
+  for (const session of [null, { sub: "owner" }]) {
+    auth = session;
+    assert.ok(!(await list()).some((item) => item.id === "discovery-draft"));
+    for (const query of [
+      "?q=Discovery",
+      "?q=distinct",
+      "?q=Special",
+      "?q=Special&category=yarn-knitting&authorId=owner",
+    ]) {
+      assert.deepEqual((await list(query)).map((item) => item.id), ["discovery-published"]);
+    }
+    assert.deepEqual(await list("?q=Special&category=ceramics-clay"), []);
+    assert.deepEqual(await list("?q=Special&authorId=visitor"), []);
+  }
 });

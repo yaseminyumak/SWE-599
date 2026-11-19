@@ -13,6 +13,7 @@ export async function GET(req: NextRequest) {
 
   const projects = await prisma.craftProject.findMany({
     where: {
+      status: "PUBLISHED",
       ...(category ? { category } : {}),
       ...(authorId ? { authorId } : {}),
       ...(q
@@ -20,6 +21,7 @@ export async function GET(req: NextRequest) {
             OR: [
               { title: { contains: q } },
               { description: { contains: q } },
+              { materials: { some: { name: { contains: q } } } },
             ],
           }
         : {}),
