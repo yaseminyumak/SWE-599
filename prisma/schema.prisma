@@ -27,27 +27,35 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  projects  CraftProject[]
-  likes     Like[]
-  comments  Comment[]
+  projects      CraftProject[]
+  likes         Like[]
+  comments      Comment[]
+  interests     UserInterest[]
+  followers     Follow[]       @relation("Following")
+  following     Follow[]       @relation("Follower")
+  savedProjects SavedProject[]
 }
 
 model CraftProject {
-  id          String   @id @default(cuid())
-  title       String
-  description String
-  category    String
-  mediaUrls   String   @default("[]")
-  authorId    String
-  author      User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id                String   @id @default(cuid())
+  title             String
+  description       String
+  category          String
+  mediaUrls         String   @default("[]")
+  status            String   @default("PUBLISHED")
+  estimatedDuration Int?
+  difficulty        String?
+  authorId          String
+  author            User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
 
-  materials   Material[]
-  tools       Tool[]
-  steps       Step[]
-  likes       Like[]
-  comments    Comment[]
+  materials     Material[]
+  tools         Tool[]
+  steps         Step[]
+  likes         Like[]
+  comments      Comment[]
+  savedProjects SavedProject[]
 
   @@index([authorId])
   @@index([category])
@@ -57,6 +65,7 @@ model Material {
   id        String       @id @default(cuid())
   name      String
   quantity  String
+  unit      String?
   project   CraftProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
   projectId String
 }
@@ -72,11 +81,12 @@ model Step {
   id          String       @id @default(cuid())
   order       Int
   description String
+  title       String?
   imageUrl    String?
   project     CraftProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
   projectId   String
 
-  @@index([projectId, order])
+  @@unique([projectId, order])
 }
 
 model Like {
@@ -98,4 +108,37 @@ model Comment {
   project   CraftProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
   projectId String
   createdAt DateTime     @default(now())
+}
+
+model Follow {
+  id          String   @id @default(cuid())
+  followerId  String
+  followingId String
+  createdAt   DateTime @default(now())
+  follower    User     @relation("Follower", fields: [followerId], references: [id], onDelete: Cascade)
+  following   User     @relation("Following", fields: [followingId], references: [id], onDelete: Cascade)
+
+  @@unique([followerId, followingId])
+  @@index([followingId])
+}
+
+model SavedProject {
+  id        String       @id @default(cuid())
+  userId    String
+  projectId String
+  createdAt DateTime     @default(now())
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  project   CraftProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, projectId])
+  @@index([projectId])
+}
+
+model UserInterest {
+  id       String @id @default(cuid())
+  userId   String
+  category String
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, category])
 }

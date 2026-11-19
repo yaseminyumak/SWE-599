@@ -41,10 +41,9 @@ Social platform for craft enthusiasts, makers, and creative businesses.
 
    Apply the migrations before using authentication: logout revokes the active
    token in the database, and authenticated requests check for revocation.
-   The existing Phase 1 migration includes tables and columns not yet reflected
-   in `prisma/schema.prisma`. Do not run `prisma migrate dev` or `prisma db push`
-   against an existing database until that schema drift is reconciled; those
-   commands can propose destructive changes.
+   The Prisma schema includes the existing Phase 1 migration's tables and
+   columns. Back up existing databases before applying schema changes and
+   review generated migrations for destructive operations.
 
 4. Start dev server:
 
@@ -63,10 +62,12 @@ Social platform for craft enthusiasts, makers, and creative businesses.
 - `npm run seed:demo` - add example profiles and projects without replacing existing records
 - `node --test tests/register-schema.test.mjs` - registration validation tests (Node.js 24)
 - `node --test tests/auth-session.test.mjs` - session revocation tests (Node.js 24)
+- `node --test tests/public-profile.test.mjs` - public profile tests using an isolated temporary database (Node.js 24)
 
 ## Features (Phase 1 MVP)
 
 - User authentication & profiles with owner-editable biographies
+- Public profiles showing available craft interests, follow counts, and published projects
 - Craft project publishing with category & media
 - Structured material & tool lists
 - Ordered step-by-step instructions
@@ -99,7 +100,9 @@ in the gitignored `data/uploads/` directory; back up this directory alongside
 the database. Local storage requires a persistent, writable filesystem and is
 not suitable for serverless deployments. Uploaded files are not automatically
 deleted when a project is edited or deleted. Saved projects and creator follows
-are not implemented.
+are not implemented. Selecting craft interests is not yet implemented. Public
+profiles exclude drafts, but draft access restrictions across project APIs are
+not yet implemented.
 
 The optional demo seed creates twenty clearly labeled example profiles and twenty
 projects across different categories. Each project has a local cover image;

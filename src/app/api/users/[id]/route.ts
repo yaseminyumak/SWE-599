@@ -14,11 +14,16 @@ export async function GET(
       id: true,
       name: true,
       username: true,
-      email: true,
       bio: true,
       avatarUrl: true,
       createdAt: true,
+      interests: {
+        select: { category: true },
+        orderBy: { category: "asc" },
+      },
+      _count: { select: { followers: true, following: true } },
       projects: {
+        where: { status: "PUBLISHED" },
         orderBy: { createdAt: "desc" },
         include: {
           _count: { select: { likes: true, comments: true } },

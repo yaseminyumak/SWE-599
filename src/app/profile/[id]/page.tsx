@@ -7,7 +7,8 @@ import { useParams } from "next/navigation";
 import { Pencil, Trash2 } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import { ProjectCard, ProjectCardData } from "@/components/project/ProjectCard";
-import { formatDate } from "@/lib/utils";
+import { formatDate, getCategoryLabel } from "@/lib/utils";
+import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { Textarea } from "@/components/ui/Input";
 import { getUiError } from "@/lib/ui-errors";
@@ -19,6 +20,8 @@ type Profile = {
   bio?: string | null;
   avatarUrl?: string | null;
   createdAt: string;
+  interests: { category: string }[];
+  _count: { followers: number; following: number };
   projects: {
     id: string;
     title: string;
@@ -78,9 +81,9 @@ function ProfilePage() {
         isOwner={user?.id === profile.id}
         onBioChange={(bio) => setProfile((current) => current && { ...current, bio })}
       />
-      <h2 className="font-serif text-xl text-foreground">Projeler</h2>
+      <h2 className="font-serif text-xl text-foreground">Yayınlanan Projeler</h2>
       {profile.projects.length === 0 ? (
-        <p className="text-foreground/60">Henüz proje yok.</p>
+        <p className="text-foreground/60">Henüz yayınlanmış proje yok.</p>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {profile.projects.map((p) => (
@@ -146,9 +149,32 @@ function CardBlock({
 
   return (
     <div className="border border-border bg-blush p-6 sm:p-8">
-      <h1 className="font-serif text-3xl text-foreground">{profile.name}</h1>
-      {profile.username && profile.username !== profile.name && <p className="mt-1 text-sm text-foreground/70">@{profile.username}</p>}
-      <p className="mt-2 text-sm text-foreground/70">{formatDate(profile.createdAt)} tarihinde katıldı</p>
+      <div className="flex items-center gap-4">
+        <Avatar name={profile.name} src={profile.avatarUrl} className="h-16 w-16 bg-surface text-xl" />
+        <div>
+          <h1 className="font-serif text-3xl text-foreground">{profile.name}</h1>
+          {profile.username && <p className="mt-1 text-sm text-foreground/70">@{profile.username}</p>}
+          <p className="mt-2 text-sm text-foreground/70">{formatDate(profile.createdAt)} tarihinde katıldı</p>
+        </div>
+      </div>
+      <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm text-foreground/80">
+        <span><strong>{profile._count.followers}</strong> takipçi</span>
+        <span><strong>{profile._count.following}</strong> takip edilen</span>
+      </div>
+      <section className="mt-6 border-t border-border pt-5" aria-labelledby="profile-interests-heading">
+        <h2 id="profile-interests-heading" className="font-serif text-xl text-foreground">İlgi Alanları</h2>
+        {profile.interests.length ? (
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {profile.interests.map(({ category }) => (
+              <li key={category} className="border border-border bg-surface px-3 py-1 text-sm text-foreground/80">
+                {getCategoryLabel(category)}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-3 text-sm text-foreground/80">Henüz ilgi alanı eklenmemiş.</p>
+        )}
+      </section>
       <section className="mt-6 border-t border-border pt-5" aria-labelledby="profile-bio-heading">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 id="profile-bio-heading" className="font-serif text-xl text-foreground">Hakkımda</h2>
