@@ -15,6 +15,7 @@ function EditProjectPage() {
   const { user, loading: authLoading } = useAuth();
   const [initial, setInitial] = useState<Partial<ProjectFormValues> | null>(null);
   const [loading, setLoading] = useState(true);
+  const [requirePublicationFields, setRequirePublicationFields] = useState(true);
 
   useEffect(() => {
     if (authLoading) return;
@@ -41,17 +42,22 @@ function EditProjectPage() {
           description: p.description,
           category: p.category,
           mediaUrls: media,
-          materials: p.materials.map((m: { name: string; quantity: string }) => ({
+          estimatedDuration: p.estimatedDuration,
+          difficulty: p.difficulty,
+          materials: p.materials.map((m: { name: string; quantity: string; unit: string | null }) => ({
             name: m.name,
             quantity: m.quantity,
+            unit: m.unit ?? "",
           })),
           tools: p.tools.map((t: { name: string }) => ({ name: t.name })),
-          steps: p.steps.map((s: { order: number; description: string; imageUrl?: string | null }) => ({
+          steps: p.steps.map((s: { order: number; title: string | null; description: string; imageUrl?: string | null }) => ({
             order: s.order,
+            title: s.title ?? "",
             description: s.description,
             imageUrl: s.imageUrl ?? "",
           })),
         });
+        setRequirePublicationFields(p.status === "PUBLISHED");
         setLoading(false);
       });
   }, [authLoading, user, id, router]);
@@ -75,7 +81,7 @@ function EditProjectPage() {
   return (
     <div className="mx-auto max-w-2xl">
       <h1 className="mb-4 font-serif text-2xl text-foreground">Projeyi Düzenle</h1>
-      <ProjectForm initial={initial} onSubmit={submit} submitLabel="Değişiklikleri Kaydet" />
+      <ProjectForm initial={initial} onSubmit={submit} submitLabel="Değişiklikleri Kaydet" requirePublicationFields={requirePublicationFields} />
     </div>
   );
 }

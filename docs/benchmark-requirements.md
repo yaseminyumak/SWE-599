@@ -1,6 +1,6 @@
 # Benchmark Requirements and Protocol
 
-**Document Version:** 0.3<br>
+**Document Version:** 0.4<br>
 **Date:** November 20, 2026  
 **Status:** Benchmark-process baseline and planned task topics recorded; detailed task, pilot, and scored-benchmark requirements remain to be decided.
 
@@ -70,8 +70,8 @@ previously liked projects and posted comments, with links to the related
 projects. This task was moved out of the ELCE SRS (formerly FR-08) for
 benchmark use.
 
-Related current SRS requirements are FR-03 (public profile), FR-12 (project
-publication state), FR-20 (likes), and FR-21 (comments). The task should
+Related current SRS requirements are FR-03 (public profile), FR-09 (project
+creation), FR-20 (likes), and FR-21 (comments). The task should
 preserve existing projects, likes, comments, and access restrictions.
 
 The detailed task specification, acceptance criteria, verification plan, and
@@ -92,6 +92,20 @@ List visibility and other task-specific behavior remain to be decided. The
 detailed task specification, acceptance criteria, verification plan, and
 shared GitHub Issue require user review and approval before any benchmark run.
 This entry does not freeze the experiment or approve a particular implementation.
+
+### 2.4 Planned Benchmark Task: Drafts and Unpublishing
+
+Implement saving projects as drafts, with only a title required initially, and
+allow their owners to unpublish published projects by returning them to draft
+status. Drafts must be accessible only to their owner; publication must meet
+the cover and material requirements in FR-09. This task was moved out of the
+ELCE SRS, including the former FR-12.
+
+Related current SRS requirements are FR-09 (project creation), FR-10
+(editing), FR-15 (ownership), and NFR-06 (authorization). The task should
+preserve existing projects and their data. Draft access and editing workflows,
+acceptance criteria, verification plan, and a shared GitHub Issue require user
+review and approval before any benchmark run.
 
 ## 3. Evaluation Methodology Baseline
 

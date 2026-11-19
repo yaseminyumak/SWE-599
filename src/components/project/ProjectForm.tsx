@@ -9,10 +9,11 @@ import { Textarea } from "@/components/ui/Input";
 import { CATEGORIES, getCategoryLabel } from "@/lib/utils";
 import { IMAGE_MIME_TYPES, MAX_IMAGE_BYTES } from "@/lib/uploads";
 import { uploadImage } from "@/lib/upload-image";
+import type { Difficulty } from "@/lib/validators";
 
-type Material = { name: string; quantity: string };
+type Material = { name: string; quantity: string; unit: string };
 type Tool = { name: string };
-type Step = { order: number; description: string; imageUrl: string };
+type Step = { order: number; title: string; description: string; imageUrl: string };
 type PendingImage = { id: string; file: File; previewUrl: string };
 type FormStep = Step & { pendingImage: PendingImage | null };
 
@@ -142,16 +143,20 @@ export type ProjectFormValues = {
   materials: Material[];
   tools: Tool[];
   steps: Step[];
+  estimatedDuration: number | null;
+  difficulty: Difficulty | null;
 };
 
 export function ProjectForm({
   initial,
   onSubmit,
   submitLabel,
+  requirePublicationFields = true,
 }: {
   initial?: Partial<ProjectFormValues>;
   onSubmit: (values: ProjectFormValues) => Promise<void>;
   submitLabel: string;
+  requirePublicationFields?: boolean;
 }) {
   const router = useRouter();
   const [title, setTitle] = useState(initial?.title ?? "");
@@ -162,9 +167,12 @@ export function ProjectForm({
   const previewUrls = useRef(new Set<string>());
   const [materials, setMaterials] = useState<Material[]>(initial?.materials ?? []);
   const [tools, setTools] = useState<Tool[]>(initial?.tools ?? []);
+  const [estimatedDuration, setEstimatedDuration] = useState(initial?.estimatedDuration?.toString() ?? "");
+  const [difficulty, setDifficulty] = useState<Difficulty | "">(initial?.difficulty ?? "");
   const [steps, setSteps] = useState<FormStep[]>(
     (initial?.steps ?? []).map((s, i) => ({
       order: s.order ?? i + 1,
+      title: s.title ?? "",
       description: s.description ?? "",
       imageUrl: s.imageUrl ?? "",
       pendingImage: null,
@@ -218,7 +226,7 @@ export function ProjectForm({
     setPendingImages((current) => current.filter((item) => item.id !== image.id));
   };
 
-  const addMaterial = () => setMaterials([...materials, { name: "", quantity: "" }]);
+  const addMaterial = () => setMaterials([...materials, { name: "", quantity: "", unit: "" }]);
   const updateMaterial = (i: number, field: keyof Material, val: string) => {
     const next = [...materials];
     next[i] = { ...next[i], [field]: val };
@@ -235,7 +243,7 @@ export function ProjectForm({
   const removeTool = (i: number) => setTools(tools.filter((_, idx) => idx !== i));
 
   const addStep = () =>
-    setSteps([...steps, { order: steps.length + 1, description: "", imageUrl: "", pendingImage: null }]);
+    setSteps([...steps, { order: steps.length + 1, title: "", description: "", imageUrl: "", pendingImage: null }]);
   const updateStep = (i: number, field: keyof Step, val: string | number) => {
     const next = [...steps];
     next[i] = { ...next[i], [field]: val };
@@ -266,6 +274,32 @@ export function ProjectForm({
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    if (title.trim().length < 3 || description.trim().length < 10) {
+      setError("Başlık en az 3, açıklama en az 10 karakter olmalı.");
+      return;
+    }
+    if (requirePublicationFields && mediaUrls.length + pendingImages.length === 0) {
+      setError("Yayınlamak için en az bir kapak görseli ekle.");
+      return;
+    }
+    if ((requirePublicationFields && materials.length === 0) ||
+        materials.some((material) => !material.name.trim() || !material.quantity.trim())) {
+      setError("En az bir malzeme ekle; malzeme adını ve miktarını doldur.");
+      return;
+    }
+    if (tools.some((tool) => !tool.name.trim())) {
+      setError("Eklediğin araçların adlarını doldur veya boş araçları kaldır.");
+      return;
+    }
+    if (steps.some((step) => !step.description.trim())) {
+      setError("Eklediğin adımların açıklamalarını doldur veya boş adımları kaldır.");
+      return;
+    }
+    const duration = estimatedDuration === "" ? null : Number(estimatedDuration);
+    if (duration !== null && (!Number.isInteger(duration) || duration <= 0 || duration > 2147483647)) {
+      setError("Tahmini süre pozitif tam dakika olmalı.");
+      return;
+    }
     setLoading(true);
     const savedMediaUrls = [...mediaUrls];
     try {
@@ -277,7 +311,6 @@ export function ProjectForm({
       }
       const savedSteps: Step[] = [];
       for (const [index, step] of steps.entries()) {
-        if (!step.description.trim()) continue;
         let imageUrl = step.imageUrl;
         if (step.pendingImage) {
           imageUrl = await uploadImage(step.pendingImage.file);
@@ -287,16 +320,18 @@ export function ProjectForm({
             ? { ...item, imageUrl: uploadedUrl, pendingImage: null }
             : item));
         }
-        savedSteps.push({ order: savedSteps.length + 1, description: step.description, imageUrl });
+        savedSteps.push({ order: savedSteps.length + 1, title: step.title, description: step.description, imageUrl });
       }
       const values: ProjectFormValues = {
         title,
         description,
         category,
         mediaUrls: savedMediaUrls,
-        materials: materials.filter((m) => m.name.trim()),
-        tools: tools.filter((t) => t.name.trim()),
+        materials,
+        tools,
         steps: savedSteps,
+        estimatedDuration: duration,
+        difficulty: difficulty || null,
       };
       await onSubmit(values);
     } catch (err) {
@@ -307,7 +342,8 @@ export function ProjectForm({
   };
 
   return (
-    <form onSubmit={submit} className="space-y-6">
+    <form onSubmit={submit}>
+      <fieldset disabled={loading} className="space-y-6">
       <div className="space-y-2">
         <label htmlFor="project-title" className="text-sm font-medium text-foreground">Proje başlığı</label>
         <Input id="project-title" placeholder="Projene bir isim ver" value={title} onChange={(e) => setTitle(e.target.value)} minLength={3} maxLength={100} required />
@@ -325,9 +361,27 @@ export function ProjectForm({
         />
       </div>
       <CategoryPicker value={category} onChange={setCategory} />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="space-y-2">
+          <label htmlFor="project-duration" className="text-sm font-medium text-foreground">Tahmini süre (dakika, isteğe bağlı)</label>
+          <Input id="project-duration" type="number" min={1} max={2147483647} step={1} value={estimatedDuration} onChange={(e) => setEstimatedDuration(e.target.value)} />
+        </div>
+        <div className="space-y-2">
+          <label htmlFor="project-difficulty" className="text-sm font-medium text-foreground">Zorluk seviyesi (isteğe bağlı)</label>
+          <select id="project-difficulty" value={difficulty} onChange={(e) => {
+            const value = e.target.value;
+            if (value === "" || value === "easy" || value === "medium" || value === "hard") setDifficulty(value);
+          }} className="w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary">
+            <option value="">Seçilmedi</option>
+            <option value="easy">Kolay</option>
+            <option value="medium">Orta</option>
+            <option value="hard">Zor</option>
+          </select>
+        </div>
+      </div>
       <div className="space-y-2">
         <label htmlFor="project-images" className="text-sm font-medium text-foreground">Proje görselleri</label>
-        <p className="text-xs text-foreground/70">Birden fazla JPEG, PNG veya WebP görseli seçebilirsin. Her görsel en fazla 10 MB olabilir.</p>
+        <p className="text-xs text-foreground/70">İlk görsel kapak olur. JPEG, PNG veya WebP görselleri en fazla 10 MB olabilir.</p>
         <ImageFileInput id="project-images" label="Proje görselleri seç" multiple disabled={loading} onChange={selectImages} />
         {(mediaUrls.length > 0 || pendingImages.length > 0) && (
           <ul className="grid gap-3 sm:grid-cols-2">
@@ -359,18 +413,27 @@ export function ProjectForm({
           </Button>
         </div>
         {materials.map((m, i) => (
-          <div key={i} className="flex gap-2">
+          <div key={i} className="flex flex-wrap gap-2">
             <Input
+              className="min-w-0 flex-1 basis-28"
               placeholder="Ad"
               aria-label={`Malzeme ${i + 1} adı`}
               value={m.name}
               onChange={(e) => updateMaterial(i, "name", e.target.value)}
             />
             <Input
+              className="min-w-0 flex-1 basis-28"
               placeholder="Miktar"
               aria-label={`Malzeme ${i + 1} miktarı`}
               value={m.quantity}
               onChange={(e) => updateMaterial(i, "quantity", e.target.value)}
+            />
+            <Input
+              className="min-w-0 flex-1 basis-28"
+              placeholder="Birim (isteğe bağlı)"
+              aria-label={`Malzeme ${i + 1} birimi`}
+              value={m.unit}
+              onChange={(e) => updateMaterial(i, "unit", e.target.value)}
             />
             <Button type="button" variant="ghost" size="sm" aria-label={`${i + 1}. malzemeyi kaldır`} onClick={() => removeMaterial(i)}>
               ✕
@@ -416,6 +479,12 @@ export function ProjectForm({
                 ✕
               </Button>
             </div>
+            <Input
+              placeholder="Adım başlığı (isteğe bağlı)"
+              aria-label={`${i + 1}. adım başlığı`}
+              value={s.title}
+              onChange={(e) => updateStep(i, "title", e.target.value)}
+            />
             <Textarea
               rows={2}
               placeholder="Açıklama"
@@ -453,6 +522,7 @@ export function ProjectForm({
           İptal
         </Button>
       </div>
+      </fieldset>
     </form>
   );
 }

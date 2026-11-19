@@ -18,9 +18,11 @@ type Project = {
   category: string;
   mediaUrls: string;
   author: { id: string; name: string; avatarUrl?: string | null; bio?: string | null };
-  materials: { id: string; name: string; quantity: string }[];
+  estimatedDuration: number | null;
+  difficulty: string | null;
+  materials: { id: string; name: string; quantity: string; unit: string | null }[];
   tools: { id: string; name: string }[];
-  steps: { id: string; order: number; description: string; imageUrl?: string | null }[];
+  steps: { id: string; order: number; title: string | null; description: string; imageUrl?: string | null }[];
   comments: {
     id: string;
     content: string;
@@ -151,6 +153,7 @@ function ProjectDetailPage() {
   }
 
   const isAuthor = user?.id === project.author.id;
+  const difficultyLabels: Record<string, string> = { easy: "Kolay", medium: "Orta", hard: "Zor" };
   return (
     <div className="space-y-6">
       <div className="flex items-start justify-between gap-4">
@@ -175,6 +178,12 @@ function ProjectDetailPage() {
         )}
       </div>
 
+      {(project.estimatedDuration !== null || (project.difficulty && difficultyLabels[project.difficulty])) && (
+        <div className="flex flex-wrap gap-4 text-sm text-foreground/70">
+          {project.estimatedDuration !== null && <span>Tahmini süre: {project.estimatedDuration} dakika</span>}
+          {project.difficulty && difficultyLabels[project.difficulty] && <span>Zorluk: {difficultyLabels[project.difficulty]}</span>}
+        </div>
+      )}
       {media.length > 0 && (
         <div className="grid gap-2 sm:grid-cols-2">
           {media.map((m, i) => (
@@ -203,7 +212,7 @@ function ProjectDetailPage() {
                 {project.materials.map((m) => (
                   <li key={m.id} className="flex justify-between">
                     <span>{m.name}</span>
-                    <span className="text-foreground/60">{m.quantity}</span>
+                    <span className="text-foreground/60">{m.quantity}{m.unit ? ` ${m.unit}` : ""}</span>
                   </li>
                 ))}
               </ul>
@@ -243,6 +252,7 @@ function ProjectDetailPage() {
                     {s.order}
                   </span>
                   <div className="space-y-1">
+                    {s.title && <h3 className="font-medium text-foreground">{s.title}</h3>}
                     <p className="text-foreground/80">{s.description}</p>
                     {s.imageUrl && (
                       // eslint-disable-next-line @next/next/no-img-element

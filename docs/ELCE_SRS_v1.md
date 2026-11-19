@@ -2,7 +2,7 @@
 
 ## ELCE — *Ellerimizle güzelleşen bir dünya.*
 
-**Document Version:** 1.15<br>
+**Document Version:** 1.16<br>
 **Date:** November 20, 2026<br>
 **Course:** SWE 599 — Master's Capstone Project  
 **Author:** Yasemin Yumak  
@@ -31,6 +31,7 @@
 | 1.13 | November 20, 2026 | Clarified draft and publication requirements, owner unpublishing, and the non-mandatory performance target. |
 | 1.14 | November 20, 2026 | Moved craft interest selection out of the MVP requirements for use as a benchmark task. |
 | 1.15 | November 20, 2026 | Moved interaction history out of the MVP requirements for use as a benchmark task. |
+| 1.16 | November 20, 2026 | Moved draft saving and unpublishing to a benchmark task and clarified project creation details. |
 
 ## 1. Introduction
 
@@ -260,21 +261,20 @@ The implementation should avoid hard-coding user-facing strings throughout compo
   - Materials, each with a name, quantity, and optional unit
   - Tools, each with a name
   - Ordered instructions, each with a step number, instruction text, optional title, and optional image
-  - Optional estimated duration
-  - Optional difficulty level
+  - Optional estimated duration in positive whole minutes
+  - Optional difficulty level: easy, medium, or hard
 
-  A published project shall have a cover image and at least one material.
-  Each material in a published project shall have a quantity; its unit is
-  optional. A draft may be saved without a cover image, materials, or material
-  quantities. The system shall prevent publication until these requirements are
-  met, and shall enforce them when editing a published project.
+  The first project image is the cover. A published project shall have a cover
+  image and at least one material. Each material in a published project shall
+  have a quantity; its unit is optional. The system shall prevent publication
+  until these requirements are met, and shall enforce them when editing a
+  published project.
 
 - **FR-10 — Edit Project:** A project owner shall be able to update their own project. Users shall not be able to edit projects owned by other users.
 - **FR-11 — Delete Project:** A project owner shall be able to delete their own project. The interface shall request confirmation before a destructive action.
-- **FR-12 — Project Publication State:** The system shall support at least `DRAFT` and `PUBLISHED` project states. Draft projects shall be visible only to their owner. Published projects shall be available to guests and registered users according to the public access rules. The owner shall be able to unpublish a published project, returning it to `DRAFT`.
 - **FR-13 — Project Detail View:** Selecting a project shall open a dedicated detail page displaying its cover media, title, description, author information, category, materials, tools, ordered instructions, optional duration and difficulty, and comments.
 - **FR-14 — Project Media Ordering:** The system shall preserve the order of project images and step images as provided by the project owner.
-- **FR-15 — Project Ownership:** Only the authenticated project owner shall be allowed to edit, publish, unpublish, or delete that project.
+- **FR-15 — Project Ownership:** Only the authenticated project owner shall be allowed to edit, publish, or delete that project.
 
 #### 3.1.3 Discovery, Search, and Categorization
 
@@ -404,7 +404,7 @@ The following palette shall be used consistently:
 - **NFR-06 — Authorization:** Protected operations shall validate authentication and resource ownership on the server.
 - **NFR-07 — Session Security:** Session credentials shall be protected using secure cookie settings appropriate to the deployment environment, including `httpOnly`, `Secure` in production, and an appropriate `SameSite` policy.
 - **NFR-08 — Input Validation:** User-supplied data shall be validated and safely handled on the server to reduce injection, malformed data, and unauthorized mutation risks.
-- **NFR-09 — Data Exposure:** Private account data and draft projects shall not be exposed to unauthorized users.
+- **NFR-09 — Data Exposure:** Private account data shall not be exposed to unauthorized users.
 - **NFR-10 — Secrets Management:** Credentials, API keys, and secrets shall be stored in environment configuration and shall not be committed to the repository or exposed in client bundles.
 
 #### 3.4.3 Accessibility and Usability
@@ -448,9 +448,8 @@ The following entities describe the logical Phase 1 data model. Exact field type
 - `description`
 - `category` (string identifier; see Section 3.1.4)
 - `mediaUrls` (ordered collection or equivalent normalized representation)
-- `estimatedDuration` (optional)
-- `difficulty` (optional enum, e.g. `BEGINNER`, `INTERMEDIATE`, `ADVANCED`)
-- `status` (e.g. `DRAFT`, `PUBLISHED`)
+- `estimatedDuration` (optional, positive whole minutes)
+- `difficulty` (optional: `easy`, `medium`, or `hard`)
 - `authorId`
 - `createdAt`
 - `updatedAt`
@@ -458,7 +457,7 @@ The following entities describe the logical Phase 1 data model. Exact field type
 **Material**
 - `id`
 - `name`
-- `quantity` (required for published projects; may be absent in drafts)
+- `quantity` (required)
 - `unit` (optional)
 - `projectId`
 
@@ -506,7 +505,6 @@ The following entities describe the logical Phase 1 data model. Exact field type
 - A user shall have at most one like per project.
 - A user shall have at most one saved-project record per project.
 - Project child records (materials, tools, and steps) shall remain associated with their parent project.
-- Draft projects shall only be accessible to their owner.
 - Published projects shall have a cover image and at least one material with a
   quantity for each material.
 - Project mutations shall enforce ownership at the server/API layer.
@@ -541,10 +539,9 @@ The Phase 1 MVP shall be considered functionally acceptable when:
 5. A visitor attempting an authenticated action is prompted to sign in or register.
 6. A user can register, log in, and log out.
 7. A user can edit their biography and upload or update their profile image.
-8. A user can save a draft with incomplete cover or material information.
-   Publication requires a cover image and at least one material, with a
+8. Publication requires a cover image and at least one material, with a
    quantity for each material.
-9. A project owner can edit, unpublish, and delete their own projects. A
+9. A project owner can edit and delete their own projects. A
    published project must continue to meet the publication requirements.
 10. A user cannot modify another user's project.
 11. A user can like and unlike a project without creating duplicate likes.
@@ -577,7 +574,7 @@ Visual evaluation evidence should include screenshots of the homepage, discovery
 | Requirement group | Minimum verification evidence |
 |---|---|
 | FR-01–FR-05, FR-07: Authentication and profiles | Demonstration and relevant automated tests |
-| FR-09–FR-15: Project management | CRUD tests, ownership tests, and UI demonstration |
+| FR-09–FR-11, FR-13–FR-15: Project management | CRUD tests, ownership tests, and UI demonstration |
 | FR-16–FR-19: Discovery and search | Search/filter tests and UI demonstration |
 | FR-20–FR-26: Social engagement | Interaction tests and UI demonstration |
 | UI-01–UI-24: UI and visual requirements | Inspection and desktop/mobile screenshots |
@@ -589,7 +586,7 @@ Visual evaluation evidence should include screenshots of the homepage, discovery
 
 ### 6.1 SRS Baseline
 
-Version 1.15 is the proposed baseline for implementing and verifying the ELCE
+Version 1.16 is the proposed baseline for implementing and verifying the ELCE
 Phase 1 MVP scope. It is not, by itself, a benchmark execution specification.
 
 ### 6.2 Scope Change Control

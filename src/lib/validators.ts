@@ -39,23 +39,28 @@ export const profileAvatarSchema = z.strictObject({
 });
 
 export const materialSchema = z.object({
-  name: z.string().min(1, "Material name required"),
-  quantity: z.string().min(1, "Quantity required"),
+  name: z.string().trim().min(1, "Material name required"),
+  quantity: z.string().trim().min(1, "Quantity required"),
+  unit: z.string().trim().nullable().optional(),
 });
 
 export const toolSchema = z.object({
-  name: z.string().min(1, "Tool name required"),
+  name: z.string().trim().min(1, "Tool name required"),
 });
 
 export const stepSchema = z.object({
   order: z.number().int().positive(),
-  description: z.string().min(1, "Step description required"),
+  title: z.string().trim().nullable().optional(),
+  description: z.string().trim().min(1, "Step description required"),
   imageUrl: z.string().url().or(z.string().regex(UPLOAD_URL_PATTERN)).optional().or(z.literal("")),
 });
 
+export const difficultySchema = z.enum(["easy", "medium", "hard"]);
+export type Difficulty = z.infer<typeof difficultySchema>;
+
 export const projectSchema = z.object({
-  title: z.string().min(3, "Title must be at least 3 characters").max(100),
-  description: z.string().min(10, "Description must be at least 10 characters"),
+  title: z.string().trim().min(3, "Title must be at least 3 characters").max(100),
+  description: z.string().trim().min(10, "Description must be at least 10 characters"),
   category: z.enum([
     "pottery",
     "knitting",
@@ -79,6 +84,22 @@ export const projectSchema = z.object({
   materials: z.array(materialSchema).default([]),
   tools: z.array(toolSchema).default([]),
   steps: z.array(stepSchema).default([]),
+  status: z.literal("PUBLISHED").optional(),
+  estimatedDuration: z.number().int().positive().max(2147483647).nullable().optional(),
+  difficulty: difficultySchema.nullable().optional(),
+}).superRefine((data, ctx) => {
+  if (new Set(data.steps.map((step) => step.order)).size !== data.steps.length) {
+    ctx.addIssue({ code: "custom", path: ["steps"], message: "Step order must be unique" });
+  }
+});
+
+export const publishedProjectSchema = projectSchema.superRefine((data, ctx) => {
+  if (data.mediaUrls.length === 0) {
+    ctx.addIssue({ code: "custom", path: ["mediaUrls"], message: "Cover image required" });
+  }
+  if (data.materials.length === 0) {
+    ctx.addIssue({ code: "custom", path: ["materials"], message: "At least one material required" });
+  }
 });
 
 export type ProjectInput = z.infer<typeof projectSchema>;

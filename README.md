@@ -63,6 +63,7 @@ Social platform for craft enthusiasts, makers, and creative businesses.
 - `node --test tests/register-schema.test.mjs` - registration validation tests (Node.js 24)
 - `node --test tests/auth-session.test.mjs` - session revocation tests (Node.js 24)
 - `node --test tests/public-profile.test.mjs` - public profile tests using an isolated temporary database (Node.js 24)
+- `node --test tests/project-creation.test.mjs` - project creation and validation tests using an isolated temporary database (Node.js 24)
 
 ## Features (Phase 1 MVP)
 
@@ -104,6 +105,11 @@ deleted when a profile image is replaced or a project is edited or deleted. Save
 are not implemented. Selecting craft interests is not yet implemented. Public
 profiles exclude drafts, but draft access restrictions across project APIs are
 not yet implemented.
+
+Publishing a project requires at least one image and one material with a
+quantity. The first image is the cover. Material units, step titles, duration
+in whole minutes, and difficulty are optional. Existing published projects
+must meet the same cover and material requirements when edited.
 
 The optional demo seed creates twenty clearly labeled example profiles and twenty
 projects across different categories. Each project has a local cover image;

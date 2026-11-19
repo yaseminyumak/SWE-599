@@ -8,10 +8,12 @@ const FIELD_ERRORS: Record<string, string> = {
   title: "Başlık 3 ile 100 karakter arasında olmalı.",
   description: "Açıklama en az 10 karakter olmalı.",
   category: "Geçerli bir kategori seçin.",
-  mediaUrls: "Medya bağlantılarını kontrol edin.",
-  materials: "Malzeme adı ve miktarını kontrol edin.",
+  mediaUrls: "En az bir geçerli kapak görseli ekleyin.",
+  materials: "En az bir malzeme ekleyin; adını ve miktarını doldurun.",
   tools: "Alet adlarını kontrol edin.",
   steps: "Adım açıklamalarını ve görsel bağlantılarını kontrol edin.",
+  estimatedDuration: "Tahmini süre pozitif tam dakika olmalı.",
+  difficulty: "Geçerli bir zorluk seviyesi seçin.",
 };
 
 export function getUiError(error: unknown, fallback: string): string {

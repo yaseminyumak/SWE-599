@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getAuthUser } from "@/lib/auth";
-import { projectSchema } from "@/lib/validators";
+import { publishedProjectSchema } from "@/lib/validators";
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
@@ -49,8 +49,13 @@ export async function POST(req: NextRequest) {
   if (!auth) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   try {
-    const body = await req.json();
-    const parsed = projectSchema.safeParse(body);
+    let body: unknown;
+    try {
+      body = await req.json();
+    } catch {
+      return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+    }
+    const parsed = publishedProjectSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
         { error: parsed.error.flatten().fieldErrors },
@@ -65,12 +70,16 @@ export async function POST(req: NextRequest) {
         description: data.description,
         category: data.category,
         mediaUrls: JSON.stringify(data.mediaUrls),
+        status: "PUBLISHED",
+        estimatedDuration: data.estimatedDuration ?? null,
+        difficulty: data.difficulty ?? null,
         authorId: auth.sub,
-        materials: { create: data.materials },
+        materials: { create: data.materials.map((material) => ({ ...material, unit: material.unit || null })) },
         tools: { create: data.tools },
         steps: {
           create: data.steps.map((s, i) => ({
             order: s.order ?? i + 1,
+            title: s.title || null,
             description: s.description,
             imageUrl: s.imageUrl || null,
           })),

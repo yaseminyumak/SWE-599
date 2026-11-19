@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getAuthUser } from "@/lib/auth";
-import { projectSchema } from "@/lib/validators";
+import { projectSchema, publishedProjectSchema } from "@/lib/validators";
 
 export async function GET(
   _req: NextRequest,
@@ -52,8 +52,13 @@ export async function PATCH(
   }
 
   try {
-    const body = await req.json();
-    const parsed = projectSchema.safeParse(body);
+    let body: unknown;
+    try {
+      body = await req.json();
+    } catch {
+      return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+    }
+    const parsed = (project.status === "PUBLISHED" ? publishedProjectSchema : projectSchema).safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
         { error: parsed.error.flatten().fieldErrors },
@@ -62,35 +67,38 @@ export async function PATCH(
     }
     const data = parsed.data;
 
-    // Replace nested collections
-    await prisma.material.deleteMany({ where: { projectId: id } });
-    await prisma.tool.deleteMany({ where: { projectId: id } });
-    await prisma.step.deleteMany({ where: { projectId: id } });
-
-    const updated = await prisma.craftProject.update({
-      where: { id },
-      data: {
-        title: data.title,
-        description: data.description,
-        category: data.category,
-        mediaUrls: JSON.stringify(data.mediaUrls),
-        materials: { create: data.materials },
-        tools: { create: data.tools },
-        steps: {
-          create: data.steps.map((s, i) => ({
-            order: s.order ?? i + 1,
-            description: s.description,
-            imageUrl: s.imageUrl || null,
-          })),
+    const updated = await prisma.$transaction(async (tx) => {
+      await tx.material.deleteMany({ where: { projectId: id } });
+      await tx.tool.deleteMany({ where: { projectId: id } });
+      await tx.step.deleteMany({ where: { projectId: id } });
+      return tx.craftProject.update({
+        where: { id },
+        data: {
+          title: data.title,
+          description: data.description,
+          category: data.category,
+          mediaUrls: JSON.stringify(data.mediaUrls),
+          estimatedDuration: data.estimatedDuration,
+          difficulty: data.difficulty,
+          materials: { create: data.materials.map((material) => ({ ...material, unit: material.unit || null })) },
+          tools: { create: data.tools },
+          steps: {
+            create: data.steps.map((s, i) => ({
+              order: s.order ?? i + 1,
+              title: s.title || null,
+              description: s.description,
+              imageUrl: s.imageUrl || null,
+            })),
+          },
         },
-      },
-      include: {
-        author: { select: { id: true, name: true, avatarUrl: true } },
-        materials: true,
-        tools: true,
-        steps: { orderBy: { order: "asc" } },
-        _count: { select: { likes: true, comments: true } },
-      },
+        include: {
+          author: { select: { id: true, name: true, avatarUrl: true } },
+          materials: true,
+          tools: true,
+          steps: { orderBy: { order: "asc" } },
+          _count: { select: { likes: true, comments: true } },
+        },
+      });
     });
 
     return NextResponse.json({ project: updated });
