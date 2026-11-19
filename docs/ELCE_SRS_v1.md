@@ -2,7 +2,7 @@
 
 ## ELCE — *Ellerimizle güzelleşen bir dünya.*
 
-**Document Version:** 1.16<br>
+**Document Version:** 1.17<br>
 **Date:** November 20, 2026<br>
 **Course:** SWE 599 — Master's Capstone Project  
 **Author:** Yasemin Yumak  
@@ -32,6 +32,7 @@
 | 1.14 | November 20, 2026 | Moved craft interest selection out of the MVP requirements for use as a benchmark task. |
 | 1.15 | November 20, 2026 | Moved interaction history out of the MVP requirements for use as a benchmark task. |
 | 1.16 | November 20, 2026 | Moved draft saving and unpublishing to a benchmark task and clarified project creation details. |
+| 1.17 | November 20, 2026 | Moved saved projects to a benchmark task and limited interaction uniqueness requirements to likes. |
 
 ## 1. Introduction
 
@@ -57,9 +58,8 @@ The current release shall focus on the craft community and include:
 - Project images, materials, tools, and ordered instructions
 - Project duration and difficulty information
 - Project discovery through categories and keyword search
-- Liking and saving projects
+- Liking projects
 - Commenting on projects
-- Personal saved-project collections
 
 **Phase 2 — Future Roadmap (Out of Current MVP Scope)**
 
@@ -142,7 +142,7 @@ Guests shall be able to:
 - View public maker profiles
 - View project details, materials, tools, instructions, and existing comments
 
-Guests shall be prompted to sign in or register when attempting an authenticated action such as liking, saving, following, or commenting.
+Guests shall be prompted to sign in or register when attempting an authenticated action such as liking, following, or commenting.
 
 **2.2.2 Registered Users / Individual Makers (Authenticated)**
 
@@ -150,10 +150,9 @@ Registered users shall be able to:
 - Manage their account and profile
 - Follow and unfollow other users
 - Create, edit, publish, and delete their own projects
-- Save projects to a personal collection
 - Like and unlike projects
 - Post comments
-- View their own published and saved projects
+- View their own published projects
 
 ### 2.3 Operating Environment
 
@@ -305,14 +304,12 @@ Existing projects with legacy category values shall retain their stored values;
 the interface shall continue to display their mapped labels, including Diğer
 for legacy `other` projects.
 
-#### 3.1.5 Social Engagement and Personal Collections
+#### 3.1.5 Social Engagement
 
 - **FR-20 — Like Toggle:** Authenticated users shall be able to like and unlike published projects. The displayed like count shall reflect the persisted state.
 - **FR-21 — Comments:** Authenticated users shall be able to post comments on published projects. Users shall be able to view existing comments in chronological order.
-- **FR-22 — Save Project:** Authenticated users shall be able to save and unsave published projects to a personal collection.
-- **FR-23 — Saved Projects:** Authenticated users shall be able to view their saved projects in a dedicated profile section.
-- **FR-24 — Unique Interactions:** The system shall prevent duplicate like records and duplicate saved-project records for the same user and project.
-- **FR-25 — Authentication Prompt:** When a guest attempts to like, save, follow, or comment, the system shall present a Turkish prompt to sign in or register.
+- **FR-24 — Unique Likes:** The system shall prevent duplicate like records for the same user and project.
+- **FR-25 — Authentication Prompt:** When a guest attempts to like, follow, or comment, the system shall present a Turkish prompt to sign in or register.
 - **FR-26 — Comment Ownership:** A user shall not be able to impersonate another user when posting a comment. Comment author identity shall be derived from the authenticated session.
 
 ### 3.2 External Interface Requirements
@@ -482,13 +479,6 @@ The following entities describe the logical Phase 1 data model. Exact field type
 - `createdAt`
 - Unique constraint: `[userId, projectId]`
 
-**SavedProject**
-- `id`
-- `userId`
-- `projectId`
-- `createdAt`
-- Unique constraint: `[userId, projectId]`
-
 **Comment**
 - `id`
 - `content`
@@ -503,7 +493,6 @@ The following entities describe the logical Phase 1 data model. Exact field type
 - Follow relationships shall be unique per follower/following pair.
 - A user shall not follow themselves.
 - A user shall have at most one like per project.
-- A user shall have at most one saved-project record per project.
 - Project child records (materials, tools, and steps) shall remain associated with their parent project.
 - Published projects shall have a cover image and at least one material with a
   quantity for each material.
@@ -545,15 +534,14 @@ The Phase 1 MVP shall be considered functionally acceptable when:
    published project must continue to meet the publication requirements.
 10. A user cannot modify another user's project.
 11. A user can like and unlike a project without creating duplicate likes.
-12. A user can save and unsave a project and view their saved collection.
-13. A user can post a comment and view existing comments.
-14. A user can follow and unfollow another maker.
-15. The interface, including the approved tagline, is Turkish; the brand name is retained.
-16. The application uses the approved ELCE color palette and typography.
-17. Core pages render and remain usable on desktop and mobile viewports.
-18. Relevant loading, empty, error, validation, and success states are present.
-19. The application passes the configured build and lint checks.
-20. No Phase 2 workshop, ticketing, or marketplace purchasing flow is presented as an implemented MVP feature.
+12. A user can post a comment and view existing comments.
+13. A user can follow and unfollow another maker.
+14. The interface, including the approved tagline, is Turkish; the brand name is retained.
+15. The application uses the approved ELCE color palette and typography.
+16. Core pages render and remain usable on desktop and mobile viewports.
+17. Relevant loading, empty, error, validation, and success states are present.
+18. The application passes the configured build and lint checks.
+19. No Phase 2 workshop, ticketing, or marketplace purchasing flow is presented as an implemented MVP feature.
 
 ### 5.2 Visual Acceptance
 
@@ -576,7 +564,7 @@ Visual evaluation evidence should include screenshots of the homepage, discovery
 | FR-01–FR-05, FR-07: Authentication and profiles | Demonstration and relevant automated tests |
 | FR-09–FR-11, FR-13–FR-15: Project management | CRUD tests, ownership tests, and UI demonstration |
 | FR-16–FR-19: Discovery and search | Search/filter tests and UI demonstration |
-| FR-20–FR-26: Social engagement | Interaction tests and UI demonstration |
+| FR-20–FR-21, FR-24–FR-26: Social engagement | Interaction tests and UI demonstration |
 | UI-01–UI-24: UI and visual requirements | Inspection and desktop/mobile screenshots |
 | NFR-01–NFR-15: Quality, security, accessibility | Build/lint results, tests, code inspection, and manual checks |
 
@@ -586,7 +574,7 @@ Visual evaluation evidence should include screenshots of the homepage, discovery
 
 ### 6.1 SRS Baseline
 
-Version 1.16 is the proposed baseline for implementing and verifying the ELCE
+Version 1.17 is the proposed baseline for implementing and verifying the ELCE
 Phase 1 MVP scope. It is not, by itself, a benchmark execution specification.
 
 ### 6.2 Scope Change Control

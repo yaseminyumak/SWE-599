@@ -1,6 +1,6 @@
 # Benchmark Requirements and Protocol
 
-**Document Version:** 0.4<br>
+**Document Version:** 0.5<br>
 **Date:** November 20, 2026  
 **Status:** Benchmark-process baseline and planned task topics recorded; detailed task, pilot, and scored-benchmark requirements remain to be decided.
 
@@ -106,6 +106,23 @@ Related current SRS requirements are FR-09 (project creation), FR-10
 preserve existing projects and their data. Draft access and editing workflows,
 acceptance criteria, verification plan, and a shared GitHub Issue require user
 review and approval before any benchmark run.
+
+### 2.5 Planned Benchmark Task: Saved Projects
+
+Implement saving and unsaving published projects to a personal collection and
+provide a dedicated profile section where authenticated users can view their
+saved projects. Prevent duplicate saved-project records for the same user and
+project. These requirements were moved out of the ELCE SRS (formerly FR-22
+and FR-23, and the saved-project part of FR-24) for benchmark use.
+
+Related current SRS requirements are FR-03 (public profile), FR-09 (project
+creation), and NFR-06 (authorization). The task should preserve existing users,
+projects, and saved-project records.
+
+The detailed task specification, acceptance criteria, verification plan, and
+shared GitHub Issue require user review and approval before any benchmark run.
+Task-specific behavior not defined above remains to be decided; this entry
+does not freeze the experiment or approve a particular implementation.
 
 ## 3. Evaluation Methodology Baseline
 
