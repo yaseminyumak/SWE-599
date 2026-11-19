@@ -17,16 +17,38 @@ type Step = { order: number; title: string; description: string; imageUrl: strin
 type PendingImage = { id: string; file: File; previewUrl: string };
 type FormStep = Step & { pendingImage: PendingImage | null };
 
-function CategoryPicker({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+const DIFFICULTY_OPTIONS: ReadonlyArray<{ value: Difficulty | ""; label: string }> = [
+  { value: "", label: "Seçilmedi" },
+  { value: "easy", label: "Kolay" },
+  { value: "medium", label: "Orta" },
+  { value: "hard", label: "Zor" },
+];
+
+function OptionPicker<T extends string>({
+  id,
+  label,
+  options,
+  value,
+  onChange,
+  disabled,
+}: {
+  id: string;
+  label: string;
+  options: ReadonlyArray<{ value: T; label: string }>;
+  value: T;
+  onChange: (value: T) => void;
+  disabled: boolean;
+}) {
   const detailsRef = useRef<HTMLDetailsElement>(null);
   const summaryRef = useRef<HTMLElement>(null);
-  const options = CATEGORIES.some((category) => category.value === value)
-    ? CATEGORIES
-    : [{ value, label: getCategoryLabel(value) }, ...CATEGORIES];
 
   const close = () => {
     if (detailsRef.current) detailsRef.current.open = false;
   };
+
+  useEffect(() => {
+    if (disabled && detailsRef.current) detailsRef.current.open = false;
+  }, [disabled]);
 
   useEffect(() => {
     const closeOnOutsideClick = (event: PointerEvent) => {
@@ -40,7 +62,7 @@ function CategoryPicker({ value, onChange }: { value: string; onChange: (value: 
 
   return (
     <div className="space-y-2">
-      <span id="project-category-label" className="text-sm font-medium text-foreground">Kategori</span>
+      <span id={`${id}-label`} className="text-sm font-medium text-foreground">{label}</span>
       <details
         ref={detailsRef}
         className="group relative"
@@ -57,20 +79,29 @@ function CategoryPicker({ value, onChange }: { value: string; onChange: (value: 
       >
         <summary
           ref={summaryRef}
-          id="project-category"
-          aria-labelledby="project-category-label project-category-value"
-          className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground transition-colors hover:border-primary [&::-webkit-details-marker]:hidden"
+          id={id}
+          aria-labelledby={`${id}-label ${id}-value`}
+          aria-disabled={disabled}
+          tabIndex={disabled ? -1 : undefined}
+          onClick={(event) => {
+            if (disabled) event.preventDefault();
+          }}
+          className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground transition-colors hover:border-primary aria-disabled:cursor-not-allowed aria-disabled:opacity-50 [&::-webkit-details-marker]:hidden"
         >
-          <span id="project-category-value">{getCategoryLabel(value)}</span>
+          <span id={`${id}-value`}>{options.find((option) => option.value === value)?.label ?? value}</span>
           <ChevronDown size={18} aria-hidden="true" className="shrink-0 transition-transform group-open:rotate-180" />
         </summary>
         <fieldset className="absolute z-20 mt-2 max-h-80 w-full space-y-1 overflow-y-auto rounded-md border border-border bg-surface p-2 shadow-lg">
-          <legend className="sr-only">Kategori seç</legend>
+          <legend className="sr-only">{label} seç</legend>
           {options.map((option) => (
             <label
               key={option.value}
               className="block cursor-pointer"
               onClick={(event) => {
+                if (disabled) {
+                  event.preventDefault();
+                  return;
+                }
                 if (event.target instanceof HTMLInputElement) return;
                 event.preventDefault();
                 onChange(option.value);
@@ -80,7 +111,7 @@ function CategoryPicker({ value, onChange }: { value: string; onChange: (value: 
             >
               <input
                 type="radio"
-                name="project-category"
+                name={id}
                 value={option.value}
                 checked={value === option.value}
                 onChange={() => onChange(option.value)}
@@ -360,24 +391,29 @@ export function ProjectForm({
           required
         />
       </div>
-      <CategoryPicker value={category} onChange={setCategory} />
+      <OptionPicker
+        id="project-category"
+        label="Kategori"
+        options={CATEGORIES.some((item) => item.value === category)
+          ? CATEGORIES
+          : [{ value: category, label: getCategoryLabel(category) }, ...CATEGORIES]}
+        value={category}
+        onChange={setCategory}
+        disabled={loading}
+      />
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <label htmlFor="project-duration" className="text-sm font-medium text-foreground">Tahmini süre (dakika, isteğe bağlı)</label>
           <Input id="project-duration" type="number" min={1} max={2147483647} step={1} value={estimatedDuration} onChange={(e) => setEstimatedDuration(e.target.value)} />
         </div>
-        <div className="space-y-2">
-          <label htmlFor="project-difficulty" className="text-sm font-medium text-foreground">Zorluk seviyesi (isteğe bağlı)</label>
-          <select id="project-difficulty" value={difficulty} onChange={(e) => {
-            const value = e.target.value;
-            if (value === "" || value === "easy" || value === "medium" || value === "hard") setDifficulty(value);
-          }} className="w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary">
-            <option value="">Seçilmedi</option>
-            <option value="easy">Kolay</option>
-            <option value="medium">Orta</option>
-            <option value="hard">Zor</option>
-          </select>
-        </div>
+        <OptionPicker
+          id="project-difficulty"
+          label="Zorluk seviyesi (isteğe bağlı)"
+          options={DIFFICULTY_OPTIONS}
+          value={difficulty}
+          onChange={setDifficulty}
+          disabled={loading}
+        />
       </div>
       <div className="space-y-2">
         <label htmlFor="project-images" className="text-sm font-medium text-foreground">Proje görselleri</label>
