@@ -20,7 +20,7 @@ export async function POST(req: NextRequest) {
     if (existing) {
       return NextResponse.json({ error: "Email already in use" }, { status: 409 });
     }
-    if (username && await prisma.user.findUnique({ where: { username } })) {
+    if (await prisma.user.findUnique({ where: { username } })) {
       return NextResponse.json({ error: "Username already in use" }, { status: 409 });
     }
 

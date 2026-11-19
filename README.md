@@ -50,6 +50,7 @@ Social platform for craft enthusiasts, makers, and creative businesses.
 - `npm run start` - start production
 - `npm run lint` - lint
 - `npm run seed:demo` - add example profiles and projects without replacing existing records
+- `node --test tests/register-schema.test.mjs` - registration validation tests (Node.js 24)
 
 ## Features (Phase 1 MVP)
 
@@ -71,8 +72,9 @@ are shown as "Diğer" under "Tümü" and retain their category when edited.
 New registrations require a unique username, email, and password, with the
 username used as the display name. Usernames are normalized to lowercase using
 Turkish casing rules; they may contain letters, numbers, periods, underscores,
-and hyphens. Existing accounts retain their names and may have no username. The
-registration API continues to accept earlier payloads for existing clients.
+and hyphens. Existing accounts retain their names and may have no username. New
+registration API requests must include a username, including requests using the
+earlier name fields.
 
 The discovery page uses the existing projects API. When there are no projects and
 no search or category filter is active, it shows a clearly labeled inspiration
