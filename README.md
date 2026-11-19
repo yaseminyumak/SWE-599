@@ -71,6 +71,7 @@ Social platform for craft enthusiasts, makers, and creative businesses.
 - Public profiles showing available craft interests, follow counts, and published projects
 - Following and unfollowing makers
 - Craft project publishing with category & media
+- Owner-only project editing and deletion with confirmation
 - Structured material & tool lists
 - Ordered step-by-step instructions
 - Likes & comments

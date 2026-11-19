@@ -16,6 +16,7 @@ let auth = null;
 let createProject;
 let getProject;
 let updateProject;
+let deleteProject;
 let projectId;
 
 globalThis.projectTest = { getAuthUser: async () => auth };
@@ -43,7 +44,7 @@ before(async () => {
   prisma = new PrismaClient({ datasourceUrl: databaseUrl });
   globalThis.projectTest.prisma = prisma;
   ({ POST: createProject } = await import("../src/app/api/projects/route.ts"));
-  ({ GET: getProject, PATCH: updateProject } = await import("../src/app/api/projects/[id]/route.ts"));
+  ({ GET: getProject, PATCH: updateProject, DELETE: deleteProject } = await import("../src/app/api/projects/[id]/route.ts"));
   await prisma.user.createMany({ data: [
     { id: "owner", name: "Owner", email: "owner@example.test", password: "hash" },
     { id: "visitor", name: "Visitor", email: "visitor@example.test", password: "hash" },
@@ -139,9 +140,12 @@ test("publishing permits optional fields to be omitted", async () => {
 });
 
 test("editing preserves validation and optional fields without losing existing data", async () => {
+  auth = null;
+  assert.equal((await updateProject(request("PATCH", project()), params(projectId))).status, 401);
   auth = { sub: "visitor" };
   assert.equal((await updateProject(request("PATCH", project()), params(projectId))).status, 403);
   auth = { sub: "owner" };
+  assert.equal((await updateProject(request("PATCH", project()), params("missing"))).status, 404);
   const invalid = await updateProject(request("PATCH", { ...project(), mediaUrls: [] }), params(projectId));
   assert.equal(invalid.status, 400);
   const unchanged = await prisma.craftProject.findUnique({ where: { id: projectId }, include: { materials: true, steps: true } });
@@ -165,6 +169,22 @@ test("editing preserves validation and optional fields without losing existing d
   assert.equal(saved.steps[0].title, "Start");
 });
 
+test("editing rolls back if ownership changes during the transaction", async () => {
+  auth = { sub: "owner" };
+  await prisma.$executeRaw`CREATE TRIGGER change_test_owner AFTER DELETE ON Material BEGIN UPDATE CraftProject SET authorId = 'visitor' WHERE id = OLD.projectId; END`;
+  try {
+    const response = await updateProject(request("PATCH", { ...project(), title: "Not saved" }), params(projectId));
+    assert.equal(response.status, 409);
+  } finally {
+    await prisma.$executeRaw`DROP TRIGGER change_test_owner`;
+  }
+  const saved = await prisma.craftProject.findUnique({ where: { id: projectId }, include: { materials: true, steps: true } });
+  assert.equal(saved.authorId, "owner");
+  assert.equal(saved.title, "Updated project");
+  assert.equal(saved.materials[0].name, "Thread");
+  assert.equal(saved.steps[0].title, "Start");
+});
+
 test("failed nested updates roll back the original project and its children", async (t) => {
   auth = { sub: "owner" };
   const logged = t.mock.method(console, "error", () => {});
@@ -183,4 +203,31 @@ test("failed nested updates roll back the original project and its children", as
   assert.equal(saved.title, "Updated project");
   assert.equal(saved.materials[0].name, "Thread");
   assert.equal(saved.steps[0].title, "Start");
+});
+
+test("only the owner can delete a project and its related records", async () => {
+  await prisma.like.create({ data: { userId: "visitor", projectId } });
+  await prisma.comment.create({ data: { userId: "visitor", projectId, content: "Comment" } });
+  await prisma.savedProject.create({ data: { userId: "visitor", projectId } });
+  const deleteRequest = () => new Request("http://localhost/api/projects", { method: "DELETE" });
+
+  auth = null;
+  assert.equal((await deleteProject(deleteRequest(), params(projectId))).status, 401);
+  auth = { sub: "visitor" };
+  assert.equal((await deleteProject(deleteRequest(), params(projectId))).status, 403);
+  assert.equal(await prisma.craftProject.count({ where: { id: projectId } }), 1);
+  auth = { sub: "owner" };
+  assert.equal((await deleteProject(deleteRequest(), params("missing"))).status, 404);
+  const response = await deleteProject(deleteRequest(), params(projectId));
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { ok: true });
+  assert.equal((await deleteProject(deleteRequest(), params(projectId))).status, 404);
+  assert.equal(await prisma.craftProject.count({ where: { id: projectId } }), 0);
+  assert.equal(await prisma.material.count({ where: { projectId } }), 0);
+  assert.equal(await prisma.tool.count({ where: { projectId } }), 0);
+  assert.equal(await prisma.step.count({ where: { projectId } }), 0);
+  assert.equal(await prisma.like.count({ where: { projectId } }), 0);
+  assert.equal(await prisma.comment.count({ where: { projectId } }), 0);
+  assert.equal(await prisma.savedProject.count({ where: { projectId } }), 0);
+  assert.equal(await prisma.craftProject.count(), 1);
 });

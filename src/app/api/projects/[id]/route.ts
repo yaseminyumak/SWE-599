@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getAuthUser } from "@/lib/auth";
 import { projectSchema, publishedProjectSchema } from "@/lib/validators";
@@ -72,7 +73,7 @@ export async function PATCH(
       await tx.tool.deleteMany({ where: { projectId: id } });
       await tx.step.deleteMany({ where: { projectId: id } });
       return tx.craftProject.update({
-        where: { id },
+        where: { id, authorId: auth.sub, status: project.status },
         data: {
           title: data.title,
           description: data.description,
@@ -103,6 +104,9 @@ export async function PATCH(
 
     return NextResponse.json({ project: updated });
   } catch (err) {
+    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2025") {
+      return NextResponse.json({ error: "Project changed or no longer exists" }, { status: 409 });
+    }
     console.error(err);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
@@ -116,12 +120,17 @@ export async function DELETE(
   const auth = await getAuthUser();
   if (!auth) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const project = await prisma.craftProject.findUnique({ where: { id } });
-  if (!project) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  if (project.authorId !== auth.sub) {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  try {
+    const project = await prisma.craftProject.findUnique({ where: { id }, select: { authorId: true } });
+    if (!project) return NextResponse.json({ error: "Not found" }, { status: 404 });
+    if (project.authorId !== auth.sub) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+    const result = await prisma.craftProject.deleteMany({ where: { id, authorId: auth.sub } });
+    if (!result.count) return NextResponse.json({ error: "Not found" }, { status: 404 });
+    return NextResponse.json({ ok: true });
+  } catch (err) {
+    console.error("Unable to delete project", err);
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
-
-  await prisma.craftProject.delete({ where: { id } });
-  return NextResponse.json({ ok: true });
 }

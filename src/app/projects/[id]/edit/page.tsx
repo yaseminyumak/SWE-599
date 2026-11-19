@@ -7,6 +7,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useAuth } from "@/components/AuthProvider";
 import { ProjectForm, ProjectFormValues } from "@/components/project/ProjectForm";
 import { getUiError } from "@/lib/ui-errors";
+import { Button } from "@/components/ui/Button";
 
 function EditProjectPage() {
   const params = useParams<{ id: string }>();
@@ -16,6 +17,8 @@ function EditProjectPage() {
   const [initial, setInitial] = useState<Partial<ProjectFormValues> | null>(null);
   const [loading, setLoading] = useState(true);
   const [requirePublicationFields, setRequirePublicationFields] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [retry, setRetry] = useState(0);
 
   useEffect(() => {
     if (authLoading) return;
@@ -23,20 +26,32 @@ function EditProjectPage() {
       router.push("/login");
       return;
     }
-    fetch(`/api/projects/${id}`)
-      .then((r) => r.json())
-      .then((data) => {
-        const p = data.project;
-        if (!p || p.author.id !== user.id) {
+    const controller = new AbortController();
+    const load = async () => {
+      setLoading(true);
+      setLoadError(null);
+      setInitial(null);
+      try {
+        const response = await fetch(`/api/projects/${id}`, { signal: controller.signal });
+        if (response.status === 404) {
           router.push(`/projects/${id}`);
           return;
         }
-        let media: string[] = [];
-        try {
-          media = JSON.parse(p.mediaUrls || "[]");
-        } catch {
-          media = [];
+        if (!response.ok) throw new Error(`Project request failed: ${response.status}`);
+        const data = await response.json();
+        const p = data.project;
+        if (!p || !p.author || typeof p.author.id !== "string") {
+          throw new Error("Invalid project response");
         }
+        if (p.author.id !== user.id) {
+          router.push(`/projects/${id}`);
+          return;
+        }
+        const media: unknown = JSON.parse(p.mediaUrls);
+        if (!Array.isArray(media) || !media.every((url) => typeof url === "string")) {
+          throw new Error("Invalid project media");
+        }
+        if (controller.signal.aborted) return;
         setInitial({
           title: p.title,
           description: p.description,
@@ -58,11 +73,22 @@ function EditProjectPage() {
           })),
         });
         setRequirePublicationFields(p.status === "PUBLISHED");
-        setLoading(false);
-      });
-  }, [authLoading, user, id, router]);
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          console.error("Unable to load project for editing", error);
+          setLoadError("Proje düzenlemek için yüklenemedi. Lütfen tekrar dene.");
+        }
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    };
+    void load();
+    return () => controller.abort();
+  }, [authLoading, user, id, router, retry]);
 
-  if (authLoading || loading || !initial) return <p className="text-foreground/60">Yükleniyor...</p>;
+  if (authLoading || !user || loading) return <p className="text-foreground/60">Yükleniyor...</p>;
+  if (loadError) return <div role="alert"><p>{loadError}</p><Button className="mt-4" onClick={() => setRetry((value) => value + 1)}>Tekrar Dene</Button></div>;
+  if (!initial) return <p className="text-foreground/60">Yükleniyor...</p>;
 
   const submit = async (values: ProjectFormValues) => {
     const res = await fetch(`/api/projects/${id}`, {
