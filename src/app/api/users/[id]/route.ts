@@ -1,7 +1,9 @@
+import { stat } from "node:fs/promises";
+import path from "node:path";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getAuthUser } from "@/lib/auth";
-import { profileBioSchema } from "@/lib/validators";
+import { profileAvatarSchema, profileBioSchema } from "@/lib/validators";
 
 export async function GET(
   _req: Request,
@@ -51,20 +53,32 @@ export async function PATCH(
   } catch {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
-  const parsed = profileBioSchema.safeParse(body);
+  const parsed = profileBioSchema.or(profileAvatarSchema).safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid bio" }, { status: 400 });
+    const isAvatar = body !== null && typeof body === "object" && "avatarUrl" in body;
+    return NextResponse.json({ error: isAvatar ? "Invalid avatar" : "Invalid bio" }, { status: 400 });
   }
 
   try {
+    if ("avatarUrl" in parsed.data) {
+      try {
+        const file = await stat(path.join(process.cwd(), "data", "uploads", path.basename(parsed.data.avatarUrl)));
+        if (!file.isFile()) return NextResponse.json({ error: "Invalid avatar" }, { status: 400 });
+      } catch (error) {
+        if (error instanceof Error && "code" in error && error.code === "ENOENT") {
+          return NextResponse.json({ error: "Invalid avatar" }, { status: 400 });
+        }
+        throw error;
+      }
+    }
     const updated = await prisma.user.updateMany({
       where: { id },
-      data: { bio: parsed.data.bio },
+      data: parsed.data,
     });
     if (!updated.count) return NextResponse.json({ error: "Not found" }, { status: 404 });
-    return NextResponse.json({ user: { id, bio: parsed.data.bio } });
+    return NextResponse.json({ user: { id, ...parsed.data } });
   } catch (error) {
-    console.error("Unable to update profile bio", error);
+    console.error("Unable to update profile", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

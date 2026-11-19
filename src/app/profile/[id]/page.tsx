@@ -4,7 +4,7 @@
 import { Suspense } from "react";
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
-import { Pencil, Trash2 } from "lucide-react";
+import { LoaderCircle, Pencil, Trash2, X } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import { ProjectCard, ProjectCardData } from "@/components/project/ProjectCard";
 import { formatDate, getCategoryLabel } from "@/lib/utils";
@@ -12,6 +12,8 @@ import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { Textarea } from "@/components/ui/Input";
 import { getUiError } from "@/lib/ui-errors";
+import { IMAGE_MIME_TYPES, MAX_IMAGE_BYTES } from "@/lib/uploads";
+import { ImageUploadError, uploadImage } from "@/lib/upload-image";
 
 type Profile = {
   id: string;
@@ -36,7 +38,7 @@ type Profile = {
 function ProfilePage() {
   const params = useParams<{ id: string }>();
   const id = params.id;
-  const { user } = useAuth();
+  const { user, updateAvatar } = useAuth();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -80,6 +82,10 @@ function ProfilePage() {
         profile={profile}
         isOwner={user?.id === profile.id}
         onBioChange={(bio) => setProfile((current) => current && { ...current, bio })}
+        onAvatarChange={(avatarUrl) => {
+          setProfile((current) => current?.id === profile.id ? { ...current, avatarUrl } : current);
+          updateAvatar(profile.id, avatarUrl);
+        }}
       />
       <h2 className="font-serif text-xl text-foreground">Yayınlanan Projeler</h2>
       {profile.projects.length === 0 ? (
@@ -106,15 +112,62 @@ function CardBlock({
   profile,
   isOwner,
   onBioChange,
+  onAvatarChange,
 }: {
   profile: Profile;
   isOwner: boolean;
   onBioChange: (bio: string | null) => void;
+  onAvatarChange: (avatarUrl: string) => void;
 }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(profile.bio ?? "");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [avatarSaving, setAvatarSaving] = useState(false);
+  const [avatarError, setAvatarError] = useState<string | null>(null);
+  const [avatarSaved, setAvatarSaved] = useState(false);
+
+  const saveAvatar = async (file: File) => {
+    setAvatarError(null);
+    setAvatarSaved(false);
+    if (!IMAGE_MIME_TYPES.some((type) => type === file.type)) {
+      setAvatarError("Bu dosya türü desteklenmiyor.");
+      return;
+    }
+    if (file.size === 0 || file.size > MAX_IMAGE_BYTES) {
+      setAvatarError("Görsel en fazla 10 MB olmalı ve boş olmamalı.");
+      return;
+    }
+    setAvatarSaving(true);
+    try {
+      const avatarUrl = await uploadImage(file);
+      const response = await fetch(`/api/users/${profile.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ avatarUrl }),
+      });
+      const data: unknown = await response.json();
+      if (!response.ok) {
+        const apiError = data && typeof data === "object" && "error" in data ? data.error : null;
+        setAvatarError(getUiError(apiError, "Profil görseli kaydedilemedi. Lütfen tekrar dene."));
+        return;
+      }
+      if (!data || typeof data !== "object" || !("user" in data) ||
+          !data.user || typeof data.user !== "object" || !("avatarUrl" in data.user) ||
+          data.user.avatarUrl !== avatarUrl) {
+        throw new Error("Invalid avatar update response");
+      }
+      onAvatarChange(avatarUrl);
+      setAvatarSaved(true);
+    } catch (err) {
+      console.error("Unable to update profile image", err);
+      setAvatarError(err instanceof ImageUploadError
+        ? err.message
+        : "Profil görseli kaydedilemedi. Lütfen tekrar dene.");
+    } finally {
+      setAvatarSaving(false);
+    }
+  };
 
   const saveBio = async (bio: string | null) => {
     setSaving(true);
@@ -150,13 +203,44 @@ function CardBlock({
   return (
     <div className="border border-border bg-blush p-6 sm:p-8">
       <div className="flex items-center gap-4">
-        <Avatar name={profile.name} src={profile.avatarUrl} className="h-16 w-16 bg-surface text-xl" />
+        <div className="relative shrink-0">
+          <Avatar name={profile.name} src={profile.avatarUrl} className="h-16 w-16 bg-surface text-xl" />
+          {isOwner && (
+            <>
+              <input
+                id="profile-avatar"
+                type="file"
+                aria-label={profile.avatarUrl ? "Profil görselini değiştir" : "Profil görseli ekle"}
+                accept={IMAGE_MIME_TYPES.join(",")}
+                disabled={avatarSaving}
+                className="peer sr-only"
+                onChange={(event) => {
+                  const file = event.currentTarget.files?.[0];
+                  event.currentTarget.value = "";
+                  if (file) void saveAvatar(file);
+                }}
+              />
+              <label htmlFor="profile-avatar" title={profile.avatarUrl ? "Profil görselini değiştir" : "Profil görseli ekle"} className="absolute -bottom-1 -right-1 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-border bg-surface text-foreground shadow-sm transition-colors hover:bg-background peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary peer-disabled:pointer-events-none peer-disabled:opacity-70">
+                {avatarSaving ? <LoaderCircle size={15} className="animate-spin" aria-hidden="true" /> : <Pencil size={15} aria-hidden="true" />}
+              </label>
+            </>
+          )}
+        </div>
         <div>
           <h1 className="font-serif text-3xl text-foreground">{profile.name}</h1>
           {profile.username && <p className="mt-1 text-sm text-foreground/70">@{profile.username}</p>}
           <p className="mt-2 text-sm text-foreground/70">{formatDate(profile.createdAt)} tarihinde katıldı</p>
         </div>
       </div>
+      {isOwner && avatarError && (
+        <div className="fixed right-4 top-4 z-50 flex max-w-[calc(100vw-2rem)] items-start gap-3 rounded-md border border-red-200 bg-surface px-4 py-3 text-sm text-red-700 shadow-lg">
+          <p role="alert">{avatarError}</p>
+          <button type="button" onClick={() => setAvatarError(null)} aria-label="Bildirimi kapat" className="shrink-0 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            <X size={16} aria-hidden="true" />
+          </button>
+        </div>
+      )}
+      {isOwner && <p role="status" className="sr-only">{avatarSaving ? "Profil görseli yükleniyor." : avatarSaved ? "Profil görseli güncellendi." : ""}</p>}
       <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm text-foreground/80">
         <span><strong>{profile._count.followers}</strong> takipçi</span>
         <span><strong>{profile._count.following}</strong> takip edilen</span>

@@ -29,7 +29,7 @@ export async function POST(req: NextRequest) {
     await setAuthCookie(token);
 
     return NextResponse.json({
-      user: { id: user.id, name: user.name, firstName: user.firstName, lastName: user.lastName, username: user.username, email: user.email },
+      user: { id: user.id, name: user.name, firstName: user.firstName, lastName: user.lastName, username: user.username, email: user.email, avatarUrl: user.avatarUrl },
     });
   } catch (err) {
     console.error(err);

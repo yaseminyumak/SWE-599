@@ -24,6 +24,7 @@ interface AuthContextValue {
   user: AuthUser | null;
   loading: boolean;
   refresh: () => Promise<void>;
+  updateAvatar: (id: string, avatarUrl: string) => void;
   login: (email: string, password: string) => Promise<string | null>;
   register: (username: string, email: string, password: string) => Promise<string | null>;
   logout: () => Promise<string | null>;
@@ -88,8 +89,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return null;
   }, []);
 
+  const updateAvatar = useCallback((id: string, avatarUrl: string) => {
+    setUser((current) => current?.id === id ? { ...current, avatarUrl } : current);
+  }, []);
+
   return (
-    <AuthContext.Provider value={{ user, loading, refresh, login, register, logout }}>
+    <AuthContext.Provider value={{ user, loading, refresh, updateAvatar, login, register, logout }}>
       {children}
     </AuthContext.Provider>
   );

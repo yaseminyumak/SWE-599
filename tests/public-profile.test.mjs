@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { after, before, test } from "node:test";
 import { PrismaClient } from "@prisma/client";
+import sharp from "sharp";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const prismaCli = fileURLToPath(new URL("../node_modules/prisma/build/index.js", import.meta.url));
@@ -17,6 +18,9 @@ let prisma;
 let auth = null;
 let GET;
 let PATCH;
+let upload;
+let getUpload;
+const originalDirectory = process.cwd();
 
 globalThis.profileTest = { getAuthUser: async () => auth };
 registerHooks({
@@ -43,6 +47,8 @@ before(async () => {
   prisma = new PrismaClient({ datasourceUrl: databaseUrl });
   globalThis.profileTest.prisma = prisma;
   ({ GET, PATCH } = await import("../src/app/api/users/[id]/route.ts"));
+  ({ POST: upload } = await import("../src/app/api/uploads/route.ts"));
+  ({ GET: getUpload } = await import("../src/app/api/uploads/[filename]/route.ts"));
 
   await prisma.user.createMany({ data: [
     { id: "owner", name: "Maker", username: "maker", email: "private@example.test", password: "hash", bio: "Merhaba" },
@@ -63,10 +69,12 @@ before(async () => {
     { id: "published", authorId: "owner", title: "Published", description: "Published project", category: "pottery" },
     { id: "draft", authorId: "owner", title: "Draft", description: "Private draft", category: "pottery", status: "DRAFT" },
   ] });
+  process.chdir(directory);
 });
 
 after(async () => {
   await prisma?.$disconnect();
+  process.chdir(originalDirectory);
   await rm(directory, { recursive: true, force: true });
 });
 
@@ -110,5 +118,50 @@ test("biography editing remains restricted to the profile owner", async () => {
   auth = { sub: "owner" };
   assert.equal((await PATCH(request(), params("owner"))).status, 200);
   const { user } = await (await GET(request(), params("owner"))).json();
+  assert.equal(user.bio, "Updated biography");
+});
+
+test("avatar uploads can only update the owner's profile and must refer to an existing upload", async () => {
+  const image = await sharp({ create: { width: 2, height: 2, channels: 3, background: "#d49a9b" } }).png().toBuffer();
+  const uploadRequest = () => new Request("http://localhost/api/uploads", {
+    method: "POST", headers: { "Content-Type": "image/png" }, body: image,
+  });
+  const updateRequest = (avatarUrl) => new Request("http://localhost/api/users/owner", {
+    method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ avatarUrl }),
+  });
+
+  auth = null;
+  assert.equal((await upload(uploadRequest())).status, 401);
+  assert.equal((await PATCH(updateRequest("/api/uploads/00000000-0000-4000-8000-000000000000.webp"), params("owner"))).status, 401);
+  auth = { sub: "owner" };
+  assert.equal((await upload(new Request("http://localhost/api/uploads", {
+    method: "POST", headers: { "Content-Type": "text/plain" }, body: "not an image",
+  }))).status, 415);
+  assert.equal((await upload(new Request("http://localhost/api/uploads", {
+    method: "POST", headers: { "Content-Type": "image/png", "Content-Length": "10485761" }, body: image,
+  }))).status, 413);
+  const uploaded = await upload(uploadRequest());
+  assert.equal(uploaded.status, 201);
+  const { url } = await uploaded.json();
+  auth = { sub: "visitor" };
+  assert.equal((await PATCH(updateRequest(url), params("owner"))).status, 403);
+  auth = { sub: "owner" };
+  assert.equal((await PATCH(updateRequest("https://example.test/avatar.png"), params("owner"))).status, 400);
+  assert.equal((await PATCH(updateRequest("/api/uploads/00000000-0000-4000-8000-000000000000.webp"), params("owner"))).status, 400);
+  const saved = await PATCH(updateRequest(url), params("owner"));
+  assert.equal(saved.status, 200);
+  assert.equal((await saved.json()).user.avatarUrl, url);
+  const storedImage = await getUpload(new Request(`http://localhost${url}`), {
+    params: Promise.resolve({ filename: url.split("/").at(-1) }),
+  });
+  assert.equal(storedImage.status, 200);
+  assert.equal(storedImage.headers.get("content-type"), "image/webp");
+  assert.equal((await (await GET(new Request("http://localhost/api/users/owner"), params("owner"))).json()).user.avatarUrl, url);
+
+  const replacement = await (await upload(uploadRequest())).json();
+  assert.notEqual(replacement.url, url);
+  assert.equal((await PATCH(updateRequest(replacement.url), params("owner"))).status, 200);
+  const { user } = await (await GET(new Request("http://localhost/api/users/owner"), params("owner"))).json();
+  assert.equal(user.avatarUrl, replacement.url);
   assert.equal(user.bio, "Updated biography");
 });

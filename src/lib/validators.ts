@@ -34,6 +34,10 @@ export const profileBioSchema = z.strictObject({
   bio: z.string().trim().nullable().transform((value) => value || null),
 });
 
+export const profileAvatarSchema = z.strictObject({
+  avatarUrl: z.string().regex(UPLOAD_URL_PATTERN),
+});
+
 export const materialSchema = z.object({
   name: z.string().min(1, "Material name required"),
   quantity: z.string().min(1, "Quantity required"),

@@ -7,7 +7,8 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Input";
 import { CATEGORIES, getCategoryLabel } from "@/lib/utils";
-import { IMAGE_MIME_TYPES, MAX_IMAGE_BYTES, UPLOAD_URL_PATTERN } from "@/lib/uploads";
+import { IMAGE_MIME_TYPES, MAX_IMAGE_BYTES } from "@/lib/uploads";
+import { uploadImage } from "@/lib/upload-image";
 
 type Material = { name: string; quantity: string };
 type Tool = { name: string };
@@ -131,35 +132,6 @@ function ImageFileInput({
       </label>
     </div>
   );
-}
-
-async function uploadImage(file: File): Promise<string> {
-  let response: Response;
-  try {
-    response = await fetch("/api/uploads", {
-      method: "POST",
-      headers: { "Content-Type": file.type },
-      body: file,
-    });
-  } catch (error) {
-    console.error("Image upload request failed", error);
-    throw new Error("Görsel yüklenemedi. Bağlantını kontrol edip tekrar dene.");
-  }
-  if (!response.ok) {
-    if (response.status === 401) throw new Error("Görsel yüklemek için giriş yapmalısın.");
-    if (response.status === 413) throw new Error("Her görsel en fazla 10 MB olabilir.");
-    if (response.status === 400 || response.status === 415) {
-      throw new Error("Görsel geçersiz. JPEG, PNG veya WebP dosyası seç.");
-    }
-    console.error("Image upload failed", response.status);
-    throw new Error("Görsel yüklenemedi. Lütfen tekrar dene.");
-  }
-  const data: unknown = await response.json();
-  if (!data || typeof data !== "object" || !("url" in data) ||
-      typeof data.url !== "string" || !UPLOAD_URL_PATTERN.test(data.url)) {
-    throw new Error("Görsel yükleme yanıtı geçersiz. Lütfen tekrar dene.");
-  }
-  return data.url;
 }
 
 export type ProjectFormValues = {

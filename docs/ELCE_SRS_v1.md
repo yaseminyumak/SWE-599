@@ -245,7 +245,7 @@ The implementation should avoid hard-coding user-facing strings throughout compo
 - **FR-01 — User Registration:** The system shall allow a visitor to register with a unique username, email address, and password. The system shall validate required fields and reject duplicate usernames or email addresses.
 - **FR-02 — User Login and Logout:** The system shall allow registered users to authenticate securely and log out. Authentication state shall be maintained using secure session handling, such as `httpOnly` cookies.
 - **FR-03 — Public User Profile:** The system shall provide a public profile page displaying the user's username, avatar (or a designed fallback), biography, selected craft interests, follower/following counts, and published projects.
-- **FR-04 — Profile Management:** Authenticated users shall be able to view and edit their own biography and profile information.
+- **FR-04 — Profile Management:** Authenticated users shall be able to view, edit, and remove their own biography. Profile image and craft interest management are covered by FR-05 and FR-06, respectively.
 - **FR-05 — Avatar Management:** Authenticated users shall be able to upload or update a profile image. If no image is provided, the interface shall display a consistent avatar placeholder.
 - **FR-06 — Craft Interest Selection:** Authenticated users shall be able to select and update multiple preferred craft categories. Selected interests shall be displayed on their profile.
 - **FR-07 — User Follow System:** Authenticated users shall be able to follow and unfollow other users. The system shall prevent a user from following themselves and shall update follower/following counts consistently.
