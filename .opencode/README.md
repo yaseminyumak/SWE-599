@@ -16,7 +16,31 @@ task-by-task coding benchmark. It is not an automated benchmark runner.
 - [Benchmark Requirements and Protocol](../docs/benchmark-requirements.md):
   benchmark-process requirements and evaluation methodology, separate from the
   ELCE product requirements in the SRS.
-- [AGENTS.md](../AGENTS.md): shared repository instructions.
+
+## Shared Project Instructions
+
+OpenCode loads this guide and
+[benchmark-instructions.md](benchmark-instructions.md) through
+[opencode.jsonc](../opencode.jsonc).
+
+Follow the repository's existing architecture and conventions. Do not impose
+a new architecture or technology without a task requirement. Prefer the
+smallest sufficient implementation, preserve unrelated user changes, and
+never commit secrets, credentials, tokens, or local environment files. Do not
+merge, cherry-pick, reset, push, or alter the user's main branch without
+explicit approval.
+
+### Next.js Version Guidance
+
+This project uses a Next.js version with breaking changes. Before writing code,
+read the relevant guide in `node_modules/next/dist/docs/` for the installed
+version and heed its deprecation notices. In a monorepo, resolve the `next`
+package from the application directory where it is installed rather than
+assuming it is visible from the repository root.
+
+Next.js may generate a root `AGENTS.md` during `next dev`. The guidance in this
+section is the project's maintained source for OpenCode; the generated file is
+not part of OpenCode's configured instructions.
 
 ## Getting started
 

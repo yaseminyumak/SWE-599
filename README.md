@@ -98,6 +98,6 @@ change the displayed counts.
 ## Agentic evaluation
 
 The [OpenCode benchmark guide](.opencode/README.md) describes the agents,
-manual workflow, fairness requirements, and current automation limitations.
-Shared project instructions are in [AGENTS.md](AGENTS.md); OpenCode loads the
-benchmark rules from [.opencode/benchmark-instructions.md](.opencode/benchmark-instructions.md).
+manual workflow, fairness requirements, project conventions, and current
+automation limitations. OpenCode loads it together with the
+[benchmark instructions](.opencode/benchmark-instructions.md).
