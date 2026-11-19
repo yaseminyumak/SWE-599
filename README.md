@@ -26,14 +26,25 @@ Social platform for craft enthusiasts, makers, and creative businesses.
 
    ```env
    DATABASE_URL="file:./dev.db"
-   JWT_SECRET="change-me-in-production"
+   JWT_SECRET="replace-with-a-long-random-secret"
    ```
+
+   Set `JWT_SECRET` to a long, random value; the application rejects a missing
+   or blank secret. Changing it invalidates existing sessions.
 
 3. Run migrations:
 
    ```bash
-   npx prisma migrate dev
+   npx prisma migrate deploy
+   npx prisma generate
    ```
+
+   Apply the migrations before using authentication: logout revokes the active
+   token in the database, and authenticated requests check for revocation.
+   The existing Phase 1 migration includes tables and columns not yet reflected
+   in `prisma/schema.prisma`. Do not run `prisma migrate dev` or `prisma db push`
+   against an existing database until that schema drift is reconciled; those
+   commands can propose destructive changes.
 
 4. Start dev server:
 
@@ -51,6 +62,7 @@ Social platform for craft enthusiasts, makers, and creative businesses.
 - `npm run lint` - lint
 - `npm run seed:demo` - add example profiles and projects without replacing existing records
 - `node --test tests/register-schema.test.mjs` - registration validation tests (Node.js 24)
+- `node --test tests/auth-session.test.mjs` - session revocation tests (Node.js 24)
 
 ## Features (Phase 1 MVP)
 

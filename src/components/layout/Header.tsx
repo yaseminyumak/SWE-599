@@ -2,12 +2,28 @@
 
 import Link from "next/link";
 import { Search } from "lucide-react";
+import { useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
 import { Button } from "@/components/ui/Button";
 import { Avatar } from "@/components/ui/Avatar";
 
 export function Header() {
   const { user, logout, loading } = useAuth();
+  const [logoutError, setLogoutError] = useState<string | null>(null);
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  const handleLogout = async () => {
+    setLogoutError(null);
+    setLoggingOut(true);
+    try {
+      setLogoutError(await logout());
+    } catch (error) {
+      console.error("Logout failed", error);
+      setLogoutError("Çıkış yapılamadı. Bağlantınızı kontrol edip tekrar deneyin.");
+    } finally {
+      setLoggingOut(false);
+    }
+  };
 
   return (
     <header className="border-b border-border bg-surface">
@@ -31,7 +47,9 @@ export function Header() {
               <Link href={`/profile/${user.id}`} aria-label="Profilim">
                 <Avatar name={user.name} src={user.avatarUrl} />
               </Link>
-              <Button variant="ghost" size="sm" onClick={logout}>Çıkış Yap</Button>
+              <Button variant="ghost" size="sm" onClick={handleLogout} disabled={loggingOut}>
+                {loggingOut ? "Çıkış yapılıyor..." : "Çıkış Yap"}
+              </Button>
             </>
           ) : (
             <>
@@ -40,6 +58,11 @@ export function Header() {
             </>
           ))}
         </div>
+        {logoutError && (
+          <p role="alert" className="mx-auto max-w-7xl px-5 pb-3 text-sm text-red-700 sm:px-8">
+            {logoutError}
+          </p>
+        )}
       </div>
     </header>
   );
