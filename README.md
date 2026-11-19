@@ -68,6 +68,7 @@ Social platform for craft enthusiasts, makers, and creative businesses.
 
 - User authentication & profiles with owner-editable biographies and profile images
 - Public profiles showing available craft interests, follow counts, and published projects
+- Following and unfollowing makers
 - Craft project publishing with category & media
 - Structured material & tool lists
 - Ordered step-by-step instructions
@@ -99,7 +100,7 @@ supported. Uploads are converted to WebP and stored
 in the gitignored `data/uploads/` directory; back up this directory alongside
 the database. Local storage requires a persistent, writable filesystem and is
 not suitable for serverless deployments. Uploaded files are not automatically
-deleted when a profile image is replaced or a project is edited or deleted. Saved projects and creator follows
+deleted when a profile image is replaced or a project is edited or deleted. Saved projects
 are not implemented. Selecting craft interests is not yet implemented. Public
 profiles exclude drafts, but draft access restrictions across project APIs are
 not yet implemented.

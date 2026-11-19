@@ -18,6 +18,8 @@ let prisma;
 let auth = null;
 let GET;
 let PATCH;
+let follow;
+let unfollow;
 let upload;
 let getUpload;
 const originalDirectory = process.cwd();
@@ -47,6 +49,7 @@ before(async () => {
   prisma = new PrismaClient({ datasourceUrl: databaseUrl });
   globalThis.profileTest.prisma = prisma;
   ({ GET, PATCH } = await import("../src/app/api/users/[id]/route.ts"));
+  ({ PUT: follow, DELETE: unfollow } = await import("../src/app/api/users/[id]/follow/route.ts"));
   ({ POST: upload } = await import("../src/app/api/uploads/route.ts"));
   ({ GET: getUpload } = await import("../src/app/api/uploads/[filename]/route.ts"));
 
@@ -87,12 +90,61 @@ test("public profile excludes private fields and drafts while showing interests 
   assert.equal(user.username, "maker");
   assert.equal(user.bio, "Merhaba");
   assert.equal(user.avatarUrl, null);
+  assert.equal(user.isFollowing, false);
+  assert.equal(response.headers.get("cache-control"), "private, no-store");
   assert.equal("email" in user, false);
   assert.equal("password" in user, false);
   assert.deepEqual(user.interests, [{ category: "pottery" }, { category: "yarn-knitting" }]);
   assert.deepEqual(user._count, { followers: 2, following: 1 });
   assert.deepEqual(user.projects.map((project) => project.id), ["published"]);
   assert.deepEqual(user.projects[0]._count, { likes: 0, comments: 0 });
+});
+
+test("follow actions reject guests, self-following, and missing accounts", async () => {
+  const request = new Request("http://localhost/api/users/empty/follow");
+  auth = null;
+  assert.equal((await follow(request, params("empty"))).status, 401);
+  assert.equal((await unfollow(request, params("empty"))).status, 401);
+  auth = { sub: "visitor" };
+  assert.equal((await follow(request, params("visitor"))).status, 400);
+  assert.equal((await unfollow(request, params("visitor"))).status, 400);
+  assert.equal((await follow(request, params("missing"))).status, 404);
+  assert.equal((await unfollow(request, params("missing"))).status, 404);
+  auth = { sub: "deleted-user" };
+  assert.equal((await follow(request, params("empty"))).status, 401);
+  assert.equal((await unfollow(request, params("empty"))).status, 401);
+  assert.equal(await prisma.follow.count({ where: { followingId: "empty" } }), 0);
+});
+
+test("following and unfollowing are idempotent and update both profile counts", async () => {
+  auth = { sub: "visitor" };
+  const request = new Request("http://localhost/api/users/empty/follow");
+  const profile = async (id) => (await (await GET(request, params(id))).json()).user;
+  assert.equal((await profile("empty")).isFollowing, false);
+  assert.equal((await profile("owner")).isFollowing, true);
+
+  const responses = await Promise.all([
+    follow(request, params("empty")),
+    follow(request, params("empty")),
+  ]);
+  for (const response of responses) {
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), { isFollowing: true, followerCount: 1 });
+  }
+  assert.equal((await profile("empty")).isFollowing, true);
+  assert.equal((await profile("empty"))._count.followers, 1);
+  assert.equal((await profile("visitor"))._count.following, 2);
+
+  for (let i = 0; i < 2; i++) {
+    const response = await unfollow(request, params("empty"));
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), { isFollowing: false, followerCount: 0 });
+  }
+  assert.equal((await profile("empty")).isFollowing, false);
+  assert.equal((await profile("empty"))._count.followers, 0);
+  assert.equal((await profile("visitor"))._count.following, 1);
+  auth = null;
+  assert.equal((await profile("owner")).isFollowing, false);
 });
 
 test("profile returns empty collections and zero counts, or 404 for a missing user", async () => {

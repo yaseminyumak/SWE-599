@@ -34,7 +34,15 @@ export async function GET(
     },
   });
   if (!user) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  return NextResponse.json({ user });
+  const auth = await getAuthUser();
+  const follow = auth ? await prisma.follow.findUnique({
+    where: { followerId_followingId: { followerId: auth.sub, followingId: id } },
+    select: { id: true },
+  }) : null;
+  return NextResponse.json(
+    { user: { ...user, isFollowing: follow !== null } },
+    { headers: { "Cache-Control": "private, no-store" } }
+  );
 }
 
 export async function PATCH(
