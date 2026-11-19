@@ -4,7 +4,7 @@
 
 **Document Version:** 1.11<br>
 **Date:** November 19, 2026<br>
-**Course:** SWE 599 — Non-Thesis Master's Project  
+**Course:** SWE 599 — Master's Capstone Project  
 **Author:** Yasemin Yumak  
 **Primary Focus:** ELCE Phase 1 MVP
 **Status:** Baseline candidate for Phase 1 MVP
