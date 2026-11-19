@@ -15,7 +15,8 @@ task-by-task coding benchmark. It is not an automated benchmark runner.
   rules and task lifecycle, loaded through [opencode.jsonc](../opencode.jsonc).
 - [Benchmark Requirements and Protocol](../docs/benchmark-requirements.md):
   benchmark-process requirements and evaluation methodology, separate from the
-  ELCE product requirements in the SRS.
+  ELCE product requirements in the SRS. It also lists the planned craft
+  interest selection task, whose detailed specification still requires approval.
 
 ## Shared Project Instructions
 

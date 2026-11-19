@@ -2,7 +2,7 @@
 
 ## ELCE — *Ellerimizle güzelleşen bir dünya.*
 
-**Document Version:** 1.13<br>
+**Document Version:** 1.14<br>
 **Date:** November 20, 2026<br>
 **Course:** SWE 599 — Master's Capstone Project  
 **Author:** Yasemin Yumak  
@@ -29,6 +29,7 @@
 | 1.11 | November 19, 2026 | Refocused this SRS on ELCE product requirements and moved benchmark methodology and traceability requirements to a separate document. |
 | 1.12 | November 19, 2026 | Updated the brand tagline and clarified the current local image storage and delivery approach. |
 | 1.13 | November 20, 2026 | Clarified draft and publication requirements, owner unpublishing, and the non-mandatory performance target. |
+| 1.14 | November 20, 2026 | Moved craft interest selection out of the MVP requirements for use as a benchmark task. |
 
 ## 1. Introduction
 
@@ -145,7 +146,6 @@ Guests shall be prompted to sign in or register when attempting an authenticated
 
 Registered users shall be able to:
 - Manage their account and profile
-- Select craft interests
 - Follow and unfollow other users
 - Create, edit, publish, and delete their own projects
 - Save projects to a personal collection
@@ -245,9 +245,8 @@ The implementation should avoid hard-coding user-facing strings throughout compo
 - **FR-01 — User Registration:** The system shall allow a visitor to register with a unique username, email address, and password. The system shall validate required fields and reject duplicate usernames or email addresses.
 - **FR-02 — User Login and Logout:** The system shall allow registered users to authenticate securely and log out. Authentication state shall be maintained using secure session handling, such as `httpOnly` cookies.
 - **FR-03 — Public User Profile:** The system shall provide a public profile page displaying the user's username, avatar (or a designed fallback), biography, selected craft interests, follower/following counts, and published projects.
-- **FR-04 — Profile Management:** Authenticated users shall be able to view, edit, and remove their own biography. Profile image and craft interest management are covered by FR-05 and FR-06, respectively.
+- **FR-04 — Profile Management:** Authenticated users shall be able to view, edit, and remove their own biography. Profile image management is covered by FR-05.
 - **FR-05 — Avatar Management:** Authenticated users shall be able to upload or update a profile image. If no image is provided, the interface shall display a consistent avatar placeholder.
-- **FR-06 — Craft Interest Selection:** Authenticated users shall be able to select and update multiple preferred craft categories. Selected interests shall be displayed on their profile.
 - **FR-07 — User Follow System:** Authenticated users shall be able to follow and unfollow other users. The system shall prevent a user from following themselves and shall update follower/following counts consistently.
 - **FR-08 — Interaction History:** Authenticated users shall be able to view their previously liked projects and posted comments in dedicated profile sections, with links to the related projects.
 
@@ -541,7 +540,7 @@ The Phase 1 MVP shall be considered functionally acceptable when:
 4. A visitor can view public maker profiles.
 5. A visitor attempting an authenticated action is prompted to sign in or register.
 6. A user can register, log in, and log out.
-7. A user can edit their profile and craft interests.
+7. A user can edit their biography and upload or update their profile image.
 8. A user can save a draft with incomplete cover or material information.
    Publication requires a cover image and at least one material, with a
    quantity for each material.
@@ -577,7 +576,7 @@ Visual evaluation evidence should include screenshots of the homepage, discovery
 
 | Requirement group | Minimum verification evidence |
 |---|---|
-| FR-01–FR-08: Authentication and profiles | Demonstration and relevant automated tests |
+| FR-01–FR-05, FR-07–FR-08: Authentication and profiles | Demonstration and relevant automated tests |
 | FR-09–FR-15: Project management | CRUD tests, ownership tests, and UI demonstration |
 | FR-16–FR-19: Discovery and search | Search/filter tests and UI demonstration |
 | FR-20–FR-26: Social engagement | Interaction tests and UI demonstration |

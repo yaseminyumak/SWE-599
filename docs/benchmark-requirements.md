@@ -1,8 +1,8 @@
 # Benchmark Requirements and Protocol
 
-**Document Version:** 0.1  
-**Date:** November 19, 2026  
-**Status:** Existing benchmark-process baseline migrated from the ELCE SRS; new pilot and scored-benchmark functional requirements remain to be decided.
+**Document Version:** 0.2  
+**Date:** November 20, 2026  
+**Status:** Benchmark-process baseline and planned task topic recorded; detailed task, pilot, and scored-benchmark requirements remain to be decided.
 
 ## 1. Purpose and Scope
 
@@ -46,6 +46,22 @@ requirements from ELCE product requirements.
   selection rationale, and explicit integration approval. Report these human
   decisions separately from the weighted model score; only verified defects
   count toward its defect component.
+
+### 2.1 Planned Benchmark Task: Craft Interest Selection
+
+Implement a way for authenticated users to select and update multiple
+preferred craft categories and display those selections on their profiles.
+This task was moved out of the ELCE SRS (formerly FR-06) for benchmark use.
+
+The existing profile can already display stored interests; selecting and
+updating them is not yet implemented. Related current SRS requirements are
+FR-03 (public profile display), NFR-06 (authorization), and NFR-08 (input
+validation). The task should preserve existing users and interest records.
+
+The detailed task specification, acceptance criteria, verification plan, and
+shared GitHub Issue require user review and approval before any benchmark run.
+Task-specific behavior not defined above remains to be decided; this entry
+does not freeze the experiment or approve a particular implementation.
 
 ## 3. Evaluation Methodology Baseline
 
