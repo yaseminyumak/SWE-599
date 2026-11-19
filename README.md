@@ -1,6 +1,11 @@
-# ELCE - "A world made by hand"
+# ELCE — “Ellerimizle güzelleşen bir dünya.”
 
-Niche social platform for craft enthusiasts, makers, and creative businesses.
+Social platform for craft enthusiasts, makers, and creative businesses.
+
+- **Master's Capstone Project:** Performance Evaluation of Agentic Software Development
+- **Course:** SWE 599 — Master's Capstone Project
+- **Semester:** Fall 2026
+- **Advisor:** Assoc. Prof. Atay Özgövde
 
 ## Stack
 
