@@ -1,9 +1,9 @@
 # Software Requirements Specification (SRS)
 
-## ELCE — *A world made by hand.*
+## ELCE — *Ellerimizle güzelleşen bir dünya.*
 
-**Document Version:** 1.11<br>
-**Date:** November 19, 2026<br>
+**Document Version:** 1.13<br>
+**Date:** November 20, 2026<br>
 **Course:** SWE 599 — Master's Capstone Project  
 **Author:** Yasemin Yumak  
 **Primary Focus:** ELCE Phase 1 MVP
@@ -27,6 +27,8 @@
 | 1.9 | November 19, 2026 | Added a pilot verification gate, strict anonymization, and required human audit and final-selection records outside the weighted score. |
 | 1.10 | November 19, 2026 | Clarified that benchmark evidence is recorded per run and the selected implementation run is recorded separately from the model-level score. |
 | 1.11 | November 19, 2026 | Refocused this SRS on ELCE product requirements and moved benchmark methodology and traceability requirements to a separate document. |
+| 1.12 | November 19, 2026 | Updated the brand tagline and clarified the current local image storage and delivery approach. |
+| 1.13 | November 20, 2026 | Clarified draft and publication requirements, owner unpublishing, and the non-mandatory performance target. |
 
 ## 1. Introduction
 
@@ -76,9 +78,9 @@ The brand shall feel warm, creative, authentic, contemporary, inclusive, and acc
 
 **Brand name:** ELCE  
 **Primary wordmark:** `elce`  
-**Brand tagline:** *A world made by hand.*
+**Brand tagline:** *Ellerimizle güzelleşen bir dünya.*
 
-The English tagline is an approved brand-language exception. All other user-facing interface content shall be in Turkish.
+The tagline and other user-facing interface content shall be in Turkish.
 
 ### 1.4 Definitions, Acronyms, and Abbreviations
 
@@ -118,7 +120,9 @@ ELCE is a full-stack web application. The planned technology stack is:
 - **ORM:** Prisma
 - **Database:** Relational database supported by the selected Prisma provider
 - **Authentication:** Secure session-based authentication using `httpOnly` cookies or an equivalent secure approach
-- **Media:** Image storage accessed through URLs; the storage provider shall be selected according to project infrastructure
+- **Media:** Uploaded images are stored on the local filesystem in `data/uploads/`
+  and served through `/api/uploads/<filename>` URLs. Deployment storage and
+  persistence requirements remain to be confirmed.
 
 The platform addresses the fragmentation of handicraft tutorials across general-purpose social networks by providing structured project data for materials, tools, media, and sequential crafting steps.
 
@@ -205,7 +209,9 @@ Examples:
 | Follow | Takip Et |
 | My Profile | Profilim |
 
-**Brand-language exception:** The brand name `ELCE` / `elce` and the approved tagline *A world made by hand.* may remain in English. This exception does not apply to navigation, headings, buttons, forms, or other interface copy.
+**Brand language:** The brand name `ELCE` / `elce` is retained as a proper
+name. The approved tagline is *Ellerimizle güzelleşen bir dünya.*; other
+user-facing copy shall also be in Turkish.
 
 The implementation should avoid hard-coding user-facing strings throughout components where a centralized localization structure is practical. This will support additional languages in a future phase.
 
@@ -222,7 +228,8 @@ The implementation should avoid hard-coding user-facing strings throughout compo
 
 - Users have access to a modern web browser and an internet connection.
 - The application has access to a configured relational database.
-- A media storage solution is available or will be configured for project and profile images.
+- Local image storage is available during development; persistent media storage
+  suitable for the deployment environment remains to be confirmed.
 - Email delivery, password recovery, and third-party authentication are not assumed unless explicitly implemented and configured.
 - Seed or demonstration content may be used for evaluation, but it shall be clearly distinguishable from real user-generated content where necessary.
 - External image sources and assets shall be used in accordance with their licensing and usage conditions.
@@ -250,16 +257,22 @@ The implementation should avoid hard-coding user-facing strings throughout compo
   - Title
   - Description
   - Primary craft category
-  - One cover image and optional additional project images
-  - Materials, each with a name and optional quantity and unit
+  - A cover image and optional additional project images
+  - Materials, each with a name, quantity, and optional unit
   - Tools, each with a name
   - Ordered instructions, each with a step number, instruction text, optional title, and optional image
   - Optional estimated duration
   - Optional difficulty level
 
+  A published project shall have a cover image and at least one material.
+  Each material in a published project shall have a quantity; its unit is
+  optional. A draft may be saved without a cover image, materials, or material
+  quantities. The system shall prevent publication until these requirements are
+  met, and shall enforce them when editing a published project.
+
 - **FR-10 — Edit Project:** A project owner shall be able to update their own project. Users shall not be able to edit projects owned by other users.
 - **FR-11 — Delete Project:** A project owner shall be able to delete their own project. The interface shall request confirmation before a destructive action.
-- **FR-12 — Project Publication State:** The system shall support at least `DRAFT` and `PUBLISHED` project states. Draft projects shall be visible only to their owner. Published projects shall be available to guests and registered users according to the public access rules.
+- **FR-12 — Project Publication State:** The system shall support at least `DRAFT` and `PUBLISHED` project states. Draft projects shall be visible only to their owner. Published projects shall be available to guests and registered users according to the public access rules. The owner shall be able to unpublish a published project, returning it to `DRAFT`.
 - **FR-13 — Project Detail View:** Selecting a project shall open a dedicated detail page displaying its cover media, title, description, author information, category, materials, tools, ordered instructions, optional duration and difficulty, and comments.
 - **FR-14 — Project Media Ordering:** The system shall preserve the order of project images and step images as provided by the project owner.
 - **FR-15 — Project Ownership:** Only the authenticated project owner shall be allowed to edit, publish, unpublish, or delete that project.
@@ -360,7 +373,7 @@ The following palette shall be used consistently:
 - **UI-12 — Wordmark:** The primary brand wordmark shall use lowercase `elce` with an elegant editorial typographic character.
 - **UI-13 — Handmade Detail:** The logo may incorporate a subtle handmade-inspired typographic detail. Literal craft-tool illustrations such as scissors, knitting needles, or yarn-ball symbols shall not be used as the primary logo.
 - **UI-14 — Logo Variants:** A simplified brand mark suitable for favicon and compact mobile contexts shall be provided where practical.
-- **UI-15 — Tagline:** The approved tagline *A world made by hand.* may appear in selected brand placements. Other user-facing content shall remain Turkish.
+- **UI-15 — Tagline:** The approved tagline *Ellerimizle güzelleşen bir dünya.* may appear in selected brand placements. Other user-facing content shall remain Turkish.
 
 #### 3.3.4 Layout and Visual Composition
 
@@ -383,7 +396,7 @@ The following palette shall be used consistently:
 
 - **NFR-01 — Code Quality and Type Safety:** Frontend and backend code shall compile under the configured TypeScript checks without type errors. Code shall follow modular Next.js App Router conventions and the existing repository standards.
 - **NFR-02 — Maintainability:** Repeated UI patterns and business logic shall be implemented using reusable components and appropriately separated modules.
-- **NFR-03 — Performance:** Under the agreed local development seed workload, feed, profile, and search data operations should complete within 500 ms at the application data-query layer, excluding external network and image delivery latency. Measurement conditions shall be recorded.
+- **NFR-03 — Performance Target:** Under the agreed local development seed workload, feed, profile, and search data operations should complete within 500 ms at the application data-query layer, excluding external network and image delivery latency. This is a target, not a mandatory MVP acceptance threshold. Measurement conditions and results shall be recorded.
 - **NFR-04 — Responsive Performance:** The application shall remain usable on common mobile devices and shall avoid unnecessary large assets and avoidable client-side work.
 
 #### 3.4.2 Security and Privacy
@@ -446,7 +459,7 @@ The following entities describe the logical Phase 1 data model. Exact field type
 **Material**
 - `id`
 - `name`
-- `quantity` (optional)
+- `quantity` (required for published projects; may be absent in drafts)
 - `unit` (optional)
 - `projectId`
 
@@ -495,6 +508,8 @@ The following entities describe the logical Phase 1 data model. Exact field type
 - A user shall have at most one saved-project record per project.
 - Project child records (materials, tools, and steps) shall remain associated with their parent project.
 - Draft projects shall only be accessible to their owner.
+- Published projects shall have a cover image and at least one material with a
+  quantity for each material.
 - Project mutations shall enforce ownership at the server/API layer.
 - Referential actions for deletion shall be explicitly defined in the Prisma schema and shall preserve data integrity.
 
@@ -527,14 +542,17 @@ The Phase 1 MVP shall be considered functionally acceptable when:
 5. A visitor attempting an authenticated action is prompted to sign in or register.
 6. A user can register, log in, and log out.
 7. A user can edit their profile and craft interests.
-8. A user can create a draft and publish a project.
-9. A project owner can edit and delete their own projects.
+8. A user can save a draft with incomplete cover or material information.
+   Publication requires a cover image and at least one material, with a
+   quantity for each material.
+9. A project owner can edit, unpublish, and delete their own projects. A
+   published project must continue to meet the publication requirements.
 10. A user cannot modify another user's project.
 11. A user can like and unlike a project without creating duplicate likes.
 12. A user can save and unsave a project and view their saved collection.
 13. A user can post a comment and view existing comments.
 14. A user can follow and unfollow another maker.
-15. The interface is Turkish, except for the approved brand name and tagline.
+15. The interface, including the approved tagline, is Turkish; the brand name is retained.
 16. The application uses the approved ELCE color palette and typography.
 17. Core pages render and remain usable on desktop and mobile viewports.
 18. Relevant loading, empty, error, validation, and success states are present.
@@ -572,7 +590,7 @@ Visual evaluation evidence should include screenshots of the homepage, discovery
 
 ### 6.1 SRS Baseline
 
-Version 1.11 is the proposed baseline for implementing and verifying the ELCE
+Version 1.13 is the proposed baseline for implementing and verifying the ELCE
 Phase 1 MVP scope. It is not, by itself, a benchmark execution specification.
 
 ### 6.2 Scope Change Control
@@ -608,13 +626,15 @@ These exclusions may be revisited in future product phases.
 The following implementation details require confirmation in the project repository or by the project team. They shall not be silently assumed by an AI coding agent:
 
 1. **Database provider:** Confirm the database engine and deployment configuration.
-2. **Media storage:** Select and configure the image storage provider and define upload limits and allowed formats.
+2. **Media storage:** Confirm persistent storage suitable for deployment. The
+   current local upload implementation accepts JPEG, PNG, and WebP files up to
+   10 MiB and converts them to WebP; confirm whether these limits and formats
+   are appropriate for deployment.
 3. **Authentication implementation:** Confirm the chosen library or custom session implementation, session expiry, and password recovery approach.
 4. **Pagination:** Confirm page-based or cursor-based pagination and default page size.
 5. **Content moderation:** Define whether users can report projects/comments and whether moderation is required for the MVP.
 6. **Comment management:** Confirm whether users can edit or delete their own comments.
-7. **Project visibility:** Confirm whether an owner can unpublish a previously published project.
-8. **Performance test conditions:** Define seed dataset size, test environment, and measurement method before using the 500 ms target to verify the product performance requirement.
+7. **Performance test conditions:** Define seed dataset size, test environment, and measurement method before assessing the 500 ms target.
 
 Until these decisions are confirmed, agents shall preserve existing repository decisions and avoid introducing unsupported external dependencies.
 
