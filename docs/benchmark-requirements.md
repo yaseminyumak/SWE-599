@@ -1,16 +1,18 @@
 # Benchmark Requirements and Protocol
 
-**Document Version:** 0.6<br>
-**Date:** November 20, 2026  
-**Status:** Benchmark-process baseline, pilot topic, and planned task topics recorded; detailed task, pilot execution, and scored-benchmark requirements remain to be decided.
+**Document Version:** 0.8<br>
+**Date:** November 21, 2026<br>
+**Status:** Benchmark-process baseline and pilot protocol recorded; the detailed
+pilot task and scored-benchmark execution requirements remain to be approved.
 
 ## 1. Purpose and Scope
 
 This document separates the AI coding-model comparison methodology from the
 ELCE product requirements in the [ELCE SRS](srs.md). It carries forward
 the benchmark-process requirements and evaluation framework previously
-included in SRS v1.10. It does not define the new functional requirements
-needed to operate the pilot or scored benchmark; those will be specified and
+included in SRS v1.10. The [pilot protocol](pilot-protocol.md) specifies the
+planned pilot workflow; the detailed task will be drafted and approved during
+the pilot. Scored-benchmark execution requirements remain to be defined and
 approved separately.
 
 The ELCE SRS remains the source of product requirements. A benchmark task may
@@ -49,16 +51,18 @@ requirements from ELCE product requirements.
 
 ### 2.1 Pilot Task: Comment Character Counter
 
-As an unscored pilot, add a live character counter to the project detail
+As a pilot, add a live character counter to the project detail
 comment field, showing the existing 500-character limit. The counter updates
 as the user types and resets when a comment is successfully submitted.
 Preserve the existing comment submission behavior.
 
 The pilot is separate from the scored tasks. Use it to verify model access,
 actual child-session model selection, isolation, checks, and the fixed Quality
-review workflow before scored runs. The detailed pilot task and execution
-requirements, checks, pass criteria, and failure handling require review and
-approval; choosing the topic alone does not establish pilot readiness.
+review workflow before scored runs. The [pilot protocol](pilot-protocol.md)
+records the execution procedure, checks, pass criteria, and failure handling.
+PM drafts the detailed task and its acceptance checks during the pilot for
+user approval. The protocol is a plan, not evidence that prerequisites or the
+pilot have passed.
 
 ### 2.2 Planned Benchmark Task: Craft Interest Selection
 
@@ -161,7 +165,8 @@ equivalent isolated fixtures. In particular, unpublishing requires a shared
 draft-capable baseline, and the saved collection requires equivalent existing
 saved-project data. Plan and approve those prerequisites before the affected
 task runs; do not make a candidate's unreviewed output another candidate's
-starting point. Pilot outcomes are not scored or included in benchmark results.
+starting point. Pilot runs receive pilot-only scores but are excluded from final
+benchmark comparisons, model averages, rankings, and winner selection.
 
 ## 3. Evaluation Methodology Baseline
 
@@ -203,9 +208,9 @@ Report the following for each task where applicable:
 
 ### 3.3 Weighted Score
 
-The weighted comparison is out of 100 points. Task success, code quality,
-maintainability, introduced defects, time efficiency, and corrective
-iterations have maximum weights of 35, 25, 15, 15, and 10 points,
+The weighted comparison is out of 100 points. Task success, combined code
+quality and maintainability, introduced defects, time efficiency, and
+corrective iterations have maximum weights of 35, 25, 15, 15, and 10 points,
 respectively. A verified failure of a mandatory acceptance criterion or check
 at final evaluation, after the agreed corrective rounds, yields a total of 0
 for that run.
@@ -241,14 +246,11 @@ and experiment configuration once in the experiment manifest. Record:
 
 ## 5. Requirements to Define Separately
 
-No new functional requirements are established here for:
+The [pilot protocol](pilot-protocol.md) defines the planned pilot procedure.
+Its detailed task, Issue content, and task-specific checks still require user
+approval during the pilot; billable calls require separate approval.
 
-- **Pilot execution:** its required capabilities, inputs, outputs, checks,
-  pass criteria, and failure handling.
-- **Scored benchmark execution:** its required runner or manual controls,
-  run limits, evidence collection, blinding, and result publication.
-
-These requirements shall be proposed, reviewed, and approved before the pilot
-or scored benchmark that depends on them. This document's existing process
-requirements do not by themselves establish that the pilot or benchmark is
-ready to run.
+**Scored benchmark execution** still requires separately proposed and approved
+runner or manual controls, run limits, evidence collection, blinding, and
+result publication. Neither this document nor the pilot plan establishes that
+the environment is verified or that a scored benchmark is ready to run.

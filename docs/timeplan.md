@@ -90,8 +90,8 @@ from the same recorded base commit in isolated worktrees or checkouts, and use
 equivalent permissions, environments and checks. Each candidate also needs an
 independent SQLite database and upload directory with equivalent fixtures.
 PM drafts a GitHub Issue for each task; after the user approves its content,
-Host creates one shared Issue for all candidates. Every run gets a neutral
-`benchmark/<TASK-ID>/<candidate-id>/<run-id>` branch in its isolated checkout;
+PM creates one shared Issue for all candidates at Host's request. Every run
+gets a neutral `benchmark/<TASK-ID>/<candidate-id>/<run-id>` branch in its isolated checkout;
 Coding commits its implementation there and does not push while runs are
 underway. After runs and blind
 Quality reviews are frozen, the same human reviewer audits findings under
@@ -116,7 +116,7 @@ steps and missing capabilities must be reported honestly.
 The number of repetitions and the measurement collection procedure must be
 decided and documented before benchmark runs.
 See the [preparation checklist and record template](../.opencode/README.md#semi-manual-preparation)
-in the OpenCode benchmark guide.
+in the OpenCode benchmark guide and the [pilot protocol](pilot-protocol.md).
 
 ### 3.2 Evaluation Criteria
 Record the following for each task where applicable; unavailable measurements
@@ -197,7 +197,7 @@ The comparison score is out of 100 points:
 | Nov 15, 2026 (target) | Checkpoint 2 | Target for project CRUD, categories, media, materials, tools and steps. Check existing implementation and evidence; do not treat earlier work as a controlled run without records. |
 | Nov 21, 2026 (target) | Benchmark preparation | Configure selected model IDs and permissions; prepare isolated environments, checks and manual record collection. Draft benchmark tasks, SRS references, acceptance criteria, and parameter ranges; review and approve the baseline and task specifications. Defer billable model invocation, actual child-session selection and network-enabled isolation verification to the pilot. |
 | Nov 22, 2026, 23:59 (fixed) | Progress Report submission | Document verified product and preparation status, planned tasks and methodology; report unverified setup and missing data honestly. Submit before the pilot and scored comparison. |
-| Nov 23–29, 2026 | Pilot week | After preparation and the progress report, run a disposable, unscored pilot. Verify account access and actual Coding/Quality child-session models, network-enabled isolation, anonymization, human finding audit, record collection, and task-specific budgets. Resolve issues and freeze all scored-run parameters before the benchmark week. Do not include pilot results in model scores. |
+| Nov 23–29, 2026 | Pilot week | After preparation and the progress report, run a disposable pilot. Verify account access and actual Coding/Quality child-session models, network-enabled isolation, anonymization, human finding audit, record collection, scoring, and task-specific budgets. Resolve issues and freeze all scored-run parameters before the benchmark week. Exclude pilot scores from final model comparisons and averages. |
 | Nov 30–Dec 6, 2026 | Benchmark week | Run the approved task(s) across the five Coding models under the frozen conditions. Capture each run and human audit, then lock the blinded records. Disclose schedule or infrastructure deviations rather than treating incomplete runs as failures. |
 | Dec 7–12, 2026 | Analysis and final preparation | Reconcile run records, calculate scorecard results, complete the human selection record, write the final report, prepare the poster presentation, and document limitations. |
 | Dec 13, 2026, 23:59 (fixed) | Final Project submission | Submit final report/survey paper and final code revision; present the evidence-backed agent comparison and missing measurements; run final build/lint verification. |

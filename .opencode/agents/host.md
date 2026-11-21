@@ -58,9 +58,15 @@ context. PM must return:
 
 If PM identifies material ambiguity, ask the user and return the answers to PM.
 Do not proceed until the user approves the task, acceptance criteria, and
-proposed Issue content. Then create one shared task Issue using `gh issue
-create` and record its number and URL. Do not create a separate Issue for each
-candidate.
+proposed Issue content. Then delegate creation of one shared task Issue to PM
+and record the returned number and URL. Do not create a separate Issue for
+each candidate; stop if PM cannot create the approved Issue.
+
+For the pilot, follow the separate
+[pilot protocol](../../docs/pilot-protocol.md). PM drafts the task during the
+pilot, before any Coding run; the user approves it and its Issue before PM
+creates the Issue. Calculate pilot-only scores as specified in the protocol,
+but exclude them from final benchmark comparisons and winner selection.
 
 ### 3. Freeze the experiment definition
 Before launching candidates, record:
@@ -204,7 +210,9 @@ resulting integration commit as the base commit for the next task.
 ### 8. Persistent records
 Store one immutable experiment record per task and candidate under
 `.benchmark/` (or the user-approved storage location). Never overwrite raw
-candidate outputs. Keep:
+candidate outputs. For the pilot, use the specific
+[pilot record layout](../../docs/pilot-protocol.md#pilot-record-layout) instead
+of the scored-experiment layout below. For scored experiments, keep:
 - `tasks/<task-id>.json`
 - GitHub Issue number/URL in the task record;
 - `experiments/<experiment-id>/manifest.json`

@@ -6,7 +6,8 @@ task-by-task coding benchmark. It is not an automated benchmark runner.
 ## Components
 
 - `host`: coordinates the workflow and user approvals.
-- `pm`: prepares a bounded task and acceptance criteria.
+- `pm`: prepares a bounded task and acceptance criteria and creates the
+  approved shared GitHub Issue.
 - `coding`: implements an approved task in an isolated candidate worktree.
 - `quality`: fixed evaluator; reviews each anonymized coding candidate against
   the same task and rubric. Quality itself is not a benchmark candidate.
@@ -17,6 +18,8 @@ task-by-task coding benchmark. It is not an automated benchmark runner.
   benchmark-process requirements and evaluation methodology, separate from the
   ELCE product requirements in the SRS. It also lists the planned craft
   interest selection task, whose detailed specification still requires approval.
+- [Pilot Protocol](../docs/pilot-protocol.md): pilot decisions,
+  preparation, execution gates, evidence and failure handling.
 
 ## Shared Project Instructions
 
@@ -102,7 +105,8 @@ report:
       treat the result as a controlled comparison.
 - [ ] Verify the same build, lint, and applicable test or smoke-test commands,
       and decide how their outputs and exit codes will be saved.
-- [ ] Prepare a small disposable pilot task and the record-collection procedure.
+- [ ] Prepare the pilot procedure and record-collection process. During the
+      pilot, PM drafts the disposable task and Issue for user approval.
       After preparation and the progress report, use the pilot to verify model
       invocation, actual child-session model selection, network-enabled
       isolation, checks, human-blind-review flow, and records. Do not claim
@@ -112,25 +116,29 @@ report:
 After the report, run the pilot during November 23–29. If it passes, run the
 approved benchmark during November 30–December 6 under the frozen conditions.
 Use December 7–12 to reconcile results, write the report, and prepare the
-poster. Document manual steps; do not score pilot runs.
+poster. Document manual steps and pilot-only scores; exclude pilot results from
+the final benchmark comparison.
 
 ## Benchmark workflow
 
 1. Ask Host to inspect the project and have PM draft one bounded task with
    valid SRS requirement IDs and testable acceptance criteria. PM also prepares
    the GitHub Issue title and body.
-2. The user reviews and approves the task and Issue content. Host then creates
-   one GitHub Issue for the task using `gh issue create` and records its URL and
-   number. That same Issue describes the task shared by all model candidates;
-   do not create a separate task Issue per model.
-3. Before the pilot, freeze the Issue content/version, exact base commit,
-   scorecard version, Coding model IDs, fixed Quality evaluator
+2. The user reviews and approves the task and Issue content. Host delegates
+   creation of one GitHub Issue to PM, which uses `gh issue create` with
+   approved shell permission and returns its URL and number. That same Issue
+   describes the task shared by all model candidates; do not create a separate
+   task Issue per model.
+3. Before candidate runs for a task, freeze the Issue content/version, exact
+   base commit, scorecard version, Coding model IDs, fixed Quality evaluator
    `github-copilot/kimi-k3`, prompt/rubric versions, OpenCode version,
-   permissions, commands, and environment. Use the pilot to validate the
-   invocation and estimate task-specific limits. Then freeze repetition count,
-   target time, hard timeout, corrective-round limit, and input/output budgets
-   before any scored run. If task requirements change, update the Issue and
-   obtain approval; all affected candidates must receive the same revision.
+   permissions, commands, and environment. For the pilot, follow the
+   [pilot protocol](../docs/pilot-protocol.md); use it to validate the
+   invocation and estimate task-specific limits. For scored tasks, freeze
+   repetition count, target time, hard timeout, corrective-round limit, and
+   input/output budgets before any scored run. If task requirements change,
+   update the Issue and obtain approval; all affected candidates must receive
+   the same revision.
 4. Prepare an isolated checkout for each run from the same base commit. Give
    Coding a neutral candidate ID, unique run ID, and branch name:
    `benchmark/<TASK-ID>/<candidate-id>/<run-id>` (for example,
@@ -183,6 +191,10 @@ and review prompt/rubric version. Quality performs the blind review; Host report
 the score breakdown and raw evidence separately.
 
 ### Experiment records
+
+For the pilot, use the separate
+[pilot record layout](../docs/pilot-protocol.md#pilot-record-layout). The
+following procedure and template apply to scored experiments.
 
 Keep the approved task and one immutable result record per candidate run under
 `.benchmark/` or a user-approved storage location, following the layout in

@@ -40,9 +40,10 @@ For setup, manual workflow details, and current limitations, consult
    criteria, and the proposed GitHub Issue title/body. PM must not invent
    requirement IDs.
 3. The user approves the task specification, acceptance criteria, and Issue
-   content. Host then creates one GitHub Issue using `gh issue create`; record
-   its number and URL in the task and experiment records. All candidates for
-   this task share that Issue.
+   content. Host then delegates creation of one GitHub Issue to PM, which uses
+   `gh issue create` with approved shell permission and returns its number and
+   URL for the task and experiment records. All candidates share that Issue;
+   stop if PM cannot create it.
 4. Host freezes the approved task/Issue version, base commit, scorecard version,
    Coding candidate models, fixed Quality evaluator
    (`github-copilot/kimi-k3`), prompt/rubric versions, limits, and check
@@ -93,3 +94,7 @@ For setup, manual workflow details, and current limitations, consult
 If requirements change after the Issue is created, Host updates the Issue only
 after user approval. All candidates affected by that change must receive the
 same revised specification; disclose any run that cannot be repeated fairly.
+
+The pilot follows [its own protocol](../docs/pilot-protocol.md). Calculate its
+pilot-only scores, but exclude them from final comparisons and winner
+selection; the scored-benchmark selection and integration steps do not apply.
