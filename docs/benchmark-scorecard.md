@@ -8,7 +8,7 @@ Version 1.1 adds required human finding-audit and final-selection records. The
 an additional score component.
 
 This is the approved conversion method for the weights in the
-[time plan](timeplan.md#33-weighted-score). Freeze this scorecard's version or
+[progress report](progress-report.md#33-weighted-score). Freeze this scorecard's version or
 hash and agree on each task's target time, mandatory checks, run limits,
 timeout policy, and repetition count before starting the comparison. Approval
 of this method does not itself approve the SRS baseline or individual tasks.
@@ -42,10 +42,10 @@ Record the cause and evidence; do not silently discard any run.
 Use the blind Quality review's 0–5 scores for the two dimensions below. Use
 `github-copilot/kimi-k3` as the fixed evaluator; its selection rationale and
 access-verification requirement are documented in the
-[evaluation roles](timeplan.md#fixed-quality-evaluator). Keep the review prompt
+[evaluation roles](progress-report.md#fixed-quality-evaluator). Keep the review prompt
 and rubric fixed across candidates and record their versions before the
 benchmark; see the
-[evaluation roles](timeplan.md#roles-and-experimental-variables).
+[evaluation roles](progress-report.md#roles-and-experimental-variables).
 
 - **Maintainability:** readability, modularity, and ease of change.
 - **Architecture:** fit with existing architecture and project conventions.

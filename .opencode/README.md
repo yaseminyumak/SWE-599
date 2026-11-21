@@ -66,7 +66,7 @@ opencode models
 
 Use the exact model IDs available in your own setup and record them for each
 candidate. The five selected candidates and their IDs are listed in the
-[time plan](../docs/timeplan.md#31-opencode-workflow-and-candidates).
+[progress report](../docs/progress-report.md#31-opencode-workflow-and-candidates).
 Model availability, permissions, and billing depend on the provider and account;
 listing a model does not verify that it can be run. Configure the selected IDs
 during preparation; verify account access and the actual Coding and Quality
@@ -181,7 +181,7 @@ the final benchmark comparison.
     only the selected run's PR after approval, then run regression checks and
     close the shared Issue through the selected PR or Host.
 
-The [weighted score framework](../docs/timeplan.md#33-weighted-score) defines
+The [weighted score framework](../docs/progress-report.md#33-weighted-score) defines
 the agreed weights and mandatory acceptance gate. The
 [approved scorecard](../docs/benchmark-scorecard.md) specifies conversion and
 aggregation rules and includes a manual recording template. Freeze its version

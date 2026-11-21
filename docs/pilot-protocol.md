@@ -12,7 +12,7 @@ benchmark comparison, not to select a winner.
   [Benchmark Requirements and Protocol](benchmark-requirements.md#21-pilot-task-comment-character-counter).
   During the pilot, PM drafts the detailed task, acceptance criteria,
   verification plan, and shared Issue; their content is not predefined here.
-- Run the five Coding models listed in the [time plan](timeplan.md#31-opencode-workflow-and-candidates)
+- Run the five Coding models listed in the [progress report](progress-report.md#31-opencode-workflow-and-candidates)
   once each, sequentially, from the same frozen base. Review every completed
   output separately with the fixed Quality evaluator
   `github-copilot/kimi-k3`. Calculate pilot-only weighted scores using the
