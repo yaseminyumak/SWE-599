@@ -1,7 +1,8 @@
 # ELCE — “Ellerimizle güzelleşen bir dünya.” — Progress Report
 
-**Draft status:** Prepared for review on November 21, 2026. This is not
-evidence of report submission, pilot execution, or benchmark results.
+**Status:** Submitted to the advisor on November 21, 2026. This report reflects
+project status as of November 21, 2026; it does not establish whether the pilot
+or benchmark has since been run.
 
 ## 1. Project Information
 
