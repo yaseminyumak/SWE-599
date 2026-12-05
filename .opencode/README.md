@@ -79,23 +79,42 @@ bias. Verify account access and the actual Quality child-session model during
 the pilot. If unavailable, pause and obtain approval before selecting a
 replacement.
 
-Submit the progress report by November 22, 2026. The current schedule is:
-pilot during the week of November 23, benchmark runs during the week of
-November 30, and analysis/report/poster preparation during the week of
-December 7. Submit the final report by December 13.
+The progress report was submitted on November 21, 2026. The final project
+submission deadline is December 13, 2026, 23:59; the in-person poster
+presentation and demo are December 21, 2026, 19:00. The original November
+pilot and benchmark windows are superseded. The compressed working schedule is:
+
+- **December 5–6:** Approve the pilot task and Issue; record the zero-additional-
+  spend budget evidence; complete network-enabled isolation, model, and check
+  preflight.
+- **December 7–8:** Run and evaluate the pilot, only if all readiness gates pass.
+- **December 9:** Approve and freeze the scored task set, Issues, baselines,
+  acceptance criteria, and run limits.
+- **December 9–11:** Run the approved scored benchmark and collect reviews and
+  evidence.
+- **December 12:** Finish blind audits, scoring, analysis, report, and final
+  verification.
+- **December 14–20:** Prepare and rehearse the poster and demo.
+
+These are compressed targets, not claims of readiness or completion. Do not
+start scored runs until the pilot passes. The eight proposed benchmark topics
+are drafts, not an approved scored task set; confirm the required scope. If it
+cannot be completed without weakening the protocol, consult the advisor
+immediately rather than omit runs or evidence silently.
 
 ## Semi-manual preparation
 
 Use the existing agent instructions with manual setup, checks, and record
-collection; do not assume an automated runner exists. Before the progress
-report:
+collection; do not assume an automated runner exists. Before the pilot:
 
 - [ ] Draft bounded benchmark tasks, SRS requirement IDs and acceptance
       criteria, and proposed repetitions/limits. Finalize the task-specific
       run parameters after the pilot and freeze them before scored runs.
-- [ ] Record the selected model IDs and known account/usage limits. Defer
-      billable model-invocation and actual child-session verification to the
-      pilot; obtain user approval for any billable pilot calls.
+- [ ] Record the selected model IDs and account/usage baseline. Before any
+      model call, record the user's approval for use of included Copilot
+      credits, verify and record that additional usage is disabled with a
+      USD 0 limit, and verify actual child-session model selection during the
+      pilot.
 - [ ] Prepare equivalent isolated candidate workspaces, databases, uploads,
       fixtures, permissions, and dependencies from the same recorded base.
       Worktrees alone do not prevent access to other candidates' files; prepare
@@ -107,17 +126,15 @@ report:
       and decide how their outputs and exit codes will be saved.
 - [ ] Prepare the pilot procedure and record-collection process. During the
       pilot, PM drafts the disposable task and Issue for user approval.
-      After preparation and the progress report, use the pilot to verify model
-      invocation, actual child-session model selection, network-enabled
+      After preparation and approval, use the pilot to verify model invocation,
+      actual child-session model selection, network-enabled
       isolation, checks, human-blind-review flow, and records. Do not claim
       readiness until the pilot passes; do not count pilot results as benchmark
       results.
 
-After the report, run the pilot during November 23–29. If it passes, run the
-approved benchmark during November 30–December 6 under the frozen conditions.
-Use December 7–12 to reconcile results, write the report, and prepare the
-poster. Document manual steps and pilot-only scores; exclude pilot results from
-the final benchmark comparison.
+Document manual steps and pilot-only scores; exclude pilot results from the
+final benchmark comparison. The submission and presentation deadlines above
+are fixed; complete the approved benchmark and report before submission.
 
 ## Benchmark workflow
 

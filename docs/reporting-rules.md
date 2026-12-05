@@ -7,7 +7,7 @@
 | Work Plan | October 30, 2026, 23:59 | One page |
 | Progress Report | November 22, 2026, 23:59 | At least three pages; email to the advisor |
 | Final Project Report | December 13, 2026, 23:59 | At least eight pages; email to the advisor |
-| Final Presentation and Demo | TBA | Physical attendance, poster presentation, and project demo are mandatory |
+| Final Presentation and Demo | December 21, 2026, 19:00 | Physical attendance, poster presentation, and project demo are mandatory |
 
 The timetable accounts for 10% of the grade, the progress report for 30%,
 and the final report for 60%.
@@ -56,8 +56,8 @@ for the key; do not commit it to the repository. See the
 
 ## Presentation and advisor contact
 
-Present the work and demonstrate the project in person at the announced poster
-session. The final presentation and demo date is to be announced.
+Present the work and demonstrate the project in person at the poster session
+on December 21, 2026, at 19:00.
 
 Contact the advisor immediately after topic assignment and provide regular
 progress updates. A single report submitted at the deadline without earlier
