@@ -32,11 +32,13 @@ benchmark comparison, not to select a winner.
   independent mandatory checks; include intervening waits and corrective
   rounds. These final checks may finish after the Coding run limit. Record
   both elapsed time for scoring and timed Coding duration.
-- The pilot spending ceiling is **USD 5 in additional charges** across Host,
+- The pilot spending ceiling is **USD 0 in additional charges** across Host,
   PM, Coding, and Quality calls, including any calls needed for verification.
-  Included plan usage and provider-reported credits or premium requests must
-  also be recorded when available. This ceiling is not a claim about actual
-  cost, model multipliers, or availability.
+  Included plan usage may be consumed, but provider-reported credits or premium
+  requests must be recorded when available. Verify that additional paid usage
+  is disabled or blocked before invoking models; an alert-only budget is not
+  sufficient. This ceiling is not a claim about actual usage, model
+  multipliers, or availability.
 - Pilot output, publication, and integration are decided by the user after the
   pilot. Do not push, open PRs, merge, or delete evidence without separate
   approval. Pilot records must remain separate from scored benchmark records.
@@ -47,10 +49,11 @@ benchmark comparison, not to select a winner.
    Record the applicable OpenCode, Node, Docker, dependency-lockfile and
    operating-system versions, and the five model IDs. A model listing is not
    evidence that it can be invoked.
-2. Before any billable model call, obtain explicit user approval for the calls
-   and confirm the account has an enforceable spending control that limits
-   additional charges from this pilot to USD 5 or less. Record the control,
-   baseline usage, plan, currency, and measurement source without credentials.
+2. Before any model call, obtain explicit user approval for the calls and
+   confirm the account has an enforceable spending control that blocks all
+   additional charges from this pilot (USD 0). Included plan usage may be
+   consumed but must be tracked separately. Record the control, baseline
+   usage, plan, currency, and measurement source without credentials.
    Account-wide limits and delayed reporting do not by themselves establish a
    pilot-specific cap when other usage can consume the same budget. If the
    limit cannot be enforced or attribution cannot be established, stop and
