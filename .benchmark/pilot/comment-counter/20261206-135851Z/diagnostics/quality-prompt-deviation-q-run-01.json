@@ -1,0 +1,9 @@
+{
+  "status": "owner_accepted_reference_strategy",
+  "description": "The Host paraphrased and expanded the approved common delegation prompt when creating the first Quality child session. The actual child prompt was not separately frozen before that call and may vary in subsequent sessions if the Host delegates freely.",
+  "first_review": "Completed with the configured Quality model; original and staged input hashes matched after teardown. The staging copy and child result were preserved.",
+  "evidence": "private/quality-preparation-run-03-neutral/candidate-a/actual-child-prompt.txt and quality-result-metadata.json",
+  "impact": "The protocol requires the same review prompt and rubric for each candidate. The owner accepted the reference strategy in setup/quality-child-prompt-decision-run-03.json. A changed Host instruction or a child prompt mismatch must be disclosed; no completed review may be silently repeated or replaced.",
+  "suggested_strategy": "Use the first actual child prompt as the fixed text for later Quality child sessions, direct the Host to pass it verbatim, verify every child prompt against it, and stop if any differs. This changes the Host delegation instruction after the first review and cannot guarantee the Host will obey before a child call starts.",
+  "other_limitations": "The manual checklist and final acceptance remain pending. A post-review hash check cannot detect transient changes that were reverted."
+}

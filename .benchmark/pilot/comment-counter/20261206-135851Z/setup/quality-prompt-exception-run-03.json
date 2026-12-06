@@ -1,0 +1,7 @@
+{
+  "scope": "this pilot only",
+  "owner_decision": "approved",
+  "decision": "Accept the common Quality prompt prepared and hashed after Coding rather than frozen in the original manifest.",
+  "evidence": "private/quality-preparation-run-03-neutral/quality-prompt.md and frozen-inputs.json",
+  "limitation": "This approval does not make the prompt part of the original pre-Coding manifest and does not authorize or represent a completed Quality call."
+}

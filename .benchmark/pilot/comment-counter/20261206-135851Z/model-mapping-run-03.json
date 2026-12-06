@@ -1,0 +1,15 @@
+{
+  "scope": "completed pilot only",
+  "pilot_id": "20261206-135851Z",
+  "run_id": "run-03",
+  "source": "private/candidate-model-map.json",
+  "source_sha256": "10b101310672eec91a1e9a21a0cbc5d372baa2c1d878664f1a3edc78511f8bf8",
+  "verification": "The observed Coding child-session provider and model matched the assignment for all five candidates.",
+  "assignment": {
+    "candidate-a": "github-copilot/claude-opus-5.5",
+    "candidate-b": "github-copilot/gpt-5.3-codex",
+    "candidate-c": "github-copilot/gemini-4-hydrogen",
+    "candidate-d": "github-copilot/claude-sonnet-5.5",
+    "candidate-e": "github-copilot/gpt-6.1-terra"
+  }
+}

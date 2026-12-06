@@ -1,0 +1,17 @@
+{
+  "recorded_at_utc": "2026-12-06T13:00:16Z",
+  "base_commit": "0753acc0c6296d5c4ea83e13d5131b7a65bab1f2",
+  "scope": "Broker integration in an internal Docker network with a local stub, fake run key, fake token volume and pinned image.",
+  "result": "passed",
+  "checks": [
+    "Allowed request reached the local stub and returned the expected body.",
+    "Disallowed model, invalid authorization and disallowed route were rejected.",
+    "Sensitive response headers were stripped and the upstream path mapping was correct.",
+    "The Docker network was internal and all uniquely created test resources were removed."
+  ],
+  "attempts": "The first attempt failed because the test harness omitted Docker stdin forwarding when writing the fake token. A corrected retry passed; both attempts cleaned up their own resources.",
+  "limitations": [
+    "This does not test the complete runner, candidate container, permission canary or real network topology.",
+    "No real credential or provider request was used."
+  ]
+}

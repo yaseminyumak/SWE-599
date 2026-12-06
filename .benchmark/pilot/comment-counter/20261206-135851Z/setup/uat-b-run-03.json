@@ -1,0 +1,31 @@
+{
+  "status": "owner_reports_checklist_completed_evidence_preserved_server_stopped",
+  "candidate": "candidate-b",
+  "commit": "0af02a3b238e0401afb15d9ec5972db9026f1694",
+  "container_id": "4cb2f5edc4b1b6001955c539e11ab76620b60ec43e2188d673ba06ff3b982d21",
+  "container_created_at_utc": "2026-12-06T16:11:29.131225215Z",
+  "container_network": "none",
+  "container_root_filesystem": "read-only; temporary working copy is writable",
+  "source_mount": "candidate-b checkout, read-only",
+  "workspace": "temporary copy of committed source, installed dependencies and synthetic database/uploads",
+  "fixture_database_sha256": "e1049a752351f6dd6bd3fd67c7d04fe2d3732d35e9f3afca3ec0a344bc0d472a",
+  "lockfile_sha256": "04b86b9246f41dbf27d63c5c023cb66890ada927c974f94961a52ed67cbf3b06",
+  "dev_command": "npm run dev",
+  "relay": {
+    "bind": "127.0.0.1:3000",
+    "session_shell_id": "2954",
+    "server_pid": 83315,
+    "transport": "local TCP relay to the exact container ID through docker exec"
+  },
+  "readiness": "Login and synthetic project API routes responded HTTP 200; container networking was none and relay bound to IPv4 loopback only. These probes are not UAT results.",
+  "browser_checklist": "task/manual-checklist-base-0753acc.md",
+  "deviation": "setup/uat-isolated-copy-decision-run-03.json",
+  "post_uat_database_snapshot": {
+    "path": "private/uat-b-post-run-03.db",
+    "sha256": "ea0bfa6464f704d4aa9a4d501da96175cbdadf7ac555e19e9461a1592b62f96d",
+    "integrity_check": "ok",
+    "sensitivity": "private synthetic fixture and UAT state; do not disclose contents"
+  },
+  "server_log": "private/uat-b-server-run-03.log",
+  "teardown": "The relay was stopped by its exact session ID; the specified container was verified stopped and removed after its database snapshot and log were preserved."
+}

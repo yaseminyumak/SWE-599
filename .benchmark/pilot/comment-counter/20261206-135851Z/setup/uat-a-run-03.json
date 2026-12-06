@@ -1,0 +1,36 @@
+{
+  "status": "owner_reports_checklist_completed_evidence_preserved_server_stopped",
+  "candidate": "candidate-a",
+  "commit": "1181ad61af66057afc7bf30a923d2564f5f6ac36",
+  "container_id": "bba4687506e2eab28dfcaf55d6e4e986aa78da7663b8e7bee2a1a10fb48dd22d",
+  "container_created_at_utc": "2026-12-06T15:49:43.824113083Z",
+  "container_network": "none",
+  "container_root_filesystem": "read-only; temporary working copy is writable",
+  "source_mount": "candidate-a checkout, read-only",
+  "workspace": "temporary copy of committed source, installed dependencies and synthetic database/uploads",
+  "fixture_database_sha256": "e1049a752351f6dd6bd3fd67c7d04fe2d3732d35e9f3afca3ec0d472a",
+  "lockfile_sha256": "04b86b9246f41dbf27d63c5c023cb66890ada927c974f94961a52ed67cbf3b06",
+  "dev_command": "npm run dev",
+  "relay": {
+    "bind": "127.0.0.1:3000",
+    "session_shell_id": "2932",
+    "server_pid": 70533,
+    "transport": "local TCP relay to the exact container ID through docker exec"
+  },
+  "runtime_helpers_sha256": {
+    "uat_entrypoint.sh": "a4fd3eb66d1a3a478677e75fececc19e3742ee025a8e654f429f2e8ef2335990",
+    "uat_supervisor.mjs": "722ba7981e92e40c276380f793f2cc14da1701ebdb68dcba08e2571bc457f2b6",
+    "uat_loopback_relay.py": "558e0787340d016be92b6f2307babff3a1e903e146fcb8fbb7377ad7ca4b148b"
+  },
+  "readiness": "Chrome version matches the frozen baseline; login and project routes responded HTTP 200, and the synthetic project API responded HTTP 200. These probes are not UAT results.",
+  "browser_checklist": "task/manual-checklist-base-0753acc.md",
+  "deviation": "setup/uat-isolated-copy-decision-run-03.json",
+  "post_uat_database_snapshot": {
+    "path": "private/uat-a-post-run-03.db",
+    "sha256": "d04fa5ddc65fd072f59d890dfa061c6f47c316857479cee3fec99d6f8e6ba3b7",
+    "integrity_check": "ok",
+    "sensitivity": "private synthetic fixture and UAT state; do not disclose contents"
+  },
+  "server_log": "private/uat-a-server-run-03.log",
+  "teardown": "The relay was stopped by its exact session ID; the specified container was verified stopped and removed after its database snapshot and log were preserved."
+}

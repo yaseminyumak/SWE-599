@@ -1,0 +1,22 @@
+{
+  "source": "project owner",
+  "selection": "candidate-d",
+  "basis": "Owner's UAT-based preference, including the reported preferred counter position.",
+  "scope": "Pilot UAT preference and owner-authorized integration; not a completed formal benchmark selection or acceptance.",
+  "limitations": "The required human Quality audit and finding dispositions were not completed. Formal acceptance and scoring remain unknown.",
+  "push": {
+    "commit": "cddb7343061c7c3b5f98bf10afd42a99069bde64",
+    "remote_branch": "benchmark/PILOT-COMMENT-COUNTER/candidate-d/run-03",
+    "remote_verified": true,
+    "original_branch_merged": false
+  },
+  "integration": {
+    "issue": "https://github.com/yaseminyumak/SWE-599/issues/1",
+    "superseded_pr": "https://github.com/yaseminyumak/SWE-599/pull/2",
+    "merged_pr": "https://github.com/yaseminyumak/SWE-599/pull/3",
+    "integration_commit": "77fa8a56ad3bbc9af66e0703656d557c0db33c5a",
+    "merge_commit": "ac4000750d54bc103aaef644bfe8d2c3d86d4d7d",
+    "verification": "The remote main application file Git blob matches the frozen candidate D file; issue #1 is closed and PR #2 is closed without branch deletion.",
+    "test_note": "The existing Node suite was inadvertently run on the original main workspace and passed 21 tests; this is not a test of the integration commit or a replacement for the previously recorded isolated candidate checks."
+  }
+}

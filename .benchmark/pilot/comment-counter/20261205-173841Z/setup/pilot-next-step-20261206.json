@@ -1,0 +1,13 @@
+{
+  "owner_instruction": "The owner instructed the pilot to start on 2026-12-06.",
+  "status": "paused_after_second_candidate",
+  "manifest": "The original manifest remains preserved, but does not approve the changed runner and overlay layout. Execution gates are closed pending a new review, manifest decision and approval.",
+  "execution": "Candidates a and b each ran once without producing the required commit. The same agent overlay made both container checkouts dirty, so both results are blocked by infrastructure, not model failures. Candidates c-e have not started. The pilot is paused; the owner chose to prepare a new pilot.",
+  "limitations": [
+    "Earlier approval and isolation evidence was moved to Trash at the owner's request.",
+    "The owner asked not to repeat historical verification; mandatory runner checks were performed at launch.",
+    "The assistant saw candidate-b's private model assignment during investigation; see diagnostics/candidate-b-unblinding-20261206.json.",
+    "The runner and related tools changed after review h, so that review does not cover the current code.",
+    "Missing historical isolation evidence remains unknown, not passed; automatic runner security checks remain mandatory."
+  ]
+}

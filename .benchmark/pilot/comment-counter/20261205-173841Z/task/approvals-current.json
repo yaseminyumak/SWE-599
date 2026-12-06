@@ -1,0 +1,14 @@
+{
+  "recorded_at_utc": "2026-12-06T13:42:08Z",
+  "owner_instruction": "hepsini yap onay veriyorum sonra pilotu başlatıcam",
+  "scope": "Preparation and approvals for the comment-counter pilot; no model call until the owner initiates it separately.",
+  "task_and_issue": "Previously approved task and Issue #1, with the owner-authorized base update recorded in task/task.json.",
+  "permission_deviation": "Owner approved the fixed DEV-001 policy: deny execute and question, without the auto-approve flag.",
+  "script_review": "Owner accepted AI review h and its limitations; this is not human review.",
+  "real_token_procedure": "Owner previously approved Option A: owner provisions one separate token volume per run; credentials are not placed in chat or records.",
+  "manifest": "Owner instructed freezing and binding the current pilot manifest.",
+  "coding_runs": "Owner approved the pilot Coding runs for later initiation, not immediate execution.",
+  "quality": "Quality review is part of the approved pilot; actual Quality connectivity remains unverified.",
+  "isolation_exception": "Owner explicitly approved the pilot-only missing-evidence exception in setup/isolation-exception-current.json.",
+  "limitations": "Historical approval and isolation records were removed at the owner's request. This record does not claim that removed evidence was reverified or that a model was called."
+}

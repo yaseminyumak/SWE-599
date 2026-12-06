@@ -1,0 +1,7 @@
+{
+  "scope": "pilot run-03 only",
+  "source": "project owner",
+  "owner_response": "Yalnız pilotta Coding süresini kullan",
+  "decision": "Calculate this pilot's time component from each recorded Coding start and end, using the existing 30-minute target. Exclude subsequent independent checks and UAT from that component.",
+  "limitations": "This is a retrospective deviation from the frozen pilot scorecard. It does not change the elapsed-time rule for later benchmark tasks, and it does not demonstrate elapsed time through acceptance."
+}

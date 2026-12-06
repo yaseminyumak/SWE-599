@@ -1,0 +1,7 @@
+{
+  "status": "resolved_by_owner_approved_pilot_only_exception",
+  "owner_instruction": "güvenlik incelemesi yapma, direkt başla",
+  "reason": "The current runner differs from the previously accepted reviewed scope. The owner subsequently approved a pilot-only exception and the new manifest; the missing review remains a risk.",
+  "security_review": "not performed at the owner's instruction",
+  "controls": "The review requirement is explicitly excepted for this pilot. Snapshot integrity and the other runner checks remain mandatory."
+}

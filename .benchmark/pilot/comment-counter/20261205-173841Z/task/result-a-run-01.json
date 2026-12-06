@@ -1,0 +1,18 @@
+{
+  "candidate": "candidate-a",
+  "run_id": "run-01",
+  "started_at_utc": "2026-12-06T13:46:57.891000+00:00",
+  "start_source": "parent session user-message timestamp",
+  "ended_at_utc": "2026-12-06T13:47:16Z",
+  "status": "blocked_by_infrastructure_missing_commit",
+  "detail": "The coding subagent attempted a shell command containing chaining, which the approved permission policy denies. It reported that it could not proceed. No changes or candidate branch were created.",
+  "validity_note": "The same tracked-file overlay was active in this run and made the in-container checkout dirty. This invalidates the run conditions; do not treat the missing commit as a model failure.",
+  "runner_start_exit": 0,
+  "runner_exit_note": "The runner exit code indicates the host process finished, not that the task succeeded.",
+  "actual_child_model_matches_assignment": true,
+  "actual_child_model_evidence": "private/session-child-a-run-01.json",
+  "acceptance_criteria": "not evaluated",
+  "cost": "unknown",
+  "teardown": "completed; see private/launch-a-run-01.json",
+  "retry": "not performed; a new attempt requires separate approval and documented protocol change"
+}

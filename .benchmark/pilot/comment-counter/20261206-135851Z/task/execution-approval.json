@@ -1,0 +1,15 @@
+{
+  "note": "The owner approved restarting all five candidates with all available agent tools; the pinned runtime still denies browser tools. The independent script review was not performed under the owner-approved pilot-only exception.",
+  "coding_runs_approved": true,
+  "manifest_frozen": true,
+  "permission_deviation_approved": true,
+  "independent_script_review_completed": false,
+  "pilot_review_exception_approved": true,
+  "real_token_procedure_approved": true,
+  "evidence": {
+    "approved_manifest_sha256": "128049b8edf67192512b76add44e781462acb22acce52db74392610a193709b9",
+    "unreviewed_scope_path": "review/unreviewed-snapshot-run-03/SCOPE.json",
+    "unreviewed_scope_json_sha256": "aaab5fb93d994cc63d6e7146741cbc3ef11beb4b64e388b561c5d28c76830614",
+    "owner_decisions": "setup/owner-decisions-run-03.json"
+  }
+}

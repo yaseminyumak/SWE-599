@@ -1,0 +1,39 @@
+{
+  "task_id": "PILOT-COMMENT-COUNTER",
+  "status": "owner_approved_for_pilot_prior_approval_record_removed",
+  "pilot_only": true,
+  "issue": {
+    "number": 1,
+    "url": "https://github.com/yaseminyumak/SWE-599/issues/1",
+    "title_path": "task/issue-title.txt",
+    "title_sha256": "3920dd93db5cc091b3564f65979c0929dff95173c68838d910564b8f1c03251f",
+    "body_path": "task/issue-base-0753acc.md",
+    "body_sha256": "a305f8497364da02b75a28ab0ba18ebf072bda45d336edbdc7be4fa69ea12cc4"
+  },
+  "task_specification": {
+    "path": "task/issue-base-0753acc.md",
+    "sha256": "a305f8497364da02b75a28ab0ba18ebf072bda45d336edbdc7be4fa69ea12cc4",
+    "acceptance_criteria": "See Acceptance criteria section; criteria 1-10 are mandatory, 11-12 are not mandatory.",
+    "verification_plan": "See Verification section and the separate manual checklist.",
+    "requirements": {
+      "primary": ["FR-21"],
+      "nonfunctional": ["NFR-14", "NFR-12", "NFR-13", "NFR-01"],
+      "regression_only": ["FR-25", "FR-26"]
+    }
+  },
+  "manual_checklist": {
+    "path": "task/manual-checklist-base-0753acc.md",
+    "sha256": "f8887b6793257c6764bc9b806becdaa1478fb1fb2653b48498cee3a1ae9cfef3",
+    "status": "frozen_for_pilot_owner_approved_exception",
+    "note": "The owner accepted the earlier offline pre-test without repeating it; the original evidence was subsequently removed."
+  },
+  "approval_evidence": "task/approvals-current.json",
+  "base_update": {
+    "owner_instruction": "taslak hazırlama issue'yu düzenle direkt",
+    "verified_at_utc": "2026-12-06T13:26:52Z",
+    "scope": "Only the base commit in the existing Issue body was changed; the Issue title and all other body content were preserved."
+  },
+  "base_commit_in_approved_issue": "0753acc0c6296d5c4ea83e13d5131b7a65bab1f2",
+  "proposed_new_base_commit": "0753acc0c6296d5c4ea83e13d5131b7a65bab1f2",
+  "authorization": "This record does not freeze the manifest or approve Coding runs or model calls."
+}

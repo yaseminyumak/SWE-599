@@ -1,0 +1,7 @@
+{
+  "status": "identity_disclosure",
+  "scope": "candidate-b",
+  "description": "During investigation after candidate-b completed, the assistant read the candidate configuration and saw its model assignment. The tool output may also have exposed it to the owner.",
+  "impact": "The assistant must not act as a blind reviewer for candidate-b. Whether the owner saw the output is unknown. Blind Quality review requires an independent reviewer that has not seen the assignment and a sanitized bundle.",
+  "model_identity_recorded_here": false
+}

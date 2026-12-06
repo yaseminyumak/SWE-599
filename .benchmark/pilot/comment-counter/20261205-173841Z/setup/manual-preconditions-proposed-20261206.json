@@ -1,0 +1,14 @@
+{
+  "status": "owner_accepted_previous_test_original_evidence_removed",
+  "recorded_at_utc": "2026-12-06T13:29:43Z",
+  "proposed_base_commit": "0753acc0c6296d5c4ea83e13d5131b7a65bab1f2",
+  "owner_decision": "accept_previous",
+  "basis": [
+    "The owner accepted the earlier reported test before its original evidence was removed."
+  ],
+  "limitations": [
+    "The original earlier-base test record was removed at the owner's request.",
+    "The test was not repeated for the proposed base; this acceptance is not evidence of a new test."
+  ],
+  "authorization": "This decision does not freeze the manifest or authorize model calls."
+}

@@ -1,0 +1,10 @@
+{
+  "command": "python3 /tools/pathcheck.py /input \"$BASE\" \"$COMMIT\"",
+  "candidate_commit": "b9acc02bb1c17eb7c12d7404b3f34a30d9286b3c",
+  "started_at_utc": "2026-12-06T14:29:03.420866+00:00",
+  "log": "diagnostics/independent-checks-run-03-late/candidate-e/path-check.log",
+  "exit_code": 0,
+  "outcome": "pass",
+  "ended_at_utc": "2026-12-06T14:29:03.651545+00:00",
+  "log_sha256": "b3383818e32f71e4baf004484f17cf74522c6dc0a9e926c94a3fcfa41437c8fb"
+}

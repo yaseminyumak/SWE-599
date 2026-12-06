@@ -1,0 +1,8 @@
+{
+  "source": "project owner",
+  "owner_statement": "quality insan denetimi olmayacak",
+  "decision": "The owner declined the human Quality audit and chose using UAT.",
+  "audit_status": "not_completed",
+  "finding_dispositions": "not_provided",
+  "limitations": "Do not treat the absence of owner comments as confirmation or rejection of findings, or as a completed human audit. A and B have no automated Quality findings, but their bundles were not confirmed audited by the owner. Formal protocol evaluation and scores remain unknown while the required human audit is incomplete. The UAT-based integration decision is separate from formal benchmark selection."
+}

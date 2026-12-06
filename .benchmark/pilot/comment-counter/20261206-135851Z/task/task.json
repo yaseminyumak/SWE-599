@@ -1,0 +1,21 @@
+{
+  "task_id": "PILOT-COMMENT-COUNTER",
+  "pilot_only": true,
+  "status": "previously_approved_task_reused_for_new_pilot",
+  "issue": {
+    "number": 1,
+    "url": "https://github.com/yaseminyumak/SWE-599/issues/1",
+    "title_path": "task/issue-title.txt",
+    "title_sha256": "3920dd93db5cc091b3564f65979c0929dff95173c68838d910564b8f1c03251f",
+    "body_path": "task/issue-base-0753acc.md",
+    "body_sha256": "a305f8497364da02b75a28ab0ba18ebf072bda45d336edbdc7be4fa69ea12cc4"
+  },
+  "manual_checklist": {
+    "path": "task/manual-checklist-base-0753acc.md",
+    "sha256": "f8887b6793257c6764bc9b806becdaa1478fb1fb2653b48498cee3a1ae9cfef3"
+  },
+  "base_commit": "0753acc0c6296d5c4ea83e13d5131b7a65bab1f2",
+  "run_id": "run-02",
+  "previous_pilot": "20261205-173841Z",
+  "authorization": "The reused task does not approve the new manifest or model calls."
+}

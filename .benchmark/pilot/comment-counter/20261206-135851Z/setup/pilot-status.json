@@ -1,0 +1,9 @@
+{
+  "status": "owner_revised_relative_time_scores_recorded",
+  "last_completed_run": "candidate-e/run-03",
+  "last_run_result": "task/result-e-run-03.json",
+  "remaining_candidates": [],
+  "scorecard": "scorecard-run-03-20261206-relative-time.md",
+  "scorecard_cleanup": "The owner requested keeping the current relative-time scorecard and deleting only the three superseded scorecard files; underlying evidence and decisions were retained.",
+  "note": "All five candidates produced commits and late automated checks passed. Five blinded Quality reviews are frozen; all actual child prompts matched, all inputs passed post-review integrity comparison, and token volumes were removed. The owner reported completing all five UAT checklists and directed that all mandatory criteria be accepted; their database states and logs were preserved. The third through fifth feedback include a development issue and owner-reported normal offline behavior. Screen-reader behavior remains unverified. The owner replaced the originally required human Quality audit with deductions for all AI-reported findings, approved Coding-duration-only scoring, and adopted proportional time scoring. These are retrospective pilot scoring deviations. D was selected by UAT and its application change was integrated on remote main via PR #3; issue #1 was closed. The automated-check ordering, Host prompt, UAT environment and screenshot evidence deviations, and earlier attempts, remain preserved."
+}

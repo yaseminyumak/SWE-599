@@ -1,0 +1,16 @@
+{
+  "status": "pilot_only_owner_approved_exception",
+  "recorded_at_utc": "2026-12-06T13:42:08Z",
+  "scope": "Only the comment-counter pilot using base 0753acc0c6296d5c4ea83e13d5131b7a65bab1f2.",
+  "exception": "The owner accepts proceeding without restoring or repeating the removed historical isolation evidence, despite the project protocol's requirement to stop when the boundary cannot be proved.",
+  "owner_instruction": "Hiçbir şeyi geri getirme, doğrulama yapma, bunları risk olarak kaydet.",
+  "owner_exception_approval": true,
+  "limitations": [
+    "Missing historical isolation evidence is unknown, not a passed check.",
+    "The isolated Quality stub launch and teardown passed; no new-base permission canary or real Quality connection was verified.",
+    "The test-only Docker guard has an open network replacement finding; do not run the isolated canary until it is addressed.",
+    "Shared host and Docker access may expose data or credentials; the exception does not establish a proven boundary."
+  ],
+  "controls": "No runner security checks are removed or bypassed. Per-run automatic preflight and reviewed-scope and manifest checks remain required.",
+  "authorization": "No model call is made by this record; the owner will initiate the pilot separately."
+}

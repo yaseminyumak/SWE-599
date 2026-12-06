@@ -1,0 +1,38 @@
+{
+  "status": "owner_approved_for_pilot_with_recorded_limitations",
+  "recorded_at_utc": "2026-12-06T13:28:04Z",
+  "base_commit": "0753acc0c6296d5c4ea83e13d5131b7a65bab1f2",
+  "host": {
+    "os": "macOS 27.2.1 (26B131)",
+    "architecture": "arm64",
+    "node": "v24.22.0",
+    "npm": "11.19.1",
+    "git": "2.54.0 (Apple Git-157)",
+    "opencode": "v2.3.2",
+    "chrome": "159.0.8154.58",
+    "chrome_source": "installed application Info.plist"
+  },
+  "docker": {
+    "client_version": "29.9.3",
+    "server_version": "29.9.3",
+    "opencode_image_id": "sha256:d49ed853ef8d53d7ef80abdc8f67c54d8650a3abfe4c1550f3f4e5e3780cf4ef",
+    "gate_image_id": "sha256:aaf6427f3d81ee404b7925ef2d4f236ae96bffec0910b1d119bf9593772f2413",
+    "image_check": "Local image pins verified with tools/pin_check.py; no container started for this record.",
+    "node_in_image": "Not re-executed for this record."
+  },
+  "package_lock_sha256": "04b86b9246f41dbf27d63c5c023cb66890ada927c974f94961a52ed67cbf3b06",
+  "scorecard_sha256": "8d225cb31f636d9cd6ad788c543bd7125d35c13a204d2f740fc5d67ba8e0e034",
+  "fixture_ref": "setup/fixture-proposed-20261206.json",
+  "checks": {
+    "checkout_base_and_git_status": "Golden and all five candidate checkouts were at the proposed base with no tracked changes or non-ignored untracked entries.",
+    "package_lock": "Golden and all five candidate lockfiles matched the recorded hash.",
+    "database": "Golden and all five candidate synthetic database hashes matched the proposed fixture record.",
+    "other_fixture_files": "Dependency and upload trees were not rehashed for this record; previous comparison is in the fixture reference."
+  },
+  "limitations": [
+    "Git status does not establish that ignored files are clean or equivalent.",
+    "Versions and fixture equivalence must be rechecked as appropriate before runs.",
+    "The owner accepted earlier-base offline pre-test evidence without a repeat; the original evidence was removed."
+  ],
+  "authorization": "No manifest freeze, Coding run, or real provider call is authorized by this record."
+}

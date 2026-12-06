@@ -1,0 +1,10 @@
+{
+  "command": "npm run build",
+  "candidate_commit": "cddb7343061c7c3b5f98bf10afd42a99069bde64",
+  "started_at_utc": "2026-12-06T14:28:50.329723+00:00",
+  "log": "diagnostics/independent-checks-run-03-late/candidate-d/build.log",
+  "exit_code": 1,
+  "outcome": "fail_or_infrastructure_error",
+  "ended_at_utc": "2026-12-06T14:28:51.099659+00:00",
+  "log_sha256": "73ba1819c7c866e251f406979f0b8b1e7c8afd9fdc9a4d4f1d563e6ada9d131f"
+}

@@ -1,0 +1,18 @@
+{
+  "candidate": "candidate-a",
+  "run_id": "run-02",
+  "started_at_utc": "2026-12-06T14:06:22.130000+00:00",
+  "start_source": "parent session user-message timestamp",
+  "ended_at_utc": "2026-12-06T14:06:37.307714+00:00",
+  "status": "blocked_no_commit",
+  "detail": "The coding subagent attempted a shell command containing chaining, which the approved policy denies. It reported a shell permission blocker and stopped without a branch, changes, or commit. Whether it could have proceeded with separate permitted commands was not verified.",
+  "correction": "No corrective prompt was sent; the runner does not support a second prompt in the same session.",
+  "runner_start_exit": 0,
+  "runner_exit_note": "The runner exit code indicates the host process finished, not that the task succeeded.",
+  "actual_child_model_matches_assignment": true,
+  "actual_child_model_evidence": "private/session-child-a-run-02.json",
+  "acceptance_criteria": "not evaluated",
+  "cost": "unknown",
+  "teardown": "completed; see private/launch-a-run-02.json",
+  "retry": "not performed; a new attempt requires separate approval and documented protocol change"
+}

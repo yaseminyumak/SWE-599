@@ -1,0 +1,10 @@
+{
+  "status": "owner_confirmed_not_independently_reverified",
+  "recorded_at_utc": "2026-12-06T13:42:08Z",
+  "additional_spend_limit_usd": 0,
+  "source": "Owner's earlier confirmation in this conversation; historical billing records removed at owner's request.",
+  "independent_verification": "not performed",
+  "per_run_cost": "unknown if not attributable",
+  "rule": "Use included credits only; stop if additional usage is enabled or a charge would be required.",
+  "limitation": "Account-wide reporting may lag and does not establish per-run attribution."
+}

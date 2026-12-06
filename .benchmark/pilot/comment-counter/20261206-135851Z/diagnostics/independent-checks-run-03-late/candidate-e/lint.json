@@ -1,0 +1,10 @@
+{
+  "command": "npm run lint",
+  "candidate_commit": "b9acc02bb1c17eb7c12d7404b3f34a30d9286b3c",
+  "started_at_utc": "2026-12-06T14:28:57.690453+00:00",
+  "log": "diagnostics/independent-checks-run-03-late/candidate-e/lint.log",
+  "exit_code": 0,
+  "outcome": "pass",
+  "ended_at_utc": "2026-12-06T14:29:01.545543+00:00",
+  "log_sha256": "b81de6f50503e73dd67f2549be0d6e083152c745ab7768c84131589726ff760b"
+}

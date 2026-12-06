@@ -1,0 +1,1 @@
+[Benchmark] PILOT-COMMENT-COUNTER — Live character counter for project comment field

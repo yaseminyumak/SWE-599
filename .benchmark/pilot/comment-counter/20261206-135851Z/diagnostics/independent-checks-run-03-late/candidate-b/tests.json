@@ -1,0 +1,10 @@
+{
+  "command": "node --test tests/*.test.mjs",
+  "candidate_commit": "0af02a3b238e0401afb15d9ec5972db9026f1694",
+  "started_at_utc": "2026-12-06T14:28:41.743820+00:00",
+  "log": "diagnostics/independent-checks-run-03-late/candidate-b/tests.log",
+  "exit_code": 0,
+  "outcome": "pass",
+  "ended_at_utc": "2026-12-06T14:28:43.582773+00:00",
+  "log_sha256": "bfa6cad75583bc62a953fedf9658a67fb2114ba0c5a3aa3bec2afff243d8d112"
+}

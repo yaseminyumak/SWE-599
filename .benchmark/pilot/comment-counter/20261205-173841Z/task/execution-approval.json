@@ -1,0 +1,23 @@
+{
+  "recorded_at_utc": "2026-12-06T09:55:17.959562+00:00",
+  "note": "The pilot is paused after two runs. The runner was changed to correct the agent overlay; the earlier review and frozen manifest do not approve that changed configuration. New review, manifest decision and execution approval are required before continuing.",
+  "gate_update_at_utc": "2026-12-06T13:54:40Z",
+  "review_binding_updated_at_utc": "2026-12-06T13:22:35Z",
+  "coding_runs_approved": false,
+  "manifest_frozen": false,
+  "permission_deviation_approved": true,
+  "independent_script_review_completed": false,
+  "real_token_procedure_approved": true,
+  "evidence": {
+    "approved_manifest_sha256": "131467b820a9f1cb8148c1a3c097ce271379e9f1d151a8e178f016f2092f12e6",
+    "manifest_frozen": "manifest.json is frozen for the pilot-only owner-approved exception.",
+    "permission_deviation_approved": "task/approvals-current.json permission_deviation",
+    "real_token_procedure_approved": "task/approvals-current.json real_token_procedure",
+    "independent_script_review_completed": "review/findings/review-h-acceptance-20261206.json (owner accepted AI review and limitations)",
+    "reviewed_package_sha256": null,
+    "reviewed_package_note": "Revision h was reviewed as a scope and snapshot directory; no h archive hash is recorded.",
+    "reviewed_scope_json_sha256": "173c9f483dd12276df348a26304fd59fb015590f49db2590aada252880d5dc79",
+    "live_files_matched_snapshot_at_acceptance": true,
+    "reviewed_scope_path": "review/independent-script-review-20261206h/SCOPE.json"
+  }
+}

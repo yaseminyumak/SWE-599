@@ -1,0 +1,18 @@
+{
+  "status": "implemented_pilot_paused",
+  "cause": "Mounting the agent overrides over tracked project files made the checkout appear dirty inside candidate containers.",
+  "change": "Load read-only overrides from the global OpenCode configuration directory with project configuration disabled, and mount the original tracked agent directory read-only. Check the in-container checkout and project-configuration flag before launch and start.",
+  "validation": [
+    "Three focused runner safety unit tests passed.",
+    "Changed Python files compiled successfully.",
+    "A synthetic candidate container without networking had a clean Git checkout, the expected effective permissions and model configuration, and read-only agent mounts.",
+    "A synthetic Quality container without networking loaded the fixed Quality model and expected review permissions."
+  ],
+  "limits": [
+    "No model call or historical isolation test was repeated for this fix.",
+    "The modified files are not covered by the earlier review h.",
+    "The original frozen manifest does not authorize the changed configuration; execution gates remain closed.",
+    "The first two runs are retained and were not retried.",
+    "Actual Quality service connectivity remains unknown."
+  ]
+}

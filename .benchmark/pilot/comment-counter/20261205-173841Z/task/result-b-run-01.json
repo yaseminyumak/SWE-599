@@ -1,0 +1,19 @@
+{
+  "candidate": "candidate-b",
+  "run_id": "run-01",
+  "started_at_utc": "2026-12-06T13:50:33.373000+00:00",
+  "start_source": "parent session user-message timestamp",
+  "ended_at_utc": "2026-12-06T13:50:51Z",
+  "status": "blocked_by_container_overlay_missing_commit",
+  "detail": "Inside the candidate container, the read-only agent overlay makes tracked agent files appear modified or deleted. The coding subagent reported a dirty checkout and stopped; the assigned branch exists but has no task commit. The host checkout is clean.",
+  "container_status_evidence": "private/container-status-b-run-01.txt",
+  "runner_start_exit": 0,
+  "runner_exit_note": "The runner exit code indicates the host process finished, not that the task succeeded.",
+  "actual_child_model_matches_assignment": true,
+  "actual_child_model_evidence": "private/session-child-b-run-01.json",
+  "identity_disclosure": "diagnostics/candidate-b-unblinding-20261206.json",
+  "acceptance_criteria": "not evaluated",
+  "cost": "unknown",
+  "teardown": "completed; see private/launch-b-run-01.json",
+  "retry": "not performed; a new attempt requires separate approval and documented protocol change"
+}

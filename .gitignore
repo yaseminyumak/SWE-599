@@ -23,7 +23,17 @@
 # misc
 .DS_Store
 *.pem
-/.benchmark/
+# Benchmark raw records and unreviewed snapshots remain local.
+/.benchmark/**/private/
+/.benchmark/**/review/
+/.benchmark/**/*.log
+/.benchmark/**/*.db*
+/.benchmark/**/manifest*.json
+/.benchmark/**/setup/fixture*.json
+/.benchmark/**/diagnostics/uat-owner-feedback-*.json
+/.benchmark/**/diagnostics/accidental-token-lifecycle-integration-*.json
+/.benchmark/**/diagnostics/docker-isolated-runner-stub-*.json
+/.benchmark/**/diagnostics/quality-preparation-*.json
 /prisma/*.db
 /prisma/*.db-*
 /data/uploads/
