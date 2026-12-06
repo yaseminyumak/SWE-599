@@ -150,7 +150,10 @@ benchmark comparison, not to select a winner.
    subagent uses its configured model, or inherits the parent model if none is
    configured; selecting a model for Host alone is not proof of Coding's model.
    The `quality` subagent is configured separately. Launch through Host as
-   child sessions, not `opencode run --agent coding` as a primary agent. See
+   child sessions, not `opencode run --agent coding` as a new primary session.
+   A corrective prompt may resume the verified existing Coding child session
+   directly; verify its parent, agent, model and preserved message history
+   before treating it as the same run. See
    the OpenCode [agent model documentation](https://opencode.ai/docs/agents/#model).
 6. During the pilot, record the parent and child session IDs and inspect actual
    child-session message metadata for provider and model ID. Use
@@ -177,7 +180,8 @@ After all preconditions pass, Host runs the candidates one at a time:
    after the final response and the decision that no correction will be
    requested. On a correctable task failure, Host may give one corrective
    prompt within the same 30-minute limit. Capture the prompt and both initial
-   and final outcomes. No manual code corrections count as a successful agent
+   and final outcomes. An interrupted or unverifiable session must not be
+   automatically retried. No manual code corrections count as a successful agent
    implementation.
 3. When time expires, stop the specific active session/process using the
    available supported control, preserve partial output, and record a timeout.
@@ -186,6 +190,40 @@ After all preconditions pass, Host runs the candidates one at a time:
 4. Coding commits its result locally on its assigned neutral branch. Host
    records the commit and verifies there are no uncommitted changes. A missing
    commit or dirty checkout is a failed run, not a reason to discard evidence.
+
+The draft runner stores each new task's runtime under its record root:
+`runtime/configs/<candidate-or-quality>/opencode.json`,
+`runtime/agent-overrides/{candidate,quality}`, `runtime/quality-workspace`, and
+`runtime/runs`. Its approved manifest must include the absolute
+`candidate_root`, the full `base_commit`, `run_ids`, the SHA-256 of
+`private/candidate-model-map.json` as `candidate_map_sha256`, and the 30-minute
+and one-correction limits. Build and independently review a new snapshot against
+that task's draft manifest before freezing and approving it; the pilot-only
+review exception does not apply. Freeze `candidate_order` and an
+`independent_checks` object with the approved `scope`, support archive path and
+SHA-256, package-lock SHA-256, and per-check timeout. The scope contains
+`allowed_paths` and optional `forbidden_paths` and `forbidden_deletions`.
+Each entry is an exact repository-relative path or a directory prefix ending in
+`/`; both sides of renames are checked. Test modifications are flagged for
+separate assessment, not automatically treated as weakened.
+
+The common support archive contains the frozen `node_modules/` tree and
+`font/routes.json` and `font/files/`; an optional `fixture/` supplies synthetic
+untracked files. It must not overwrite tracked source. Hash and approve the
+archive before the task starts; do not install dependencies during a run.
+For now, do not select tasks that require dependency changes. The automated
+check flags changes to dependency declarations or the lockfile even when their
+paths are otherwise in scope; a changed lockfile also prevents use of the
+frozen dependency environment.
+
+Use `start`, optionally `correct`, then `finalize` when the decision to request
+no further correction is made. For a new task, finalization stops the candidate,
+then automatically runs the baseline checks and task-scope check against an
+archive of its committed result, in separate offline containers. These checks
+are outside the Coding timer. The next candidate is blocked until the previous
+checks have records and every check container is confirmed stopped. Preserve
+the private prompt, output and lifecycle records. A timeout stops the affected
+container; if that stop cannot be verified, halt the experiment.
 
 ### D. Checks, review, and evidence
 
