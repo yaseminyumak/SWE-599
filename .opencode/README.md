@@ -92,7 +92,7 @@ pilot and benchmark windows are superseded. The compressed working schedule is:
   acceptance criteria, and run limits.
 - **December 9–11:** Run the approved scored benchmark and collect reviews and
   evidence.
-- **December 12:** Finish human audits, scoring, analysis, report, and final
+- **December 12:** Finish scoring, analysis, report, and final
   verification.
 - **December 14–20:** Prepare and rehearse the poster and demo.
 
@@ -155,7 +155,7 @@ are fixed; complete the approved benchmark and report before submission.
    permissions, commands, and environment. For the pilot, follow the
    [project protocol](../docs/benchmark-protocol.md); use it to validate the
    invocation and estimate task-specific limits. For scored tasks, freeze
-   the one-run, one-correction and 30-minute limits, target time, and
+   the one-run, one-correction and 30-minute limits, timing comparison rule, and
    input/output budgets before any scored run. If task requirements change,
    update the Issue and obtain approval; all affected candidates must receive
    the same revision.
@@ -182,14 +182,11 @@ are fixed; complete the approved benchmark and report before submission.
    code or evidence, stop and record the review as compromised instead of
    presenting it as blind. Use a fresh review session and the same fixed
    Quality model, prompt, and rubric for each candidate.
-9. After all Quality reviews are frozen, have the project owner audit the
-   anonymized Quality findings for every candidate,
-   one candidate at a time. Provide only that candidate's neutral bundle,
-   task/criteria, deterministic evidence, and Quality findings. Record each
-   finding as confirmed, rejected, modified, or unable to verify. The owner
-   has seen the assignment, so the audit is not blind; disclose this limitation.
-   Report human review separately from the 100-point model score.
-10. After candidate runs, Quality reviews, and human finding audits are frozen,
+9. After all Quality reviews are frozen, record and score every AI-reported
+   finding at its reported severity. No human finding audit is required; do not
+   describe findings as independently verified defects. Disclose possible
+   overlap with Quality dimension scores.
+10. After candidate runs and Quality reviews are frozen,
     Host asks the user for approval to publish neutral run branches and open
     one PR per run, each linked to the shared Issue. Do not push or open PRs
     without that approval. Do not put model/provider names in branch names,
@@ -204,7 +201,7 @@ The [weighted score framework](../docs/progress-report.md#33-weighted-score) def
 the agreed weights and mandatory acceptance gate. The
 [approved scorecard](../docs/benchmark-scorecard.md) specifies conversion and
 aggregation rules and includes a manual recording template. Freeze its version
-and record the 30-minute scoring target, checks, limits, and timeout policy
+and record the timing comparison rule, checks, limits, and timeout policy
 before any benchmark runs. Record the one-run and one-correction limits as well as the
 fixed Quality model ID/version and review prompt/rubric version. Quality
 performs the blind review; Host reports the score breakdown and raw evidence
@@ -286,13 +283,9 @@ in the corresponding task and experiment files.
   "output_tokens": "unknown",
   "cost": "unknown",
   "acceptance_and_check_results": "<statuses-exit-codes-and-output-references>",
-  "defects": "<findings-severity-or-none>",
+  "quality_findings": "<AI-reported-findings-severity-or-none>",
   "quality_review": "<anonymized-review-reference-or-unknown>",
-  "human_quality_finding_review": {
-    "reviewer_label": "<human-reviewer-label>",
-    "blind_to_candidate_identity": false,
-    "finding_dispositions_reference": "<record with confirmed | rejected | modified | unable_to_verify dispositions>"
-  },
+  "human_quality_finding_audit": "not_required",
   "acceptance_decision": "unknown",
   "weighted_score": "unknown",
   "score_breakdown_and_method": "<record-or-unknown>",

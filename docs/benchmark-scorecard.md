@@ -1,18 +1,22 @@
 # Benchmark Scorecard
 
-**Version:** 1.2<br>
-**Status:** Conversion method approved on November 19, 2026; execution limits
-updated on December 6, 2026
+**Version:** 1.5<br>
+**Status:** Conversion method approved on November 19, 2026; scoring method and
+execution limits updated on December 6, 2026
 
-Version 1.1 adds required human finding-audit and final-selection records. The
-100-point weights and conversion rules are unchanged; human preference is not
-an additional score component. Version 1.2 records the project-wide run,
-correction, time-target and human-audit decisions without changing the
-conversion rules.
+Version 1.3 replaces the human finding audit with deductions for every finding
+reported by Quality at its reported severity, by owner decision for the pilot
+and future tasks. Findings are AI judgments, not verified defects. Applying
+this rule to the already frozen pilot is a disclosed retrospective change;
+the original pilot records remain unchanged. Version 1.4 uses Coding duration
+for time scoring. Version 1.5 compares each recorded duration with the fastest
+verified duration in the same task, regardless of acceptance result. Applying
+these changes to the pilot is retrospective. Human preference is not an
+additional score component.
 
 This is the approved conversion method for the weights in the
 [progress report](progress-report.md#33-weighted-score). Freeze this scorecard's version or
-hash and record each task's target time, mandatory checks, run limits,
+hash and record each task's timing comparison cohort, mandatory checks, run limits,
 and timeout policy before starting the comparison. The project execution
 policy is one run per model per task and at most one corrective prompt per run;
 record these limits before starting, as specified in
@@ -26,8 +30,8 @@ tasks.
 |---|---:|---|
 | Task success | 35 | 35 if all mandatory criteria and checks pass without manual code correction |
 | Code quality and maintainability | 25 | `2.5 × (maintainability + architecture)` |
-| Introduced defects | 15 | `max(0, 15 − 15B − 8H − 3M − L)` |
-| Time efficiency | 15 | `15 × min(1, target time / elapsed time)` |
+| Quality findings | 15 | `max(0, 15 − 15B − 8H − 3M − L)` |
+| Time efficiency | 15 | `15 × fastest verified Coding duration / candidate Coding duration` |
 | Corrective iterations | 10 | 0 rounds: 10; 1: 7; 2: 4; 3 or more: 0 |
 
 ### Acceptance gate
@@ -60,45 +64,59 @@ benchmark; see the
 For example, scores of 4 and 3 give `2.5 × (4 + 3) = 17.5` points.
 Use evidence and the existing [Quality rubric](../.opencode/agents/quality.md).
 The other Quality dimensions, including test design and security, remain in the
-review and report but do not enter this component. For this component, assess
-structural quality issues separately from defects already counted below; do not
-deduct for the same finding twice.
+review and report but do not enter this component. Quality's dimension scores
+are used as reported; the separate finding deduction can also reflect an issue
+considered in a dimension score, so disclose this potential overlap.
 
-### Defects: 0–15
+### Quality findings: 0–15
 
-Count distinct, verified defects introduced by the candidate and still present
-in the final submitted result:
+Count every entry in the frozen Quality review's `findings` list once, using
+the severity reported by Quality. This includes non-functional or potential
+issues and findings not established as newly introduced defects. Do not claim
+the findings were independently verified or audited by a human.
 
-| Severity | Symbol | Deduction per defect |
+| Severity | Symbol | Deduction per finding |
 |---|---|---:|
 | Blocker | B | 15 |
 | High | H | 8 |
 | Medium | M | 3 |
 | Low | L | 1 |
 
-Use a consistent severity rubric: blocker prevents essential use or has a
+Quality uses a consistent severity rubric: blocker prevents essential use or has a
 critical safety impact; high substantially impairs an important function or
 security; medium has a limited functional impact; low is minor and has little
 impact. Base severity on evidence and task context, not model identity.
 
-The component cannot go below 0. For example, one high and one medium defect
-give `max(0, 15 − 8 − 3) = 4` points. Record evidence and severity for each
-finding; do not count duplicate reports or pre-existing defects. If a
-finding's existence, severity, or baseline status cannot be established, mark
-the component and overall score `unknown` rather than guessing.
+The component cannot go below 0. For example, one high and one medium finding
+give `max(0, 15 − 8 − 3) = 4` points. Preserve the reported evidence and
+severity for each finding. A missing review, incomplete findings list, or
+missing or unrecognized severity makes this component and the overall score
+`unknown`; do not guess. A blocker finding alone does not trigger the mandatory
+acceptance gate unless a mandatory failure is separately verified.
 
 ### Time: 0–15
 
-Use a 30-minute target for every task. Use the same target, limits, and
-measurement procedure for all candidates. Measure
-wall-clock time from the initial prompt to the accepted result, including
-waiting and corrective rounds; record human interventions and delays separately.
+Use the same limits and measurement procedure for all candidates in a task.
+Measure Coding wall-clock time from
+the initial prompt until the final response and decision not to request another
+correction, or until the run limit expires. Include permission waits, initial
+checks and corrective rounds; record human interventions and delays separately.
+Exclude subsequent independent checks and UAT; record their timing separately.
 
-Finishing at or below the target earns 15 points; slower results receive
-`15 × target / elapsed` points. For example, a 10-minute target and 20-minute
-result give 7.5 points. A missing, non-positive, or unreliable time is
-`unknown`, not 0. The target is a scoring reference, not a timeout; agree on
-the separate hard limit in advance.
+Find the shortest positive, reliable recorded Coding duration among all runs
+for the same task, regardless of acceptance result. Each run with a reliable
+duration receives `15 × shortest duration / its duration`; ties receive 15.
+For example, durations of 10 and 20 minutes earn 15 and 7.5 points. A missing,
+non-positive, or unreliable time is `unknown`, not 0, and is excluded from the
+reference set. If any planned duration is unavailable, identify the reference
+as the fastest measured rather than the fastest overall and label the other
+time scores provisional; update them in a new record if the missing duration
+becomes available. If no duration is reliable, all time scores are `unknown`.
+The 30-minute Coding run limit and the mandatory acceptance gate still apply.
+A fast failed or blocked run can set the reference; disclose this limitation.
+
+For pilot `20261206-135851Z`, both Coding-duration timing and proportional
+scoring were approved after the runs and deviate from its frozen scorecard.
 
 ### Iterations: 0–10
 
@@ -129,8 +147,8 @@ Example only, not an actual result:
 |---|---|---:|
 | Task success | All mandatory checks pass | 35 |
 | Quality | Maintainability 4; architecture 3 | 17.5 |
-| Defects | One high; one medium | 4 |
-| Time | 10-minute target; 20-minute result | 7.5 |
+| Quality findings | One high; one medium | 4 |
+| Time | Fastest 10 minutes; candidate 20 minutes | 7.5 |
 | Iterations | One corrective round | 7 |
 | **Total** | | **71** |
 
@@ -147,24 +165,14 @@ Quality findings, and human interventions separately. Host calculates the
 weighted result after the blind review; Quality does not see model identity,
 cost, timing, or other candidates' results before its review is complete.
 
-## Human validation and final selection (reported separately)
+## Quality findings and final selection (reported separately)
 
-After all blind Quality reviews are frozen, the project owner audits the
-Quality findings for every
-candidate. Review one candidate at a time using only its neutral bundle, task
-and acceptance criteria, deterministic evidence, and Quality findings. The
-owner has seen the assignment; disclose that this audit is not blind. Record each
-finding as `confirmed`, `rejected`, `modified`, or `unable_to_verify`, with
-brief evidence. `confirmed` means the finding's existence, introduced status,
-and severity are verified; count it in the defect component. `rejected` means
-the finding is not a defect or is pre-existing; do not count it. `modified`
-means the reviewer corrected the finding or severity and verified the revised
-result; count only that verified result. If any finding remains
-`unable_to_verify`, follow the existing `unknown` rule rather than guessing.
-The human audit does not replace or adjust Quality's maintainability or
-architecture scores.
+After all blind Quality reviews are frozen, use their findings and severities
+as reported for the finding component. No human finding audit is required.
+Record the review evidence and explicitly distinguish AI-reported findings from
+independently verified defects. Do not modify Quality's dimension scores.
 
-After the audit is frozen and the user-approved neutral PR publication step is
+After reviews are frozen and the user-approved neutral PR publication step is
 complete, present model identities and metrics to the user. Record the final
 selected model/candidate, the highest weighted-score model/candidate, whether
 they match, the particular `run_id` selected for integration, the user's
@@ -181,13 +189,13 @@ score winner and user selection explicitly.
 | Candidate label / run ID / base commit | |
 | Candidate run branch / PR URL (if published) | |
 | Quality evaluator model / prompt / rubric version | |
-| Human reviewer label / blinded status | |
-| Quality finding dispositions / evidence reference | |
+| Human Quality audit | Not required; record if independently performed |
+| AI Quality findings / evidence reference | |
 | Mandatory checks and evidence | |
 | Initial and final outcome; manual intervention | |
 | Quality scores and review reference | |
-| Verified defects by severity and evidence | |
-| Target time / elapsed time / delays | |
+| AI-reported findings by severity and evidence | |
+| Fastest measured duration / candidate duration / delays | |
 | Corrective rounds / prompt history reference | |
 | Component scores / total or `unknown` | |
 | Tokens / cost / traceability evidence | |
@@ -202,7 +210,7 @@ score winner and user selection explicitly.
 | User-selected candidate/model | |
 | Selected implementation `run_id` | |
 | Selection matches weighted-score winner | |
-| Human finding-audit reference | |
+| Frozen AI Quality review references | |
 | Selection rationale | |
 | User approval to publish branches/PRs | |
 | Explicit integration approval / target branch | |

@@ -1,6 +1,6 @@
 # Benchmark Requirements and Protocol
 
-**Document Version:** 0.9<br>
+**Document Version:** 1.2<br>
 **Date:** December 6, 2026<br>
 **Status:** Benchmark-process baseline and pilot protocol recorded; the detailed
 pilot task and scored-benchmark execution requirements remain to be approved.
@@ -41,14 +41,13 @@ requirements.
   relevant ELCE SRS requirement IDs and its acceptance criteria, be tracked in
   one approved GitHub Issue shared by all candidates, and link each candidate
   run's neutral branch and (when published) pull request.
-- **BR-NFR-05 — Human Review and Selection Traceability:** The project owner
-  shall audit each candidate's Quality findings and record each finding's
-  disposition and evidence. The owner has seen the assignment, so the audit
-  is not blind; disclose this limitation. The user shall record the selected candidate,
+- **BR-NFR-05 — Quality and Selection Traceability:** Preserve each candidate's
+  AI Quality findings and reported severity; score every finding without a
+  required human finding audit, and do not present it as a verified defect.
+  The user shall record the selected candidate,
   weighted-score winner, whether they match, selected implementation `run_id`,
   selection rationale, and explicit integration approval. Report these human
-  decisions separately from the weighted model score; only verified defects
-  count toward its defect component.
+  decisions separately from the weighted model score.
 - **BR-NFR-06 — Run and Correction Limit:** For both the pilot and scored
   benchmark, plan one Coding run per model per task. Within that run, allow at
   most one corrective prompt; a correction is not a separate run. Do not
@@ -56,8 +55,8 @@ requirements.
   requires separate user approval and a documented protocol change.
 - **BR-NFR-07 — Run Duration:** Each Coding run has a 30-minute wall-clock
   limit, including permission waits, initial checks, and any corrective prompt.
-  Record the start and end times. The scorecard's 30-minute target is a
-  separate measurement, including independent checks after the Coding run.
+  Record the start and end times. The scorecard compares Coding durations
+  within each task and excludes independent checks and UAT after the run.
 - **BR-NFR-08 — Spending:** The project-wide ceiling is USD 0 in additional
   charges across Host, PM, Coding, Quality, and verification calls. Included
   plan usage may be consumed and must be tracked where available. Before any
@@ -66,7 +65,7 @@ requirements.
   cost as `unknown` when attribution is unavailable. Alerts or delayed
   account-wide reporting alone are not an enforceable cap.
 - **BR-NFR-09 — Task Completion:** Complete and record the runs, applicable
-  checks, blind reviews, human audit, and evaluation for all five candidates.
+  checks, blind reviews, and evaluation for all five candidates.
   A verified task or check failure remains a failed result and is included in
   the comparison under the scorecard; it does not by itself invalidate the
   evaluation. Infrastructure-blocked or insufficiently evidenced outcomes
@@ -216,25 +215,28 @@ Report the following for each task where applicable:
 
 1. **Token and cost efficiency:** Input/output tokens and financial cost per
    task, when actual telemetry is available.
-2. **Time efficiency:** Wall-clock time from initial prompt to accepted result.
+2. **Time efficiency:** Coding wall-clock time from the initial prompt through
+   the final response and decision not to request another correction, or the
+   run limit; exclude later independent checks and UAT. Compare with the
+   fastest verified Coding duration for the same task regardless of acceptance.
 3. **Task success:** Whether agreed build, lint, test, or smoke-test criteria
    pass without manual code correction.
 4. **Iteration count:** Corrective prompt rounds needed to reach acceptance.
-5. **Defect rate:** Number and severity of introduced syntax, runtime, visual,
-   or integration defects.
+5. **Quality findings:** Number and severity of AI-reported findings; do not
+   imply they are independently verified or necessarily introduced defects.
 6. **Code quality and architecture:** TypeScript safety, separation of
    concerns, and adherence to project conventions.
 7. **Maintainability:** Readability, modularity, and ease of extension.
 8. **Traceability:** Completeness of task references, prompt history, and
    evaluation evidence.
-9. **Human validation and selection:** Owner dispositions of Quality findings,
-   final user-selected candidate and run, selection rationale, and whether the
-   choice matches the weighted-score winner. Report outside the weighted score.
+9. **Human selection:** Final user-selected candidate and run, selection
+   rationale, and whether the choice matches the weighted-score winner. Report
+   outside the weighted score.
 
 ### 3.3 Weighted Score
 
 The weighted comparison is out of 100 points. Task success, combined code
-quality and maintainability, introduced defects, time efficiency, and
+quality and maintainability, AI Quality findings, time efficiency, and
 corrective iterations have maximum weights of 35, 25, 15, 15, and 10 points,
 respectively. A verified failure of a mandatory acceptance criterion or check
 at final evaluation, after the agreed corrective rounds, yields a total of 0
@@ -258,7 +260,7 @@ and experiment configuration once in the experiment manifest. Record:
 - Prompt supplied to the agent
 - Agent/tool, provider, and exact model ID/version
 - Fixed Quality evaluator model/provider ID and review prompt/rubric version
-- Anonymized human finding dispositions, final selected candidate and run ID,
+- Anonymized AI Quality findings and severities, final selected candidate and run ID,
   score-winner match/mismatch, selection rationale, and integration approval
 - Neutral run branch name and pull request URL, when published
 - Start and end time

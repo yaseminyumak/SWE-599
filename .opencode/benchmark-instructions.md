@@ -77,16 +77,11 @@ For setup, manual workflow details, and current limitations, consult
    session using the same task and rubric. It must stop without scoring if
    identifying metadata is present. Complete and freeze all blind reviews
    before proceeding.
-10. The project owner audits each anonymized Quality finding. Review one candidate at a time,
-   with only its neutral bundle, task/criteria, deterministic evidence, and
-   Quality findings. Record each disposition as confirmed, rejected, modified,
-   or unable to verify with brief evidence.
-   The owner has seen the assignment, so the audit is not blind; disclose this.
-   Only verified defects enter the defect component; the human audit does not
-   overwrite Quality's maintainability or architecture scores. Freeze all
-   dispositions before proceeding; report human review separately from the
-   weighted model score.
-11. After the candidate runs, Quality reviews, and human finding audits for the
+10. Record every frozen Quality finding and its reported severity. Apply the
+   scorecard to all findings without a required human audit; distinguish AI
+   judgments from verified defects and disclose possible overlap with Quality
+   dimension scores.
+11. After the candidate runs and Quality reviews for the
    task are frozen, Host asks the user to approve publishing neutral run
    branches and opening one PR per run, all linked to the shared GitHub Issue.
    Do not push or open PRs without that approval. Do not disclose model

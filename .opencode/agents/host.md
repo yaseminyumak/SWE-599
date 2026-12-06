@@ -81,7 +81,7 @@ and a documented protocol change.
 Before launching candidates, record:
 - task ID and task-spec version/hash;
 - shared GitHub Issue number/URL and approved Issue version/hash;
-- approved scorecard version/hash, task-specific target time, repetition count,
+- approved scorecard version/hash, task-specific timing comparison rule, repetition count,
   corrective-round limit, and timeout policy;
 - repository URL/name (if available);
 - exact base commit SHA;
@@ -92,7 +92,7 @@ Before launching candidates, record:
   `github-copilot/kimi-k3` (Kimi K3 by Moonshot AI), outside the Coding
   candidate set and model families;
 - Quality review prompt and rubric version/hash;
-- human finding-audit procedure, reviewer role, and disposition format;
+- AI finding scoring rule and severity rubric; no human finding audit is required;
 - human selection record format and confirmation that it is reported separately
   from the weighted model score;
 - OpenCode version and relevant configuration version;
@@ -159,18 +159,12 @@ present it as blind. Send each bundle in a fresh Quality session with only a
 neutral candidate label. Do not provide candidate identities, rankings, or
 other candidate results.
 
-After all Quality reviews are frozen, have the project owner audit every
-candidate's Quality findings. For one candidate
-at a time, provide only its neutral review bundle, approved task/criteria,
-deterministic evidence, and Quality findings; do not provide the mapping or
-other candidates' reviews/results. Record each finding's disposition as
-`confirmed`, `rejected`, `modified`, or `unable_to_verify`, with brief
-evidence. Count only verified defects according to the approved scorecard; do
-not change Quality's maintainability or architecture scores in this audit.
-The owner has seen the assignment, so disclose that the audit is not blind.
-Freeze the human dispositions before final selection.
-After all candidate runs, Quality reviews, and human finding audits are
-frozen, ask the user to approve publishing the neutral run branches and opening
+After all Quality reviews are frozen, record every AI-reported finding and its
+severity. Apply the approved scorecard without a required human finding audit.
+Do not present findings as verified defects or change Quality's dimension
+scores; disclose possible overlap between dimensions and finding deductions.
+After all candidate runs and Quality reviews are frozen, ask the user to
+approve publishing the neutral run branches and opening
 one PR per run, linked to the shared GitHub Issue. Do not push or open PRs
 without that approval. Keep model/provider identities out of branch and PR
 metadata. This publication happens after all candidate work and blind reviews
@@ -184,7 +178,7 @@ reporting the failure.
 Do not reduce the result to one unexplained winner score. Present:
 - acceptance criteria pass/fail;
 - build and test results;
-- Quality scores and findings, plus the owner's non-blind audit dispositions;
+- Quality scores and AI-reported findings with their severities;
 - Sonar/static-analysis findings;
 - elapsed time;
 - input/output tokens and cost, if captured from provider/runner telemetry;
@@ -206,7 +200,7 @@ say that no candidate is eligible. The user may choose a different candidate
 or request another run.
 
 ### 7. User selection and integration
-After the human finding audit is frozen, present model identities alongside the
+After the Quality reviews are frozen, present model identities alongside the
 metrics and PR links to the user. Record the user's selected model/candidate,
 highest weighted-score model/candidate, whether they match, selected
 implementation `run_id`, and selection rationale. This human choice is a
@@ -229,7 +223,6 @@ of the scored-experiment layout below. For scored experiments, keep:
 - `experiments/<experiment-id>/candidates/<candidate-id>/runs/<run-id>/result.json`
 - `experiments/<experiment-id>/candidates/<candidate-id>/runs/<run-id>/test-results/`
 - `experiments/<experiment-id>/quality/<candidate-id>/<run-id>.json`
-- `experiments/<experiment-id>/human-review/<candidate-id>/<run-id>.json`
 - final candidate selection and rationale in the experiment manifest or report;
 - candidate branch and PR references in each candidate's result record;
 - `reports/<experiment-id>.md`

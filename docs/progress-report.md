@@ -1,10 +1,9 @@
 # ELCE — “Ellerimizle güzelleşen bir dünya.” — Progress Report
 
-**Status:** Submitted to the advisor on November 21, 2026. This report reflects
-project status as of November 21, 2026; it does not establish whether the pilot
-or benchmark has since been run.
-Later decisions, including the non-blind owner audit and current execution
-limits, are recorded in the [project protocol](benchmark-protocol.md).
+**Status:** Submitted to the advisor on November 21, 2026. The preserved
+[submission](progress-report-submission.md) reflects that date; this working
+copy includes later methodology decisions and does not establish that the pilot
+or benchmark passed. Current rules are in the [project protocol](benchmark-protocol.md).
 
 ## 1. Project Information
 
@@ -51,7 +50,7 @@ capabilities are outside the current MVP.
 The [Benchmark Requirements and Protocol](benchmark-requirements.md) records
 the separate experimental process: common task requirements and baseline,
 traceable interactions and checks, isolated candidate runs, blind Quality
-review, and documented human review and selection. These process requirements
+review, and documented human selection. These process requirements
 are not ELCE product functionality. Detailed specifications and acceptance
 criteria for proposed benchmark tasks still require review and approval.
 
@@ -153,7 +152,7 @@ and [OpenCode's model documentation](https://opencode.ai/docs/models/).
 | Host | Applies the same orchestration and approval workflow | No — held constant |
 | PM / Product | Prepares the shared GitHub Issue, SRS references and acceptance criteria | No — held constant |
 | Quality | Independently reviews each anonymized result with `github-copilot/kimi-k3`, the same prompt and rubric | No — fixed evaluator |
-| Outcome measures | Correctness, weighted score components, time, iterations, defects and available token/cost data | **Measured outcomes** |
+| Outcome measures | Correctness, weighted score components, time, iterations, AI findings and available token/cost data | **Measured outcomes** |
 
 Use the same approved task/Issue, SRS baseline, Coding instructions, base
 commit, OpenCode configuration, tool permissions, environment, run limits,
@@ -175,10 +174,10 @@ PM creates one shared Issue for all candidates at Host's request. Every run
 gets a neutral `benchmark/<TASK-ID>/<candidate-id>/<run-id>` branch in its isolated checkout;
 Coding commits its implementation there and does not push while runs are
 underway. After runs and blind
-Quality reviews are frozen, the same human reviewer audits findings under
-neutral labels and records evidence-based dispositions. Only verified defects
-enter the defect component; the human reviewer does not replace Quality's
-maintainability or architecture scores. After the human audit is frozen, Host
+Quality reviews are frozen, score every AI-reported finding at its reported
+severity without requiring a human finding audit. Treat findings as AI judgments,
+not verified defects, and disclose possible overlap with Quality dimension
+scores. After the reviews are frozen, Host
 may publish run branches and open one PR per run linked to the shared Issue.
 The user then sees the unblinded comparison, records the selected
 candidate and implementation `run_id`, rationale (including whether the
@@ -203,16 +202,16 @@ in the OpenCode benchmark guide and the [project protocol](benchmark-protocol.md
 Record the following for each task where applicable; unavailable measurements
 are marked `unknown`, not estimated.
 1. **Token & cost efficiency** — input/output tokens and financial cost per task, where available from actual telemetry.
-2. **Time efficiency** — wall-clock time from prompt to accepted solution.
+2. **Time efficiency** — Coding wall-clock time from the initial prompt to the final response and decision not to request another correction, or the run limit; later independent checks and UAT are excluded. Compare each duration with the fastest verified duration for the same task, regardless of acceptance.
 3. **Task success rate (correctness)** — per-task acceptance and build, lint, test or smoke-test outcomes; aggregate the proportion of tasks passing without manual code correction.
 4. **Code quality and architecture** — TypeScript safety, separation of concerns and adherence to project conventions.
 5. **Maintainability** — readability, modularity, ease of subsequent change (qualitative rubric).
 6. **Iteration count** — number of corrective prompt rounds needed to reach acceptance.
-7. **Defect rate** — number and severity of introduced defects found.
+7. **Quality findings** — number and severity of AI-reported findings, without implying independent verification.
 8. **Traceability** — completeness of task references, prompt history and
    evaluation evidence (BR-NFR-01–BR-NFR-05 in the
    [Benchmark Requirements and Protocol](benchmark-requirements.md)).
-9. **Human validation and selection** — blind human dispositions of Quality findings and the final user-selected candidate, its rationale, and whether it matches the weighted-score winner. Report separately; do not add points to the 100-point model score.
+9. **Human selection** — the final user-selected candidate, its rationale, and whether it matches the weighted-score winner. Report separately; do not add points to the 100-point model score.
 
 ### 3.3 Weighted Score
 
@@ -222,7 +221,7 @@ The comparison score is out of 100 points:
 |---|---:|
 | Task success | 35 |
 | Code quality and maintainability | 25 |
-| Introduced defects | 15 |
+| AI Quality findings | 15 |
 | Time efficiency | 15 |
 | Corrective iterations | 10 |
 | **Total** | **100** |
@@ -238,13 +237,11 @@ The comparison score is out of 100 points:
   automatically a model failure. Record the reason and mark its score
   `unknown`; do not turn missing measurements into zeros.
 - Quality is evaluated blindly using the existing Quality rubric; deterministic
-  test results remain separate. Defect scoring considers verified, newly
-  introduced findings and their severity, not pre-existing findings.
-- The same human reviewer audits Quality findings under neutral candidate
-  labels before identities are revealed. Record dispositions and evidence.
-  Only verified defects enter the defect component; this audit does not replace
-  Quality's maintainability or architecture scores. Record the eventual human
-  selection and rationale separately; it is not a weighted-score component.
+  test results remain separate. Score every AI-reported finding at its reported
+  severity without a required human audit. Findings are not independently
+  verified defects; their deductions can overlap with dimension scores.
+- Record the eventual human selection and rationale separately; it is not a
+  weighted-score component.
 - Report token/cost data where available and traceability separately; neither
   contributes to the weighted score. Present the score breakdown and raw
   evidence alongside any comparison, not an unexplained winner.
@@ -263,7 +260,7 @@ The comparison score is out of 100 points:
   evidence. Do not record secrets.
 - Record checks and anonymized Quality reviews separately; distinguish missing
   evidence from failed checks. Aggregate comparable results in the final report.
-- Preserve the blind human finding-audit dispositions, final selected
+- Preserve frozen AI findings and severities, final selected
   candidate, score-winner match/mismatch, selection rationale, and integration
   approval as required reported outcomes outside the weighted score.
 - The scaffold does not persist records or collect telemetry automatically;
@@ -281,8 +278,8 @@ For course reporting, submission, and presentation requirements, see
 | Nov 15, 2026 (target) | Checkpoint 2 | Target for project CRUD, categories, media, materials, tools and steps. Check existing implementation and evidence; do not treat earlier work as a controlled run without records. |
 | Nov 21, 2026 (target) | Benchmark preparation | Configure selected model IDs and permissions; prepare isolated environments, checks and manual record collection. Draft benchmark tasks, SRS references, acceptance criteria, and parameter ranges; review and approve the baseline and task specifications. Defer billable model invocation, actual child-session selection and network-enabled isolation verification to the pilot. |
 | Nov 22, 2026, 23:59 (fixed) | Progress Report submission | Document verified product and preparation status, planned tasks and methodology; report unverified setup and missing data honestly. Submit before the pilot and scored comparison. |
-| Nov 23–29, 2026 | Pilot week | After preparation and the progress report, run a disposable pilot. Verify account access and actual Coding/Quality child-session models, network-enabled isolation, anonymization, human finding audit, record collection, scoring, and task-specific budgets. Resolve issues and freeze all scored-run parameters before the benchmark week. Exclude pilot scores from final model comparisons and averages. |
-| Nov 30–Dec 6, 2026 | Benchmark week | Run the approved task(s) across the five Coding models under the frozen conditions. Capture each run and human audit, then lock the blinded records. Disclose schedule or infrastructure deviations rather than treating incomplete runs as failures. |
+| Nov 23–29, 2026 | Pilot week | After preparation and the progress report, run a disposable pilot. Verify account access and actual Coding/Quality child-session models, network-enabled isolation, anonymization, record collection, scoring, and task-specific budgets. Resolve issues and freeze all scored-run parameters before the benchmark week. Exclude pilot scores from final model comparisons and averages. |
+| Nov 30–Dec 6, 2026 | Benchmark week | Run the approved task(s) across the five Coding models under the frozen conditions. Capture each run and Quality review, then lock the blinded records. Disclose schedule or infrastructure deviations rather than treating incomplete runs as failures. |
 | Dec 7–12, 2026 | Analysis and final preparation | Reconcile run records, calculate scorecard results, complete the human selection record, write the final report, prepare the poster presentation, and document limitations. |
 | Dec 13, 2026, 23:59 (fixed) | Final Project submission | Submit final report/survey paper and final code revision; present the evidence-backed agent comparison and missing measurements; run final build/lint verification. |
 | TBA | Final Presentation & Demo | Physical presentation and live demo on the announced poster day (mandatory) |

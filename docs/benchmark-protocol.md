@@ -10,8 +10,9 @@ permissions, tools, fixtures and checks. Follow the
 
 Plan one Coding run per model per task, with at most one corrective prompt.
 Each run has a 30-minute wall-clock limit, including permission waits and
-initial checks. The scorecard's target is also 30 minutes, but is measured
-separately from the initial prompt until acceptance after independent checks.
+initial checks. Time scoring compares recorded Coding durations within each
+task, ending after the final response and decision not to request another
+correction, or at the run limit. Later independent checks and UAT are excluded.
 Do not silently repeat or replace failed, blocked or missing runs.
 
 The project-wide ceiling is USD 0 in additional charges for Host, PM, Coding,
@@ -21,9 +22,9 @@ Track account-wide usage and report per-run cost as `unknown` when it cannot
 be attributed. Delayed reporting or an alert alone is not an enforceable cap.
 
 Use the same fixed Quality evaluator for separate blinded reviews. After all
-Quality reviews are frozen, the project owner audits each candidate's findings.
-The owner's audit is not blind because the owner has seen the assignment; state
-this limitation in every relevant report. Record all five candidate outcomes
+Quality reviews are frozen, score every AI-reported finding at its reported
+severity; no human finding audit is required. Report the findings as AI
+judgments, not verified defects. Record all five candidate outcomes
 and their evaluations, including verified failures. Treat missing evidence or
 infrastructure failures as `unknown` or `blocked`, not model failures.
 
@@ -55,12 +56,12 @@ benchmark comparison, not to select a winner.
   and the decision not to request a correction, or when the limit expires.
   Record prompt times, pauses, interventions, and the final commit separately.
   Do not retry an expired run automatically.
-- The pilot scoring target is **30 minutes**. It is a scoring reference,
-  separate from the 30-minute Coding run limit. For the scorecard's elapsed
-  time, measure from the initial prompt until the result is accepted after
-  independent mandatory checks; include intervening waits and corrective
-  rounds. These final checks may finish after the Coding run limit. Record
-  both elapsed time for scoring and timed Coding duration.
+- Compare each timed Coding duration to the fastest verified duration for the
+  same task, regardless of acceptance result, using the scorecard formula.
+  Include intervening waits and corrective rounds but exclude later independent
+  checks and UAT. Record check times separately. For pilot
+  `20261206-135851Z`, this method was approved after the runs and is a
+  deviation from its frozen scorecard.
 - The project-wide spending ceiling is **USD 0 in additional charges** across
   Host, PM, Coding, and Quality calls, including calls needed for verification.
   Included plan usage may be consumed, but provider-reported credits or premium
@@ -99,7 +100,7 @@ benchmark comparison, not to select a winner.
 5. Host records the approved task and Issue content and their hashes, exact
    base commit, lockfile hash, model IDs, neutral labels, run IDs, prompt and
    rubric hashes, scorecard version/hash, permissions, environment, commands,
-   fixture recipe, 30-minute target and run limit, correction limit, and budget
+   fixture recipe, timing comparison rule and 30-minute run limit, correction limit, and budget
    in a pilot manifest. Freeze these before
    the first Coding call. Configuration changes after freezing require user
    approval and a documented restart or exclusion of affected runs.
@@ -191,8 +192,8 @@ After all preconditions pass, Host runs the candidates one at a time:
 Run the same independent checks against each frozen candidate result,
 immediately after its Coding run and before the next candidate starts. Initial
 checks may also run during the timed candidate session to inform the one
-permitted correction; the final independent checks are outside that timer but
-within the scorecard's elapsed time. Capture command, start/end time, exit
+permitted correction; the final independent checks are outside the Coding
+timer and scorecard elapsed time. Capture command, start/end time, exit
 code, and combined output separately for each check; do not rely on a
 pipeline's final exit code.
 The common baseline checks are:
@@ -224,16 +225,13 @@ Use a separate review environment containing only the current neutral bundle,
 approved task, instructions and evidence, not any live candidate checkout,
 Git metadata, or Host-only records. Use a fresh Quality child session for each
 bundle with the same prompt and rubric, and verify its actual model from
-child-session metadata. Freeze all five reviews. Then the project owner audits
-each bundle and its findings one at a time, recording
-`confirmed`, `rejected`, `modified`, or `unable_to_verify` with evidence.
-The owner has seen the assignment, so the human audit is not blind; disclose
-this limitation. Freeze the dispositions before final selection. A review with
-no findings is recorded explicitly.
+child-session metadata. Freeze all five reviews. Record each review's findings
+and reported severities, including an explicit empty list when appropriate.
+No human finding audit is required; do not describe the findings as verified.
 
 Host then applies the frozen scorecard to each pilot run, using the Quality
-dimension scores, verified human finding dispositions, mandatory check
-outcomes, 30-minute scoring target, elapsed time, and corrective-round count.
+dimension scores, AI-reported findings and severities, mandatory check
+outcomes, fastest verified Coding duration, elapsed time, and corrective-round count.
 Record each component and the total or `unknown`, with evidence. A verified
 mandatory failure at final evaluation scores 0; blocked or insufficiently
 evidenced runs remain `unknown` unless the scorecard's failure gate applies.
@@ -282,7 +280,6 @@ the files already exist:
     <candidate-id>/<run-id>/
       bundle/
       quality.json
-      human-review.json
   report.md
 ```
 
@@ -297,7 +294,7 @@ Host writes and maintains these records manually:
 - `manifest.json`: pilot ID; approved task and Issue references and hashes;
   base commit and lockfile hash; five model IDs without their candidate
   assignments; neutral run IDs; environment, fixture, permission, check,
-  prompt and rubric references; scorecard version/hash, scoring target, limits
+  prompt and rubric references; scorecard version/hash, timing rule, limits
   and budget. Freeze it before the first Coding call.
 - `task/task.json` and `task/issue.md`: the approved PM task and exact approved
   Issue title and body, SRS IDs, acceptance criteria, verification plan,
@@ -323,7 +320,7 @@ Host writes and maintains these records manually:
   provider/model IDs and evidence references, or `unknown` with a reason.
   `quality-model-evidence.json` records the equivalent metadata for the
   corresponding Quality child session, outside the neutral bundle.
-- `score.json`: the scorecard version/hash, target and actual elapsed time,
+- `score.json`: the scorecard version/hash, fastest measured and actual Coding time,
   each component and its supporting evidence, final total or `unknown`, and
   any applicable failure gate. Save this separately after scoring so an
   already finalized `result.json` is not overwritten.
@@ -335,8 +332,7 @@ Host writes and maintains these records manually:
   a reason rather than inventing a log or exit code.
 - `reviews/.../bundle/`: that run's neutral task, source/diff and sanitized
   deterministic evidence with repository-relative paths. `quality.json` holds
-  the Quality output and `human-review.json` records the owner's non-blind
-  finding dispositions and evidence; explicitly record an empty findings
+  the Quality output and reported findings; explicitly record an empty findings
   list when appropriate. Keep model-selection evidence outside the bundle.
 - `report.md`: the pilot-level gate outcomes, evidence references, each
   planned run's status, score breakdown or `unknown`, failures, blockers,
@@ -368,7 +364,7 @@ saved. Do not put pilot-generated records in candidate checkouts.
 The pilot passes only if all five assigned models and the fixed evaluator were
 actually verified in their respective child sessions; isolation remained
 verified with network access; all five candidate runs, applicable checks,
-blind reviews, human audits, and evaluations were completed and recorded; and
+blind reviews and evaluations were completed and recorded; and
 the required records are complete and traceable. A verified task or check
 failure is a failed candidate result, not by itself a failed evaluation; apply
 the scorecard's mandatory-failure rule. Record deviations explicitly.

@@ -98,9 +98,10 @@ Also score these dimensions from 0 to 5, with a short evidence-based reason:
 
 Do not calculate or invent a weighted leaderboard score. The Host applies the
 approved [scorecard](../../docs/benchmark-scorecard.md) after the blind review.
-For the maintainability and architecture scores used by the scorecard, assess
-structural quality separately from verified defects counted in its defect
-component. Do not double-penalize the same finding or omit it from the review.
+Assess the maintainability and architecture dimensions on their own evidence.
+Host also deducts every reported finding by severity; a finding can therefore
+affect both a dimension score and the finding component. Do not omit a finding
+to conceal this overlap, and do not present an unverified issue as verified.
 
 ## Findings
 For every finding include:
