@@ -278,15 +278,21 @@ function ProjectDetailPage() {
           <h2 className="font-serif text-foreground">Yorumlar ({project.comments.length})</h2>
         </CardHeader>
         <CardContent className="space-y-4">
-          <form onSubmit={submitComment} className="flex gap-2">
+          <form onSubmit={submitComment} className="flex items-start gap-2">
+            <div className="flex-1">
             <input
               value={comment}
               onChange={(e) => setComment(e.target.value)}
               aria-label="Yorumun"
+              aria-describedby="comment-counter"
               placeholder="Yorum ekle..."
               maxLength={500}
-              className="flex-1 rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+              className="w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
             />
+            <p id="comment-counter" className="mt-1 text-right text-xs text-foreground/60">
+              {comment.length}/500
+            </p>
+            </div>
             <Button type="submit" disabled={actionLoading}>Yorum Yap</Button>
           </form>
           <div className="space-y-3">
