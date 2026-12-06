@@ -18,7 +18,7 @@ task-by-task coding benchmark. It is not an automated benchmark runner.
   benchmark-process requirements and evaluation methodology, separate from the
   ELCE product requirements in the SRS. It also lists the planned craft
   interest selection task, whose detailed specification still requires approval.
-- [Pilot Protocol](../docs/pilot-protocol.md): pilot decisions,
+- [Project Protocol](../docs/benchmark-protocol.md): shared rules and pilot
   preparation, execution gates, evidence and failure handling.
 
 ## Shared Project Instructions
@@ -92,7 +92,7 @@ pilot and benchmark windows are superseded. The compressed working schedule is:
   acceptance criteria, and run limits.
 - **December 9–11:** Run the approved scored benchmark and collect reviews and
   evidence.
-- **December 12:** Finish blind audits, scoring, analysis, report, and final
+- **December 12:** Finish human audits, scoring, analysis, report, and final
   verification.
 - **December 14–20:** Prepare and rehearse the poster and demo.
 
@@ -108,7 +108,10 @@ Use the existing agent instructions with manual setup, checks, and record
 collection; do not assume an automated runner exists. Before the pilot:
 
 - [ ] Draft bounded benchmark tasks, SRS requirement IDs and acceptance
-      criteria, and proposed repetitions/limits. Finalize the task-specific
+      criteria, and proposed limits. Plan one run per model per task, with at
+      most one corrective prompt and a 30-minute wall-clock limit per run.
+      Apply the USD 0 additional-charge ceiling to all project model and
+      verification calls. Finalize the task-specific
       run parameters after the pilot and freeze them before scored runs.
 - [ ] Record the selected model IDs and account/usage baseline. Before any
       model call, record the user's approval for use of included Copilot
@@ -128,7 +131,7 @@ collection; do not assume an automated runner exists. Before the pilot:
       pilot, PM drafts the disposable task and Issue for user approval.
       After preparation and approval, use the pilot to verify model invocation,
       actual child-session model selection, network-enabled
-      isolation, checks, human-blind-review flow, and records. Do not claim
+      isolation, checks, review flow, and records. Do not claim
       readiness until the pilot passes; do not count pilot results as benchmark
       results.
 
@@ -150,9 +153,9 @@ are fixed; complete the approved benchmark and report before submission.
    base commit, scorecard version, Coding model IDs, fixed Quality evaluator
    `github-copilot/kimi-k3`, prompt/rubric versions, OpenCode version,
    permissions, commands, and environment. For the pilot, follow the
-   [pilot protocol](../docs/pilot-protocol.md); use it to validate the
+   [project protocol](../docs/benchmark-protocol.md); use it to validate the
    invocation and estimate task-specific limits. For scored tasks, freeze
-   repetition count, target time, hard timeout, corrective-round limit, and
+   the one-run, one-correction and 30-minute limits, target time, and
    input/output budgets before any scored run. If task requirements change,
    update the Issue and obtain approval; all affected candidates must receive
    the same revision.
@@ -179,20 +182,19 @@ are fixed; complete the approved benchmark and report before submission.
    code or evidence, stop and record the review as compromised instead of
    presenting it as blind. Use a fresh review session and the same fixed
    Quality model, prompt, and rubric for each candidate.
-9. After all Quality reviews are frozen, have the same human reviewer
-   independently audit the anonymized Quality findings for every candidate,
+9. After all Quality reviews are frozen, have the project owner audit the
+   anonymized Quality findings for every candidate,
    one candidate at a time. Provide only that candidate's neutral bundle,
    task/criteria, deterministic evidence, and Quality findings. Record each
-   finding as confirmed, rejected, modified, or unable to verify;
-   keep the reviewer blind to candidate/model identity until those
-   dispositions are frozen. Report human review separately from the
-   100-point model score. Do not reveal identities yet.
+   finding as confirmed, rejected, modified, or unable to verify. The owner
+   has seen the assignment, so the audit is not blind; disclose this limitation.
+   Report human review separately from the 100-point model score.
 10. After candidate runs, Quality reviews, and human finding audits are frozen,
     Host asks the user for approval to publish neutral run branches and open
     one PR per run, each linked to the shared Issue. Do not push or open PRs
     without that approval. Do not put model/provider names in branch names,
     PR titles, descriptions, or review inputs.
-11. Present the results and PR links, then reveal model identities to the user.
+11. Present the results, PR links, and model identities to the user.
     Record the selected model/candidate and run, weighted-score winner, whether
     they match, selection rationale, and explicit integration approval. Merge
     only the selected run's PR after approval, then run regression checks and
@@ -202,15 +204,16 @@ The [weighted score framework](../docs/progress-report.md#33-weighted-score) def
 the agreed weights and mandatory acceptance gate. The
 [approved scorecard](../docs/benchmark-scorecard.md) specifies conversion and
 aggregation rules and includes a manual recording template. Freeze its version
-and agree on task-specific targets, checks, limits, timeout policy and repetition
-count before any benchmark runs. Also record the fixed Quality model ID/version
-and review prompt/rubric version. Quality performs the blind review; Host reports
-the score breakdown and raw evidence separately.
+and record the 30-minute scoring target, checks, limits, and timeout policy
+before any benchmark runs. Record the one-run and one-correction limits as well as the
+fixed Quality model ID/version and review prompt/rubric version. Quality
+performs the blind review; Host reports the score breakdown and raw evidence
+separately.
 
 ### Experiment records
 
 For the pilot, use the separate
-[pilot record layout](../docs/pilot-protocol.md#pilot-record-layout). The
+[pilot record layout](../docs/benchmark-protocol.md#pilot-record-layout). The
 following procedure and template apply to scored experiments.
 
 Keep the approved task and one immutable result record per candidate run under
@@ -287,7 +290,7 @@ in the corresponding task and experiment files.
   "quality_review": "<anonymized-review-reference-or-unknown>",
   "human_quality_finding_review": {
     "reviewer_label": "<human-reviewer-label>",
-    "blind_to_candidate_identity": true,
+    "blind_to_candidate_identity": false,
     "finding_dispositions_reference": "<record with confirmed | rejected | modified | unable_to_verify dispositions>"
   },
   "acceptance_decision": "unknown",
@@ -305,9 +308,9 @@ dispositions and the final selection are required reported outcomes, not
 additional points in the weighted score.
 
 Keep model identities, usage and cost data, other candidates' results, and
-identifying metadata out of Quality and human finding-audit inputs until the
-respective blind reviews are frozen. Do not copy credentials or other secrets
-into records or review materials.
+identifying metadata out of Quality inputs until its blind reviews are frozen.
+The owner's audit is not blind. Do not copy credentials or other secrets into
+records or review materials.
 
 ### Local data and candidate runs
 

@@ -17,6 +17,14 @@ For setup, manual workflow details, and current limitations, consult
   review, or result.
 - Do not silently change prompts, model settings, token budgets, time limits,
   environment variables, dependencies, or test commands between candidates.
+- For every task, plan one Coding run per model, with at most one corrective
+  prompt and a 30-minute wall-clock limit per run. Apply the project-wide
+  USD 0 additional-charge ceiling to all model and verification calls; do not
+  call models without a verified enforceable spending control. Report
+  unavailable per-run cost as `unknown`.
+- Complete and record evaluation of all five candidates. Include verified
+  failures as failures; record infrastructure-blocked or insufficiently
+  evidenced outcomes as `blocked` or `unknown`.
 - Record unknown measurements as `unknown`; never estimate or invent them.
 - Keep automated test outcomes separate from subjective review scores.
 - Compare only the Coding model. Keep Host and PM procedures fixed, and use one
@@ -28,8 +36,8 @@ For setup, manual workflow details, and current limitations, consult
   eliminate reviewer judgment bias. Verify account access in the post-preparation
   pilot, before scored runs; obtain user approval before any replacement and
   disclose evaluator changes.
-- Keep candidate identities and identifying run metadata out of both Quality
-  and human blind-review inputs. If a neutral review bundle cannot be prepared
+- Keep candidate identities and identifying run metadata out of Quality
+  review inputs. If a neutral review bundle cannot be prepared
   without altering task-relevant evidence, stop and mark the review compromised.
 - Do not merge, cherry-pick, reset, push, or alter the user's main branch without
   explicit user approval.
@@ -69,11 +77,11 @@ For setup, manual workflow details, and current limitations, consult
    session using the same task and rubric. It must stop without scoring if
    identifying metadata is present. Complete and freeze all blind reviews
    before proceeding.
-10. The same human reviewer audits each anonymized Quality finding while
-   candidate/model identities remain hidden. Review one candidate at a time,
+10. The project owner audits each anonymized Quality finding. Review one candidate at a time,
    with only its neutral bundle, task/criteria, deterministic evidence, and
    Quality findings. Record each disposition as confirmed, rejected, modified,
    or unable to verify with brief evidence.
+   The owner has seen the assignment, so the audit is not blind; disclose this.
    Only verified defects enter the defect component; the human audit does not
    overwrite Quality's maintainability or architecture scores. Freeze all
    dispositions before proceeding; report human review separately from the
@@ -83,7 +91,7 @@ For setup, manual workflow details, and current limitations, consult
    branches and opening one PR per run, all linked to the shared GitHub Issue.
    Do not push or open PRs without that approval. Do not disclose model
    identity in PR metadata or review input.
-12. Host presents the results and PR links, then reveals model identities to
+12. Host presents the results, PR links, and model identities to
    the user. Record the selected model/candidate and run, weighted-score
    winner, whether they match, the user's rationale, and explicit integration
    approval. The human selection is not a weighted-score component. Merge only
@@ -95,6 +103,6 @@ If requirements change after the Issue is created, Host updates the Issue only
 after user approval. All candidates affected by that change must receive the
 same revised specification; disclose any run that cannot be repeated fairly.
 
-The pilot follows [its own protocol](../docs/pilot-protocol.md). Calculate its
+The pilot follows the [project protocol](../docs/benchmark-protocol.md). Calculate its
 pilot-only scores, but exclude them from final comparisons and winner
 selection; the scored-benchmark selection and integration steps do not apply.

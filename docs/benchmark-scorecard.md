@@ -1,17 +1,24 @@
 # Benchmark Scorecard
 
-**Version:** 1.1<br>
-**Status:** Approved on November 19, 2026
+**Version:** 1.2<br>
+**Status:** Conversion method approved on November 19, 2026; execution limits
+updated on December 6, 2026
 
 Version 1.1 adds required human finding-audit and final-selection records. The
 100-point weights and conversion rules are unchanged; human preference is not
-an additional score component.
+an additional score component. Version 1.2 records the project-wide run,
+correction, time-target and human-audit decisions without changing the
+conversion rules.
 
 This is the approved conversion method for the weights in the
 [progress report](progress-report.md#33-weighted-score). Freeze this scorecard's version or
-hash and agree on each task's target time, mandatory checks, run limits,
-timeout policy, and repetition count before starting the comparison. Approval
-of this method does not itself approve the SRS baseline or individual tasks.
+hash and record each task's target time, mandatory checks, run limits,
+and timeout policy before starting the comparison. The project execution
+policy is one run per model per task and at most one corrective prompt per run;
+record these limits before starting, as specified in
+[BR-NFR-06](benchmark-requirements.md#2-existing-benchmark-process-requirements).
+Approval of this method does not itself approve the SRS baseline or individual
+tasks.
 
 ## One run: 100 points
 
@@ -82,8 +89,8 @@ the component and overall score `unknown` rather than guessing.
 
 ### Time: 0–15
 
-For each task, agree on a positive target time before any candidate runs. Use
-the same target, limits, and measurement procedure for all candidates. Measure
+Use a 30-minute target for every task. Use the same target, limits, and
+measurement procedure for all candidates. Measure
 wall-clock time from the initial prompt to the accepted result, including
 waiting and corrective rounds; record human interventions and delays separately.
 
@@ -127,8 +134,9 @@ Example only, not an actual result:
 | Iterations | One corrective round | 7 |
 | **Total** | | **71** |
 
-For repeated runs, the model score for a task is the arithmetic mean
-of all its run totals, including verified failures scored 0. Do not calculate a
+If separately approved protocol changes permit repeated runs, the model score
+for a task is the arithmetic mean of all its run totals, including verified
+failures scored 0. Do not calculate a
 complete mean if any planned run is `unknown` or missing. Report the individual
 results, success counts, missing/blocked counts, and repetition count alongside
 the mean. Compare models on the same approved task set and repetitions; do not
@@ -141,11 +149,11 @@ cost, timing, or other candidates' results before its review is complete.
 
 ## Human validation and final selection (reported separately)
 
-After all blind Quality reviews are frozen and before candidate identities are
-revealed, the same human reviewer audits the Quality findings for every
+After all blind Quality reviews are frozen, the project owner audits the
+Quality findings for every
 candidate. Review one candidate at a time using only its neutral bundle, task
-and acceptance criteria, deterministic evidence, and Quality findings. Keep the
-reviewer blind to model identity and other candidates' results. Record each
+and acceptance criteria, deterministic evidence, and Quality findings. The
+owner has seen the assignment; disclose that this audit is not blind. Record each
 finding as `confirmed`, `rejected`, `modified`, or `unable_to_verify`, with
 brief evidence. `confirmed` means the finding's existence, introduced status,
 and severity are verified; count it in the defect component. `rejected` means
@@ -157,7 +165,7 @@ The human audit does not replace or adjust Quality's maintainability or
 architecture scores.
 
 After the audit is frozen and the user-approved neutral PR publication step is
-complete, reveal model identities and metrics to the user. Record the final
+complete, present model identities and metrics to the user. Record the final
 selected model/candidate, the highest weighted-score model/candidate, whether
 they match, the particular `run_id` selected for integration, the user's
 rationale, and explicit integration approval. These are required reported

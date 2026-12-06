@@ -3,6 +3,8 @@
 **Status:** Submitted to the advisor on November 21, 2026. This report reflects
 project status as of November 21, 2026; it does not establish whether the pilot
 or benchmark has since been run.
+Later decisions, including the non-blind owner audit and current execution
+limits, are recorded in the [project protocol](benchmark-protocol.md).
 
 ## 1. Project Information
 
@@ -92,7 +94,7 @@ preparation, and no model scores or comparison results are claimed. Model
 access and actual child-session selection, network-enabled isolation,
 credential handling, and enforcement of the pilot spending limit remain to
 be verified. The pilot has its own scores, but they will not be included in
-the final benchmark comparison. See the [pilot protocol](pilot-protocol.md)
+the final benchmark comparison. See the [project protocol](benchmark-protocol.md)
 for the planned gates and failure handling.
 
 ## 3. Agentic Performance Evaluation Framework
@@ -195,7 +197,7 @@ steps and missing capabilities must be reported honestly.
 The number of repetitions and the measurement collection procedure must be
 decided and documented before benchmark runs.
 See the [preparation checklist and record template](../.opencode/README.md#semi-manual-preparation)
-in the OpenCode benchmark guide and the [pilot protocol](pilot-protocol.md).
+in the OpenCode benchmark guide and the [project protocol](benchmark-protocol.md).
 
 ### 3.2 Evaluation Criteria
 Record the following for each task where applicable; unavailable measurements

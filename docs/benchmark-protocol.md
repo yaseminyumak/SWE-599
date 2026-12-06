@@ -1,4 +1,33 @@
-# Pilot Protocol
+# Benchmark Project Protocol
+
+## Project-wide rules
+
+For every pilot and scored task, use the same approved task and frozen base for
+all five Coding candidates, with separate isolated checkouts and equivalent
+permissions, tools, fixtures and checks. Follow the
+[benchmark requirements](benchmark-requirements.md) and
+[scorecard](benchmark-scorecard.md).
+
+Plan one Coding run per model per task, with at most one corrective prompt.
+Each run has a 30-minute wall-clock limit, including permission waits and
+initial checks. The scorecard's target is also 30 minutes, but is measured
+separately from the initial prompt until acceptance after independent checks.
+Do not silently repeat or replace failed, blocked or missing runs.
+
+The project-wide ceiling is USD 0 in additional charges for Host, PM, Coding,
+Quality and verification calls. Before any model call, verify an enforceable
+control that blocks additional charges and obtain the required call approval.
+Track account-wide usage and report per-run cost as `unknown` when it cannot
+be attributed. Delayed reporting or an alert alone is not an enforceable cap.
+
+Use the same fixed Quality evaluator for separate blinded reviews. After all
+Quality reviews are frozen, the project owner audits each candidate's findings.
+The owner's audit is not blind because the owner has seen the assignment; state
+this limitation in every relevant report. Record all five candidate outcomes
+and their evaluations, including verified failures. Treat missing evidence or
+infrastructure failures as `unknown` or `blocked`, not model failures.
+
+## Pilot-specific procedure
 
 This protocol describes preparation and the later pilot; it is not evidence
 that a pilot has run or that the environment is ready. The pilot takes place
@@ -6,7 +35,7 @@ after the progress report and requires explicit approval for model calls. Its
 purpose is to validate the workflow and practice scoring before the final
 benchmark comparison, not to select a winner.
 
-## Decisions and boundaries
+### Decisions and boundaries
 
 - The topic is the comment character counter described in
   [Benchmark Requirements and Protocol](benchmark-requirements.md#21-pilot-task-comment-character-counter).
@@ -32,8 +61,8 @@ benchmark comparison, not to select a winner.
   independent mandatory checks; include intervening waits and corrective
   rounds. These final checks may finish after the Coding run limit. Record
   both elapsed time for scoring and timed Coding duration.
-- The pilot spending ceiling is **USD 0 in additional charges** across Host,
-  PM, Coding, and Quality calls, including any calls needed for verification.
+- The project-wide spending ceiling is **USD 0 in additional charges** across
+  Host, PM, Coding, and Quality calls, including calls needed for verification.
   Included plan usage may be consumed, but provider-reported credits or premium
   requests must be recorded when available. Verify that additional paid usage
   is disabled or blocked before invoking models; an alert-only budget is not
@@ -43,7 +72,7 @@ benchmark comparison, not to select a winner.
   pilot. Do not push, open PRs, merge, or delete evidence without separate
   approval. Pilot records must remain separate from scored benchmark records.
 
-## A. Preconditions and task approval
+### A. Preconditions and task approval
 
 1. Complete the progress report and confirm the user wants to begin the pilot.
    Record the applicable OpenCode, Node, Docker, dependency-lockfile and
@@ -51,14 +80,12 @@ benchmark comparison, not to select a winner.
    evidence that it can be invoked.
 2. Before any model call, obtain explicit user approval for the calls and
    confirm the account has an enforceable spending control that blocks all
-   additional charges from this pilot (USD 0). Included plan usage may be
-   consumed but must be tracked separately. Record the control, baseline
-   usage, plan, currency, and measurement source without credentials.
-   Account-wide limits and delayed reporting do not by themselves establish a
-   pilot-specific cap when other usage can consume the same budget. If the
-   limit cannot be enforced or attribution cannot be established, stop and
-   ask the user to resolve it before invoking models. Do not change billing
-   settings on the user's behalf without explicit approval.
+   additional charges (USD 0). Included plan usage may be consumed but must
+   be tracked where available. Record the control, baseline usage, plan,
+   currency and measurement source without credentials. Account-wide reports
+   may lag and do not provide per-run attribution; record unavailable per-run
+   cost as `unknown`. If the additional-charge limit cannot be enforced, stop
+   and ask the user. Do not change billing settings without explicit approval.
 3. Host invokes PM to draft the task and one shared Issue, including applicable
    existing SRS IDs, explicit scope, observable acceptance criteria, and
    task-specific independent verification. PM asks the user through Host about
@@ -77,7 +104,7 @@ benchmark comparison, not to select a winner.
    the first Coding call. Configuration changes after freezing require user
    approval and a documented restart or exclusion of affected runs.
 
-## B. Isolation and invocation readiness
+### B. Isolation and invocation readiness
 
 1. Prepare five separate fresh checkouts at the frozen commit, each with its
    own Git metadata, dependencies, SQLite database, uploads and equivalent
@@ -134,7 +161,7 @@ benchmark comparison, not to select a winner.
    `unknown`. Do not substitute a model. Exported transcripts may contain
    sensitive data: restrict access and sanitize before sharing.
 
-## C. Execute each candidate
+### C. Execute each candidate
 
 After all preconditions pass, Host runs the candidates one at a time:
 
@@ -159,7 +186,7 @@ After all preconditions pass, Host runs the candidates one at a time:
    records the commit and verifies there are no uncommitted changes. A missing
    commit or dirty checkout is a failed run, not a reason to discard evidence.
 
-## D. Checks, review, and evidence
+### D. Checks, review, and evidence
 
 Run the same independent checks against each frozen candidate result,
 immediately after its Coding run and before the next candidate starts. Initial
@@ -197,11 +224,12 @@ Use a separate review environment containing only the current neutral bundle,
 approved task, instructions and evidence, not any live candidate checkout,
 Git metadata, or Host-only records. Use a fresh Quality child session for each
 bundle with the same prompt and rubric, and verify its actual model from
-child-session metadata. Freeze all five reviews. Then the same human reviewer audits each bundle and its findings
-one at a time, without identities or other candidates' results, recording
+child-session metadata. Freeze all five reviews. Then the project owner audits
+each bundle and its findings one at a time, recording
 `confirmed`, `rejected`, `modified`, or `unable_to_verify` with evidence.
-Freeze the dispositions before revealing identities. A review with no findings
-is recorded explicitly.
+The owner has seen the assignment, so the human audit is not blind; disclose
+this limitation. Freeze the dispositions before final selection. A review with
+no findings is recorded explicitly.
 
 Host then applies the frozen scorecard to each pilot run, using the Quality
 dimension scores, verified human finding dispositions, mandatory check
@@ -213,9 +241,9 @@ Do not treat a timeout as a score of 0 without an agreed model-attributable
 timeout rule and evidence. If the pilot stops early, retain any score supported
 by the scorecard and mark missing inputs or unstarted runs appropriately.
 Do not expose model identities, timings or other candidates' results to Quality
-or the human reviewer before their blinded work is frozen.
+before its blinded reviews are frozen.
 
-### Pilot record layout
+#### Pilot record layout
 
 Host stores pilot records locally in the working repository under
 `.benchmark/pilot/comment-counter/<pilot-id>/`, separate from candidate
@@ -307,7 +335,7 @@ Host writes and maintains these records manually:
   a reason rather than inventing a log or exit code.
 - `reviews/.../bundle/`: that run's neutral task, source/diff and sanitized
   deterministic evidence with repository-relative paths. `quality.json` holds
-  the Quality output and `human-review.json` records the reviewer's blind
+  the Quality output and `human-review.json` records the owner's non-blind
   finding dispositions and evidence; explicitly record an empty findings
   list when appropriate. Keep model-selection evidence outside the bundle.
 - `report.md`: the pilot-level gate outcomes, evidence references, each
@@ -320,9 +348,9 @@ Create the record root with owner-only access and keep it outside all candidate
 and review container mounts. For review, copy only the current sanitized bundle
 into a separate review environment; do not expose sibling bundles, run records,
 or the model mapping. Verify anonymization before copying. The working
-repository's `.gitignore` does not currently exclude this directory: records
-are local files and must not be staged, committed, pushed, or published without
-explicit user approval and a privacy review. Local storage alone is not a
+repository's `.gitignore` excludes this directory: records must not be
+staged, committed, pushed, or published without explicit user approval and a
+privacy review. Local storage alone is not a
 backup; arrange an access-controlled backup only with user approval.
 
 Never record secrets. Inspect transcripts and logs before retaining them; if
@@ -335,24 +363,25 @@ file and cross-reference it; retain the original. If the record location is
 unavailable, stop and report the problem rather than claiming evidence was
 saved. Do not put pilot-generated records in candidate checkouts.
 
-## E. Outcome and failure handling
+### E. Outcome and failure handling
 
 The pilot passes only if all five assigned models and the fixed evaluator were
 actually verified in their respective child sessions; isolation remained
-verified with network access; all five candidate runs completed within the
-agreed limits and their independent checks/acceptance criteria passed without
-manual code correction; all five blind reviews and the human audit were
-completed; all five pilot scores are calculable under the scorecard; and the
-required records are complete and traceable. Record deviations explicitly.
+verified with network access; all five candidate runs, applicable checks,
+blind reviews, human audits, and evaluations were completed and recorded; and
+the required records are complete and traceable. A verified task or check
+failure is a failed candidate result, not by itself a failed evaluation; apply
+the scorecard's mandatory-failure rule. Record deviations explicitly.
 Do not treat a model self-report, a configuration file, or an unrun check as
 evidence of success.
 
 If infrastructure, billing, authentication, model identity, isolation, or
 evidence is unavailable, stop and record the pilot as `blocked` or `unknown`
 with the reason; do not attribute an infrastructure failure to a model.
-Record a verified task/check failure or timeout as a failed pilot run, retain
-its evidence, and stop the pilot for user review. Do not retry, replace a
-model, alter the task or extend limits without user approval and a documented
-plan. The final report lists each gate and its evidence and states
+Record a verified task/check failure or timeout as a failed pilot run and
+retain its evidence. Continue evaluation when the environment and evidence
+remain safe and sufficient; otherwise stop for user review. Do not retry,
+replace a model, alter the task or extend limits without user approval and a
+documented plan. The final report lists each gate and its evidence and states
 `passed`, `failed`, or `blocked/unknown`. Keep pilot-only scores out of final
 benchmark results. Afterward, ask the user what to do with the Issue and outputs.

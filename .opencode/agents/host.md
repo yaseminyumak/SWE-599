@@ -63,12 +63,21 @@ and record the returned number and URL. Do not create a separate Issue for
 each candidate; stop if PM cannot create the approved Issue.
 
 For the pilot, follow the separate
-[pilot protocol](../../docs/pilot-protocol.md). PM drafts the task during the
+[project protocol](../../docs/benchmark-protocol.md). PM drafts the task during the
 pilot, before any Coding run; the user approves it and its Issue before PM
 creates the Issue. Calculate pilot-only scores as specified in the protocol,
 but exclude them from final benchmark comparisons and winner selection.
 
 ### 3. Freeze the experiment definition
+Plan one Coding run per model per task, with at most one corrective prompt
+and a 30-minute wall-clock limit, for both pilot and scored tasks. The USD 0
+additional-charge ceiling applies to all project model and verification calls;
+verify an enforceable spending control before any model call and record
+unavailable per-run cost as `unknown`.
+Complete and record evaluation of all five candidates, including verified
+failed results. Do not repeat or replace a run without separate user approval
+and a documented protocol change.
+
 Before launching candidates, record:
 - task ID and task-spec version/hash;
 - shared GitHub Issue number/URL and approved Issue version/hash;
@@ -150,16 +159,17 @@ present it as blind. Send each bundle in a fresh Quality session with only a
 neutral candidate label. Do not provide candidate identities, rankings, or
 other candidate results.
 
-After all Quality reviews are frozen, have the same human reviewer audit every
-candidate's Quality findings while identities remain masked. For one candidate
+After all Quality reviews are frozen, have the project owner audit every
+candidate's Quality findings. For one candidate
 at a time, provide only its neutral review bundle, approved task/criteria,
 deterministic evidence, and Quality findings; do not provide the mapping or
 other candidates' reviews/results. Record each finding's disposition as
 `confirmed`, `rejected`, `modified`, or `unable_to_verify`, with brief
 evidence. Count only verified defects according to the approved scorecard; do
 not change Quality's maintainability or architecture scores in this audit.
-Freeze the human dispositions before revealing the candidate-to-model mapping.
-After all candidate runs, Quality reviews, and blind human finding audits are
+The owner has seen the assignment, so disclose that the audit is not blind.
+Freeze the human dispositions before final selection.
+After all candidate runs, Quality reviews, and human finding audits are
 frozen, ask the user to approve publishing the neutral run branches and opening
 one PR per run, linked to the shared GitHub Issue. Do not push or open PRs
 without that approval. Keep model/provider identities out of branch and PR
@@ -174,7 +184,7 @@ reporting the failure.
 Do not reduce the result to one unexplained winner score. Present:
 - acceptance criteria pass/fail;
 - build and test results;
-- Quality scores and findings, plus the blind human finding-audit dispositions;
+- Quality scores and findings, plus the owner's non-blind audit dispositions;
 - Sonar/static-analysis findings;
 - elapsed time;
 - input/output tokens and cost, if captured from provider/runner telemetry;
@@ -196,7 +206,7 @@ say that no candidate is eligible. The user may choose a different candidate
 or request another run.
 
 ### 7. User selection and integration
-After the human finding audit is frozen, reveal model identities alongside the
+After the human finding audit is frozen, present model identities alongside the
 metrics and PR links to the user. Record the user's selected model/candidate,
 highest weighted-score model/candidate, whether they match, selected
 implementation `run_id`, and selection rationale. This human choice is a
@@ -211,7 +221,7 @@ resulting integration commit as the base commit for the next task.
 Store one immutable experiment record per task and candidate under
 `.benchmark/` (or the user-approved storage location). Never overwrite raw
 candidate outputs. For the pilot, use the specific
-[pilot record layout](../../docs/pilot-protocol.md#pilot-record-layout) instead
+[pilot record layout](../../docs/benchmark-protocol.md#pilot-record-layout) instead
 of the scored-experiment layout below. For scored experiments, keep:
 - `tasks/<task-id>.json`
 - GitHub Issue number/URL in the task record;

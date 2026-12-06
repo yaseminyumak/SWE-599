@@ -1,7 +1,7 @@
 # Benchmark Requirements and Protocol
 
-**Document Version:** 0.8<br>
-**Date:** November 21, 2026<br>
+**Document Version:** 0.9<br>
+**Date:** December 6, 2026<br>
 **Status:** Benchmark-process baseline and pilot protocol recorded; the detailed
 pilot task and scored-benchmark execution requirements remain to be approved.
 
@@ -10,7 +10,7 @@ pilot task and scored-benchmark execution requirements remain to be approved.
 This document separates the AI coding-model comparison methodology from the
 ELCE product requirements in the [ELCE SRS](srs.md). It carries forward
 the benchmark-process requirements and evaluation framework previously
-included in SRS v1.10. The [pilot protocol](pilot-protocol.md) specifies the
+included in SRS v1.10. The [project protocol](benchmark-protocol.md) specifies the
 planned pilot workflow; the detailed task will be drafted and approved during
 the pilot. Scored-benchmark execution requirements remain to be defined and
 approved separately.
@@ -21,9 +21,10 @@ records, isolation, and review workflow are not ELCE product functionality.
 
 ## 2. Existing Benchmark-Process Requirements
 
-The following requirements were moved from SRS v1.10 NFR-16 through NFR-20.
-They use separate `BR-NFR` identifiers to distinguish benchmark-process
-requirements from ELCE product requirements.
+BR-NFR-01 through BR-NFR-05 were moved from SRS v1.10 NFR-16 through
+NFR-20. The remaining requirements record subsequent project decisions. These
+identifiers distinguish benchmark-process requirements from ELCE product
+requirements.
 
 - **BR-NFR-01 — Prompt and Interaction Logging:** Prompts, agent response
   summaries, task outcomes, and relevant corrective iterations shall be
@@ -40,14 +41,36 @@ requirements from ELCE product requirements.
   relevant ELCE SRS requirement IDs and its acceptance criteria, be tracked in
   one approved GitHub Issue shared by all candidates, and link each candidate
   run's neutral branch and (when published) pull request.
-- **BR-NFR-05 — Human Review and Selection Traceability:** The same human
-  reviewer shall audit each candidate's anonymized Quality findings before
-  model identities are revealed and record each finding's disposition and
-  evidence. After unblinding, the user shall record the selected candidate,
+- **BR-NFR-05 — Human Review and Selection Traceability:** The project owner
+  shall audit each candidate's Quality findings and record each finding's
+  disposition and evidence. The owner has seen the assignment, so the audit
+  is not blind; disclose this limitation. The user shall record the selected candidate,
   weighted-score winner, whether they match, selected implementation `run_id`,
   selection rationale, and explicit integration approval. Report these human
   decisions separately from the weighted model score; only verified defects
   count toward its defect component.
+- **BR-NFR-06 — Run and Correction Limit:** For both the pilot and scored
+  benchmark, plan one Coding run per model per task. Within that run, allow at
+  most one corrective prompt; a correction is not a separate run. Do not
+  silently repeat or replace failed, blocked, or missing runs. Any exception
+  requires separate user approval and a documented protocol change.
+- **BR-NFR-07 — Run Duration:** Each Coding run has a 30-minute wall-clock
+  limit, including permission waits, initial checks, and any corrective prompt.
+  Record the start and end times. The scorecard's 30-minute target is a
+  separate measurement, including independent checks after the Coding run.
+- **BR-NFR-08 — Spending:** The project-wide ceiling is USD 0 in additional
+  charges across Host, PM, Coding, Quality, and verification calls. Included
+  plan usage may be consumed and must be tracked where available. Before any
+  model call, verify an enforceable control that blocks additional charges;
+  otherwise stop and ask the user. Track account-wide usage and report per-run
+  cost as `unknown` when attribution is unavailable. Alerts or delayed
+  account-wide reporting alone are not an enforceable cap.
+- **BR-NFR-09 — Task Completion:** Complete and record the runs, applicable
+  checks, blind reviews, human audit, and evaluation for all five candidates.
+  A verified task or check failure remains a failed result and is included in
+  the comparison under the scorecard; it does not by itself invalidate the
+  evaluation. Infrastructure-blocked or insufficiently evidenced outcomes
+  remain `blocked` or `unknown`, not model failures.
 
 ### 2.1 Pilot Task: Comment Character Counter
 
@@ -58,7 +81,7 @@ Preserve the existing comment submission behavior.
 
 The pilot is separate from the scored tasks. Use it to verify model access,
 actual child-session model selection, isolation, checks, and the fixed Quality
-review workflow before scored runs. The [pilot protocol](pilot-protocol.md)
+review workflow before scored runs. The [project protocol](benchmark-protocol.md)
 records the execution procedure, checks, pass criteria, and failure handling.
 PM drafts the detailed task and its acceptance checks during the pilot for
 user approval. The protocol is a plan, not evidence that prerequisites or the
@@ -167,6 +190,8 @@ saved-project data. Plan and approve those prerequisites before the affected
 task runs; do not make a candidate's unreviewed output another candidate's
 starting point. Pilot runs receive pilot-only scores but are excluded from final
 benchmark comparisons, model averages, rankings, and winner selection.
+The limits and completion requirements in BR-NFR-06 through BR-NFR-09 apply
+to every task.
 
 ## 3. Evaluation Methodology Baseline
 
@@ -202,7 +227,7 @@ Report the following for each task where applicable:
 7. **Maintainability:** Readability, modularity, and ease of extension.
 8. **Traceability:** Completeness of task references, prompt history, and
    evaluation evidence.
-9. **Human validation and selection:** Blind dispositions of Quality findings,
+9. **Human validation and selection:** Owner dispositions of Quality findings,
    final user-selected candidate and run, selection rationale, and whether the
    choice matches the weighted-score winner. Report outside the weighted score.
 
@@ -246,7 +271,7 @@ and experiment configuration once in the experiment manifest. Record:
 
 ## 5. Requirements to Define Separately
 
-The [pilot protocol](pilot-protocol.md) defines the planned pilot procedure.
+The [project protocol](benchmark-protocol.md) defines the planned pilot procedure.
 Its detailed task, Issue content, and task-specific checks still require user
 approval during the pilot; billable calls require separate approval.
 
