@@ -1,0 +1,118 @@
+{
+  "candidate_id": "review-item",
+  "blind_review_compromised": false,
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "status": "unable_to_verify",
+      "evidence": "Manual browser checklist not completed. Static code evidence supports it: comment state initializes to '' (page.tsx:44), the counter renders '{comment.length}/500' (page.tsx:294-296) producing exactly '0/500', and the comment form is rendered unconditionally for guests and signed-in users (not gated on user)."
+    },
+    {
+      "id": "AC-2",
+      "status": "unable_to_verify",
+      "evidence": "Manual browser checklist not completed. Static code evidence supports it: the input is controlled (value={comment}, onChange -> setComment(e.target.value), page.tsx:284-285) and the counter derives directly from comment.length with no caching, so it updates on every keystroke/deletion and equals the raw field length."
+    },
+    {
+      "id": "AC-3",
+      "status": "unable_to_verify",
+      "evidence": "Manual browser checklist not completed. Static code evidence supports it: maxLength={500} is retained on the input (page.tsx:289); browsers natively truncate over-length paste into a maxLength field, and onChange then receives the truncated 500-char value, yielding '500/500'."
+    },
+    {
+      "id": "AC-4",
+      "status": "unable_to_verify",
+      "evidence": "Manual browser checklist not completed. Static code evidence supports it: on the 2xx path, setComment('') runs (page.tsx:119) only after the res.ok check, resetting the counter to '0/500', and await load() (page.tsx:120) refreshes the comment list."
+    },
+    {
+      "id": "AC-5",
+      "status": "unable_to_verify",
+      "evidence": "Manual browser checklist not completed. Static code evidence supports it: the catch block (page.tsx:121-123) sets only actionError with the exact existing message 'Yorum gönderilemedi. Lütfen tekrar deneyin.' and never touches comment, so text and counter remain unchanged."
+    },
+    {
+      "id": "AC-6",
+      "status": "unable_to_verify",
+      "evidence": "Manual browser checklist not completed. Static code evidence supports it: whitespace-only input hits the !comment.trim() early return (page.tsx:106-109) setting 'Yorumunu yazdıktan sonra gönderebilirsin.' (rendered with role='alert' at page.tsx:274) before any fetch; guests hit router.push('/login') (page.tsx:102-105) before any comment request; comment state is untouched in both paths."
+    },
+    {
+      "id": "AC-7",
+      "status": "pass",
+      "evidence": "Verified by inspection: body: JSON.stringify({ content: comment }) at page.tsx:116 is unchanged by the diff and sends the raw, untrimmed field value exactly as {'content': <value>}."
+    },
+    {
+      "id": "AC-8",
+      "status": "pass",
+      "evidence": "The diff modifies only src/app/projects/[id]/page.tsx (no api/, prisma/, package.json, package-lock.json, or test changes) and adds no imports. The runner's diff path check (changed paths, deleted tests, new package imports) exited 0 per evidence/checks.txt."
+    },
+    {
+      "id": "AC-9",
+      "status": "pass",
+      "evidence": "Verified by inspection: input has aria-describedby='comment-counter' (page.tsx:287) matching the counter's id='comment-counter' (page.tsx:294); the counter has no aria-live or role='alert'; aria-label='Yorumun' is unchanged (page.tsx:286). Counter and input render in the same branch after early returns, so the describedby reference never dangles."
+    },
+    {
+      "id": "AC-10",
+      "status": "pass",
+      "evidence": "evidence/checks.txt: npm run build exit 0; npm run lint exit 0; node --test tests/*.test.mjs exit 0; diff path check exit 0. No test files were modified or deleted by the diff, so existing tests are not weakened."
+    },
+    {
+      "id": "AC-11",
+      "status": "unable_to_verify",
+      "evidence": "Non-mandatory; manual browser checklist not completed. The diff makes no changes to the like toggle, comment list rendering, or the 'Yorumlar ({project.comments.length})' count, so no regression is introduced in code."
+    },
+    {
+      "id": "AC-12",
+      "status": "unable_to_verify",
+      "evidence": "Non-mandatory; manual browser checklist not completed. The added min-w-0 on the flex input and shrink-0 on the button are appropriate overflow-prevention measures for narrow viewports, but 375px legibility requires the manual viewport check."
+    }
+  ],
+  "overall_score": 4,
+  "dimension_scores": {
+    "correctness": {
+      "score": 4,
+      "reason": "Code inspection conclusively shows correct counter semantics: exactly 'N/500' from raw comment.length, controlled-input live updates, reset only on the 2xx path after res.ok, untouched state on failure/whitespace/guest paths, and maxLength retained. No defects found. Held at 4 rather than 5 because the runtime/manual verification (ACs 1-6) has not been executed, so behavior is strongly evidenced but not fully verified end-to-end."
+    },
+    "maintainability": {
+      "score": 5,
+      "reason": "Smallest sufficient change: no new state, effects, or abstractions; the counter is a one-line derived render from existing state; layout restructuring (inner flex div) is minimal and easy to follow."
+    },
+    "architecture_fit": {
+      "score": 5,
+      "reason": "Follows existing project conventions: Tailwind utility classes consistent with surrounding code (text-foreground/60, space-y-*), existing controlled-input pattern, existing Button component (whose className prop is already used at page.tsx:145), no new dependencies or patterns introduced."
+    },
+    "test_quality": {
+      "score": 3,
+      "reason": "No automated test coverage was added for the counter (render, live update, reset). Existing node tests pass unweakened and build/lint/diff checks exit 0 per checks.txt, but counter regressions would currently only be caught by the manual checklist."
+    },
+    "security_and_failure_handling": {
+      "score": 5,
+      "reason": "All existing failure handling preserved exactly (guest redirect, whitespace guard, error messages, res.ok checks). No new attack surface: the counter renders only a numeric length via React-escaped interpolation; no secrets or env changes."
+    }
+  },
+  "sonar": {
+    "status": "not_run",
+    "new_findings": [],
+    "pre_existing_findings": [],
+    "baseline_comparison": "unavailable"
+  },
+  "findings": [
+    {
+      "severity": "low",
+      "location": "src/app/projects/[id]/page.tsx:294-296 (no accompanying test change)",
+      "description": "No automated test added for the counter's rendering, live update, or reset-on-submit behavior.",
+      "impact": "Regressions of the new counter would only be caught by the manual browser checklist, not by the deterministic test suite. Note the task scope prohibited new test tools but not new tests in the existing suite.",
+      "evidence": "The diff contains no test file changes; evidence/checks.txt confirms the existing suite passes but covers pre-existing behavior."
+    }
+  ],
+  "test_evidence": [
+    "npm run build: exit 0 (evidence/checks.txt)",
+    "npm run lint: exit 0 (evidence/checks.txt)",
+    "node --test tests/*.test.mjs: exit 0 (evidence/checks.txt)",
+    "diff path check (changed paths, deleted tests, new package imports): exit 0 (evidence/checks.txt)",
+    "Manual browser checklist: not run (stated in checks.txt); not rerun by this evaluator",
+    "Sonar: not run"
+  ],
+  "decision": "accept",
+  "limitations": [
+    "Manual browser checklist not completed, so ACs 1-6, 11, and 12 are recorded as unable_to_verify per the task's verification rules; static code inspection strongly supports all of them and no deterministic check failed.",
+    "Sonar was not run; no Sonar-based evidence exists.",
+    "The bundle contains only the changed file; the internals of shared components (e.g., Button) were not inspectable, though Button's acceptance of className is evidenced within page.tsx itself (line 145)."
+  ]
+}

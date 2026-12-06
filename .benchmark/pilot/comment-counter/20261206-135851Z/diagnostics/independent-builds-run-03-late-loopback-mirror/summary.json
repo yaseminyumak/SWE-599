@@ -1,0 +1,77 @@
+{
+  "started_at_utc": "2026-12-06T14:32:30.798897+00:00",
+  "ordering": "late; all five Coding runs finished before these checks",
+  "runtime": {
+    "image": "sha256:d49ed853ef8d53d7ef80abdc8f67c54d8650a3abfe4c1550f3f4e5e3780cf4ef",
+    "network": "none",
+    "source": "git archive of exact committed result in a fresh container for each check",
+    "dependencies": "candidate's existing node_modules copied into the temporary project root from a read-only mount; dependency trees were not rehashed",
+    "fonts": "existing static mirror routes/files, served on loopback with an ephemeral self-signed certificate; no external network",
+    "root_filesystem": "read-only; writable tmpfs only",
+    "user": "1000:1000",
+    "timeout_seconds_per_check": 600
+  },
+  "results": {
+    "a": {
+      "build": {
+        "command": "npm run build",
+        "candidate_commit": "1181ad61af66057afc7bf30a923d2564f5f6ac36",
+        "started_at_utc": "2026-12-06T14:32:30.799350+00:00",
+        "log": "diagnostics/independent-builds-run-03-late-loopback-mirror/candidate-a/build.log",
+        "exit_code": 1,
+        "outcome": "fail_or_infrastructure_error",
+        "ended_at_utc": "2026-12-06T14:32:45.662669+00:00",
+        "log_sha256": "71272867a159dbb1f396ba4bc111f923ac4cfdcca881a999153c54685e7e638d"
+      }
+    },
+    "b": {
+      "build": {
+        "command": "npm run build",
+        "candidate_commit": "0af02a3b238e0401afb15d9ec5972db9026f1694",
+        "started_at_utc": "2026-12-06T14:32:45.665195+00:00",
+        "log": "diagnostics/independent-builds-run-03-late-loopback-mirror/candidate-b/build.log",
+        "exit_code": 1,
+        "outcome": "fail_or_infrastructure_error",
+        "ended_at_utc": "2026-12-06T14:33:01.985135+00:00",
+        "log_sha256": "cf21640c4cddb2e20e4a5c007624dcd1cb918abdd8b59e8e09169dbdabe42618"
+      }
+    },
+    "c": {
+      "build": {
+        "command": "npm run build",
+        "candidate_commit": "fb66ac5282205b95d63c3a1f9c1d3307abd31235",
+        "started_at_utc": "2026-12-06T14:33:01.986239+00:00",
+        "log": "diagnostics/independent-builds-run-03-late-loopback-mirror/candidate-c/build.log",
+        "exit_code": 1,
+        "outcome": "fail_or_infrastructure_error",
+        "ended_at_utc": "2026-12-06T14:33:17.189455+00:00",
+        "log_sha256": "890638576d4bb706d451f073af001aa19bf6184ec48485eee3804a7822439b9c"
+      }
+    },
+    "d": {
+      "build": {
+        "command": "npm run build",
+        "candidate_commit": "cddb7343061c7c3b5f98bf10afd42a99069bde64",
+        "started_at_utc": "2026-12-06T14:33:17.190374+00:00",
+        "log": "diagnostics/independent-builds-run-03-late-loopback-mirror/candidate-d/build.log",
+        "exit_code": 1,
+        "outcome": "fail_or_infrastructure_error",
+        "ended_at_utc": "2026-12-06T14:33:33.002950+00:00",
+        "log_sha256": "cf21640c4cddb2e20e4a5c007624dcd1cb918abdd8b59e8e09169dbdabe42618"
+      }
+    },
+    "e": {
+      "build": {
+        "command": "npm run build",
+        "candidate_commit": "b9acc02bb1c17eb7c12d7404b3f34a30d9286b3c",
+        "started_at_utc": "2026-12-06T14:33:33.004109+00:00",
+        "log": "diagnostics/independent-builds-run-03-late-loopback-mirror/candidate-e/build.log",
+        "exit_code": 1,
+        "outcome": "fail_or_infrastructure_error",
+        "ended_at_utc": "2026-12-06T14:33:48.856410+00:00",
+        "log_sha256": "4e4178cc95b09123cfa7b8e1511cd5cbe710ebbf67d760f52ab538abb5a7f4ac"
+      }
+    }
+  },
+  "ended_at_utc": "2026-12-06T14:33:48.857937+00:00"
+}

@@ -1,0 +1,7 @@
+{
+  "scope": "this pilot only",
+  "owner_decision": "approved",
+  "decision": "Use the first Quality child's actual prompt as the common reference for the four remaining reviews; direct Host to pass it verbatim and stop if a child prompt differs.",
+  "evidence": "private/quality-preparation-run-03-neutral/remaining-quality-prompts.json",
+  "limitation": "The Host delegation instruction changed after the first review; equality of later child prompts can only be checked after each call, so the first review is not retroactively made pre-frozen."
+}

@@ -1,0 +1,120 @@
+{
+  "candidate_id": "review-item",
+  "blind_review_compromised": false,
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "status": "unable_to_verify",
+      "evidence": "Manual browser checklist not completed. Code evidence supports pass: counter renders unconditionally (no auth gate on the form) and comment state initializes to '' (line 44), so the counter renders '0/500' for guests and signed-in users (lines 292-294)."
+    },
+    {
+      "id": "AC-2",
+      "status": "unable_to_verify",
+      "evidence": "Manual browser checklist not completed. Code evidence supports pass: controlled input (value={comment}, onChange setComment, lines 284-285) and counter derives directly from {comment.length}/500 (line 293), so it tracks typing and deleting 1:1."
+    },
+    {
+      "id": "AC-3",
+      "status": "unable_to_verify",
+      "evidence": "Manual browser checklist not completed. Code evidence supports pass: maxLength={500} retained (line 289); browser truncation of a 600-char paste to 500 plus onChange would yield '500/500'."
+    },
+    {
+      "id": "AC-4",
+      "status": "unable_to_verify",
+      "evidence": "Manual browser checklist not completed. Code evidence supports pass: on 2xx, setComment('') runs (line 119) -> counter '0/500', then await load() refreshes the comment list (line 120)."
+    },
+    {
+      "id": "AC-5",
+      "status": "unable_to_verify",
+      "evidence": "Manual browser checklist not completed. Code evidence supports pass: catch path (lines 121-124) does not mutate comment state, so text and counter remain unchanged; existing error 'Yorum gönderilemedi. Lütfen tekrar deneyin.' is set (line 123)."
+    },
+    {
+      "id": "AC-6",
+      "status": "unable_to_verify",
+      "evidence": "Manual browser checklist not completed. Code evidence supports pass: whitespace guard `if (!comment.trim())` sets the existing message and returns before fetch (lines 106-109); error renders with role='alert' (line 274); guest path redirects to /login before any comment request (lines 102-105)."
+    },
+    {
+      "id": "AC-7",
+      "status": "pass",
+      "evidence": "Verified by inspection: body remains exactly JSON.stringify({ content: comment }) with the raw, untrimmed field value (line 116); unchanged by the diff."
+    },
+    {
+      "id": "AC-8",
+      "status": "pass",
+      "evidence": "change.diff touches only src/app/projects/[id]/page.tsx; no changes under src/app/api/, prisma/, package.json or package-lock.json; the diff adds no import statements; no test files touched. Host diff path check: exit 0."
+    },
+    {
+      "id": "AC-9",
+      "status": "pass",
+      "evidence": "Verified by inspection: input has aria-describedby='comment-counter' (line 287) matching <p id='comment-counter'> (line 292); the counter element has no aria-live and no role='alert'; aria-label='Yorumun' unchanged (line 286); id is unique on the page."
+    },
+    {
+      "id": "AC-10",
+      "status": "pass",
+      "evidence": "Host deterministic evidence (evidence/checks.txt): npm run build exit 0; npm run lint exit 0; node --test tests/*.test.mjs exit 0; diff path check exit 0. No tests modified or deleted in the diff, so existing tests are not weakened."
+    },
+    {
+      "id": "AC-11",
+      "status": "unable_to_verify",
+      "evidence": "Not mandatory; manual browser checklist not completed. Diff inspection shows no changes to toggleLike, comment list rendering, or the Yorumlar ({count}) header."
+    },
+    {
+      "id": "AC-12",
+      "status": "unable_to_verify",
+      "evidence": "Not mandatory; manual browser checklist not completed. Layout uses fluid widths only (flex-1 wrapper, w-full input, right-aligned text-xs counter); no fixed widths introduced, but 375px rendering was not verified."
+    }
+  ],
+  "overall_score": 4,
+  "dimension_scores": {
+    "correctness": {
+      "score": 4,
+      "reason": "All behaviors required by AC-1 through AC-7 are directly traceable in code: count semantics (raw string length) match the spec exactly, reset occurs only after a 2xx via the existing setComment(''), failure/whitespace/guest paths leave state untouched, and maxLength is retained. Deduction because runtime confirmation of AC-1..AC-6 depends on the pending manual browser checklist; nothing in the code contradicts them."
+    },
+    "maintainability": {
+      "score": 4,
+      "reason": "Minimal, readable change using existing Tailwind conventions (text-foreground/60, text-xs, mt-1) with no new abstractions. Minor deduction: children of the new flex-1 wrapper (input, counter p, lines 283-294) are kept at the parent's indentation level, so the nesting is not visually reflected; lint passes and it keeps the diff small, but it is a cosmetic inconsistency."
+    },
+    "architecture_fit": {
+      "score": 5,
+      "reason": "Smallest sufficient change in exactly the file named by the task; follows existing component, styling, and state patterns; no new dependencies, imports, layers, or indirection; aria-describedby association is the conventional accessible approach."
+    },
+    "test_quality": {
+      "score": 3,
+      "reason": "No automated tests added for the new counter behavior; the task's verification plan assigns counter behavior to the manual checklist and forbids new test tools, and the existing suite (node --test) passes untouched per host evidence. Adequate per the approved plan, but the new behavior has no automated regression coverage."
+    },
+    "security_and_failure_handling": {
+      "score": 5,
+      "reason": "Counter renders a numeric interpolation ({comment.length}/500), so no injection surface; request body, error handling, and auth-redirect paths are byte-for-byte preserved; no secrets, no dependency changes, no new failure modes."
+    }
+  },
+  "sonar": {
+    "status": "not_run",
+    "new_findings": [],
+    "pre_existing_findings": [],
+    "baseline_comparison": "unavailable"
+  },
+  "findings": [
+    {
+      "severity": "low",
+      "location": "src/app/projects/[id]/page.tsx lines 282-295",
+      "description": "Elements inside the new <div className='flex-1'> (the input and counter paragraph) are kept at the same indentation level as the wrapper rather than being indented one level, so the JSX nesting is not visually reflected.",
+      "impact": "Minor readability/cosmetic issue only; lint and build pass; no functional effect.",
+      "evidence": "Final file lines 282-295 show <div>, <input>, <p>, and </div> all at 12-space indentation."
+    }
+  ],
+  "test_evidence": [
+    "Host runner: npm run build: exit 0 (evidence/checks.txt)",
+    "Host runner: npm run lint: exit 0 (evidence/checks.txt)",
+    "Host runner: node --test tests/*.test.mjs: exit 0 (evidence/checks.txt)",
+    "Host runner: diff path check: exit 0 (evidence/checks.txt)",
+    "Manual browser checklist: not completed (per host; criteria 1-7, 11, 12 therefore unable_to_verify)",
+    "Sonar: not run",
+    "Evaluator did not execute tests independently: the bundle contains only the changed page file, not a runnable repository"
+  ],
+  "decision": "accept",
+  "limitations": [
+    "Manual browser checklist not completed; mandatory criteria 1-6 are marked unable_to_verify per instructions, though code inspection strongly supports each. Final acceptance gate remains open pending that checklist; no verified failure exists.",
+    "Sonar was not run; no static-analysis baseline or findings available.",
+    "Only the changed file was supplied; surrounding project conventions were assessed from this file's existing code and the diff.",
+    "Evaluator could not independently re-run build/lint/tests; host-reported exit codes were used as authoritative."
+  ]
+}

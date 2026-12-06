@@ -1,0 +1,13 @@
+{
+  "status": "owner_approved_restart_with_open_tools",
+  "pilot_id": "20261206-135851Z",
+  "prior_run": "candidate-a/run-02",
+  "restart": "The owner chose to restart all five candidates with the new permissions. Earlier run and manifest records remain preserved.",
+  "permissions": "The owner requested all tool permissions for Host, Coding and Quality, and accepted that the pinned runtime independently denies browser and the browser skill. Docker network, mounts and credential isolation remain in force.",
+  "quality_risk": "Quality can edit its workspace with this policy. Preserve immutable review evidence and report any alteration; blind review still excludes the candidate-to-model mapping.",
+  "assignment": "The existing private assignment remains unchanged, per the owner's earlier choice. The assistant has seen the candidate-b assignment.",
+  "isolation_exception": "The owner approved a pilot-only exception for missing historical isolation evidence; it remains unknown, not passed.",
+  "script_review_exception": "The owner approved a pilot-only exception for missing independent script review; no such review was performed. Snapshot integrity checks remain mandatory.",
+  "spending": "The owner previously confirmed the USD 0 additional-spend limit; independent technical verification was not repeated.",
+  "authorization": "The owner approved restarting the five-candidate pilot using the new permissions and recorded exceptions."
+}

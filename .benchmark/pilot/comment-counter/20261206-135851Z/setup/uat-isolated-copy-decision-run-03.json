@@ -1,0 +1,9 @@
+{
+  "scope": "this pilot's manual browser checks",
+  "owner_decision": "approved",
+  "deviation": "Run each candidate's exact committed source and synthetic fixture as a temporary copy in an isolated container rather than executing the live checkout directly.",
+  "network": "Container has no external network. A host loopback-only byte relay provides localhost:3000 access to the container.",
+  "fixture": "Copy each candidate's existing synthetic database, uploads and installed dependencies without modifying the source checkout. Compare each database and lockfile against the frozen fixture hashes before use.",
+  "manual_checklist": "Same human, Chrome version, localhost:3000, viewports, step order, and equivalent fixture for all candidates. Do not treat readiness probes as UAT.",
+  "limitations": "The container and local relay differ from directly running the candidate checkout and may add overhead. Record this deviation, the earlier late-check deviation and any inability to perform a checklist step."
+}

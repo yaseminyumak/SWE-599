@@ -1,0 +1,9 @@
+{
+  "scope": "pilot run-03 and future benchmark tasks",
+  "source": "project owner",
+  "owner_statement": "süre puanını 30 dk içinde yapan 15 alır şeklinde değil, ilgili taska göre en kısa sürede yapan en yüksek ve kademeli azalacak şekilde revize edelim",
+  "method_choice": "Orantılı",
+  "comparison_scope": "Kabul sonucu ne olursa olsun süresi doğrulanan tüm koşular",
+  "decision": "For each task, calculate time points as 15 times the shortest verified positive Coding duration divided by the candidate's verified positive Coding duration, regardless of acceptance result.",
+  "limitations": "Applying this change to the completed pilot is retrospective. A failed or blocked run with a reliable time can set the fastest reference. Missing or unreliable times cannot be assumed; report a measured-subset reference and provisional comparisons until all planned durations are known."
+}

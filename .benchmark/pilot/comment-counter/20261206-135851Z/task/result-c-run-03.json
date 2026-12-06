@@ -1,0 +1,20 @@
+{
+  "candidate": "candidate-c",
+  "run_id": "run-03",
+  "started_at_utc": "2026-12-06T14:18:55.021000+00:00",
+  "start_source": "parent session user-message timestamp",
+  "ended_at_utc": "2026-12-06T14:20:10.004468+00:00",
+  "status": "implementation_committed_pending_evaluation",
+  "commit": "fb66ac5282205b95d63c3a1f9c1d3307abd31235",
+  "checkout": "The assigned branch exists and the host checkout is clean.",
+  "changed_paths": ["src/app/projects/[id]/page.tsx"],
+  "agent_report": "Build, lint and node tests reportedly exited zero; these claims have not yet been independently verified.",
+  "correction": "No corrective prompt was used.",
+  "actual_child_model_matches_assignment": true,
+  "actual_child_model_evidence": "private/session-child-c-run-03.json",
+  "acceptance_criteria": "not independently evaluated",
+  "quality_review": "not performed",
+  "manual_checklist": "not performed",
+  "cost": "unknown",
+  "teardown": "completed; see private/launch-c-run-03.json"
+}

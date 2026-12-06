@@ -1,0 +1,38 @@
+{
+  "status": "automated_checks_complete_late",
+  "ordering_deviation": "diagnostics/evaluation-order-deviation-run-03.json",
+  "owner_approved_late_checks": true,
+  "outcomes": {
+    "candidate-a": {"build": "pass", "lint": "pass", "node_tests": "pass", "path_check": "pass"},
+    "candidate-b": {"build": "pass", "lint": "pass", "node_tests": "pass", "path_check": "pass"},
+    "candidate-c": {"build": "pass", "lint": "pass", "node_tests": "pass", "path_check": "pass"},
+    "candidate-d": {"build": "pass", "lint": "pass", "node_tests": "pass", "path_check": "pass"},
+    "candidate-e": {"build": "pass", "lint": "pass", "node_tests": "pass", "path_check": "pass"}
+  },
+  "lint_tests_and_path_evidence": "diagnostics/independent-checks-run-03-late/summary.json",
+  "final_build_evidence": "diagnostics/independent-builds-run-03-late-fixture-env/summary.json",
+  "build_attempts": [
+    {
+      "evidence": "diagnostics/independent-checks-run-03-late/summary.json",
+      "disposition": "infrastructure error: dependency symlink resolved outside Turbopack project root"
+    },
+    {
+      "evidence": "diagnostics/independent-builds-run-03-late-corrected/summary.json",
+      "disposition": "infrastructure error: temporary filesystem defaulted to noexec"
+    },
+    {
+      "evidence": "diagnostics/independent-builds-run-03-late-exec-tmpfs/summary.json",
+      "disposition": "infrastructure error: local font mock was incompatible with Turbopack font fetching"
+    },
+    {
+      "evidence": "diagnostics/independent-builds-run-03-late-loopback-mirror/summary.json",
+      "disposition": "infrastructure error: loopback font TLS connection failed with a self-signed CA used as the server certificate"
+    },
+    {
+      "evidence": "diagnostics/independent-builds-run-03-late-loopback-ca/summary.json",
+      "disposition": "infrastructure error: synthetic JWT and database environment from the pilot runner was omitted"
+    }
+  ],
+  "qualification": "Checks were not performed in the protocol-required order. The evaluation containers had no external network; the final build used the same static font mirror data through loopback and an ephemeral CA. Dependencies were copied from each candidate's existing node_modules without a full tree rehash. Only builds were repeated after infrastructure corrections; all attempt logs are retained.",
+  "remaining": ["manual browser checklist", "blinded Quality reviews", "human audit", "acceptance and scoring"]
+}

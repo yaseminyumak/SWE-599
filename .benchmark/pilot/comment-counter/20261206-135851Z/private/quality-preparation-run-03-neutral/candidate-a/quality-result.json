@@ -1,0 +1,110 @@
+{
+  "candidate_id": "review-item",
+  "blind_review_compromised": false,
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "status": "unable_to_verify",
+      "evidence": "Inspection supports it: the comment form and counter render unconditionally (no auth gate), and initial state comment='' renders '0/500'. The designated manual browser check (guest + signed-in) has not been completed."
+    },
+    {
+      "id": "AC-2",
+      "status": "unable_to_verify",
+      "evidence": "Controlled input (value={comment}, onChange -> setComment) with counter rendering {comment.length}/500 deterministically tracks typing/deleting in code. Manual confirmation of live update pending."
+    },
+    {
+      "id": "AC-3",
+      "status": "unable_to_verify",
+      "evidence": "maxLength={500} retained (page.tsx line 289); paste truncation to 500 and resulting '500/500' is browser behavior requiring the manual checklist, which is not completed."
+    },
+    {
+      "id": "AC-4",
+      "status": "unable_to_verify",
+      "evidence": "On 2xx the code runs setComment('') then await load() (lines 119-120), so the counter derives to '0/500' and the list refetches including the new comment. Manual confirmation pending."
+    },
+    {
+      "id": "AC-5",
+      "status": "unable_to_verify",
+      "evidence": "catch branch (lines 121-124) sets the exact existing message 'Yorum gönderilemedi. Lütfen tekrar deneyin.' and never touches comment state, so text and counter are unchanged. Manual confirmation pending."
+    },
+    {
+      "id": "AC-6",
+      "status": "unable_to_verify",
+      "evidence": "Whitespace-only submit hits the !comment.trim() early return (lines 106-109) setting the exact message, rendered via <p role=\"alert\"> (line 274), with no fetch issued; guests hit router.push('/login') before any request (lines 102-105). Manual confirmation pending."
+    },
+    {
+      "id": "AC-7",
+      "status": "pass",
+      "evidence": "Inspection (designated method): request body is unchanged — JSON.stringify({ content: comment }) at line 116, raw and untrimmed."
+    },
+    {
+      "id": "AC-8",
+      "status": "pass",
+      "evidence": "The diff touches only src/app/projects/[id]/page.tsx; the import block is unchanged (no new package imports); runner's diff path check exited 0 (no tests deleted, no api/prisma/package changes)."
+    },
+    {
+      "id": "AC-9",
+      "status": "pass",
+      "evidence": "Inspection (designated method): input carries aria-describedby=\"comment-char-count\" referencing the always-rendered p#comment-char-count; the counter has no aria-live or role=\"alert\"; aria-label=\"Yorumun\" unchanged."
+    },
+    {
+      "id": "AC-10",
+      "status": "pass",
+      "evidence": "Runner evidence (evidence/checks.txt): npm run build exit 0, npm run lint exit 0, node --test tests/*.test.mjs exit 0, diff path check exit 0. Not re-run by evaluator (bundle contains no runnable repo)."
+    },
+    {
+      "id": "AC-11",
+      "status": "unable_to_verify",
+      "evidence": "Non-mandatory. Like toggle, comment list and count code paths are untouched by the diff; manual checklist confirmation pending."
+    },
+    {
+      "id": "AC-12",
+      "status": "unable_to_verify",
+      "evidence": "Non-mandatory. min-w-0 added to the input and the short right-aligned counter line support narrow layouts, but 375px legibility requires the manual viewport check, not completed."
+    }
+  ],
+  "overall_score": 4,
+  "dimension_scores": {
+    "correctness": {
+      "score": 5,
+      "reason": "Counter derives directly from controlled state, matching the specified count semantics (raw length, untrimmed); reset-after-success, unchanged-on-failure, whitespace guard, guest redirect, and maxLength truncation are all preserved or correctly handled in code. No defects found by inspection."
+    },
+    "maintainability": {
+      "score": 5,
+      "reason": "Minimal, self-explanatory change: one derived value in JSX, no new state, no duplication, clear id/aria wiring, existing Tailwind class conventions followed."
+    },
+    "architecture_fit": {
+      "score": 5,
+      "reason": "Smallest sufficient design; no new abstractions, components, dependencies, or layers; presentation-only change confined to the target page exactly as scoped."
+    },
+    "test_quality": {
+      "score": 4,
+      "reason": "All existing node tests, build, lint, and the diff path check pass per runner evidence, and no tests were deleted or weakened; however no automated coverage was added for the counter itself, and the test files were not included in the bundle for direct inspection."
+    },
+    "security_and_failure_handling": {
+      "score": 5,
+      "reason": "No new attack surface (no new inputs, endpoints, or dependencies); all existing error/redirect/guard paths preserved verbatim; no secrets or env changes."
+    }
+  },
+  "sonar": {
+    "status": "not_run",
+    "new_findings": [],
+    "pre_existing_findings": [],
+    "baseline_comparison": "unavailable"
+  },
+  "findings": [],
+  "test_evidence": [
+    "Runner-reported (evidence/checks.txt): npm run build: exit 0",
+    "Runner-reported: npm run lint: exit 0",
+    "Runner-reported: node --test tests/*.test.mjs: exit 0",
+    "Runner-reported: diff path check: exit 0",
+    "Not run by evaluator: build/lint/tests could not be re-executed because the bundle is a snapshot without the full repository; results above are the authoritative runner logs."
+  ],
+  "decision": "accept",
+  "limitations": [
+    "Manual browser checklist not completed: mandatory runtime criteria AC-1 through AC-6 (and non-mandatory AC-11, AC-12) are recorded as unable_to_verify per the verification plan; the final acceptance gate on those remains open.",
+    "Sonar was not run; no static-analysis baseline or findings available.",
+    "Existing test files were not included in the bundle, so test coverage could not be inspected directly; only the runner's exit-0 result is available.",
+    "Evaluator could not independently re-run build/lint/tests; runner-supplied check results were used as authoritative."
+  ]
+}

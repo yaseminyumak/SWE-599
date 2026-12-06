@@ -1,0 +1,9 @@
+{
+  "scope": "pilot run-03 and future benchmark tasks",
+  "source": "project owner",
+  "owner_statement": "quality ai bulguları üzerinden devam edilecek hem pilot hem asıl tasklar için",
+  "clarification_question": "Bu tür bulgular da dahil, Quality’nin bildirdiği her bulguyu verdiği önem derecesiyle hata puanından düşelim mi?",
+  "owner_response": "Evet, tüm bulguları bildirilen önem derecesiyle düş",
+  "decision": "No human Quality finding audit. Deduct each reported Quality finding at its reported severity, including non-functional and potential issues, without representing it as a verified defect. A missing or unrecognized severity leaves the component unknown.",
+  "limitations": "This changes the frozen pilot scorecard retrospectively and must be disclosed. The same issue can influence both a Quality dimension and the findings deduction. The original frozen reviews, manifest, and prior score record remain unchanged."
+}

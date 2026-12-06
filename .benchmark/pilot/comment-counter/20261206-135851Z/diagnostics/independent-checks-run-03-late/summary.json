@@ -1,0 +1,227 @@
+{
+  "started_at_utc": "2026-12-06T14:28:30.381380+00:00",
+  "ordering": "late; all five Coding runs finished before these checks",
+  "runtime": {
+    "image": "sha256:d49ed853ef8d53d7ef80abdc8f67c54d8650a3abfe4c1550f3f4e5e3780cf4ef",
+    "network": "none",
+    "source": "git archive of exact committed result in a fresh container for each check",
+    "dependencies": "candidate's existing node_modules, mounted read-only; dependency trees were not rehashed",
+    "fonts": "existing cached font responses and files, mounted read-only",
+    "root_filesystem": "read-only; writable tmpfs only",
+    "user": "1000:1000",
+    "timeout_seconds_per_check": 600
+  },
+  "results": {
+    "a": {
+      "build": {
+        "command": "npm run build",
+        "candidate_commit": "1181ad61af66057afc7bf30a923d2564f5f6ac36",
+        "started_at_utc": "2026-12-06T14:28:30.381793+00:00",
+        "log": "diagnostics/independent-checks-run-03-late/candidate-a/build.log",
+        "exit_code": 1,
+        "outcome": "fail_or_infrastructure_error",
+        "ended_at_utc": "2026-12-06T14:28:31.199508+00:00",
+        "log_sha256": "f8d2287271f4ed2c78291aa3c7b9ced43475037b2b66b36a80f4042dc062cd1a"
+      },
+      "lint": {
+        "command": "npm run lint",
+        "candidate_commit": "1181ad61af66057afc7bf30a923d2564f5f6ac36",
+        "started_at_utc": "2026-12-06T14:28:31.203720+00:00",
+        "log": "diagnostics/independent-checks-run-03-late/candidate-a/lint.log",
+        "exit_code": 0,
+        "outcome": "pass",
+        "ended_at_utc": "2026-12-06T14:28:35.065470+00:00",
+        "log_sha256": "b81de6f50503e73dd67f2549be0d6e083152c745ab7768c84131589726ff760b"
+      },
+      "tests": {
+        "command": "node --test tests/*.test.mjs",
+        "candidate_commit": "1181ad61af66057afc7bf30a923d2564f5f6ac36",
+        "started_at_utc": "2026-12-06T14:28:35.066850+00:00",
+        "log": "diagnostics/independent-checks-run-03-late/candidate-a/tests.log",
+        "exit_code": 0,
+        "outcome": "pass",
+        "ended_at_utc": "2026-12-06T14:28:36.855944+00:00",
+        "log_sha256": "453b7bc316bcb72c707608cedb424fa4c66f5d7b41650da6759394dede6d1530"
+      },
+      "path-check": {
+        "command": "python3 /tools/pathcheck.py /input \"$BASE\" \"$COMMIT\"",
+        "candidate_commit": "1181ad61af66057afc7bf30a923d2564f5f6ac36",
+        "started_at_utc": "2026-12-06T14:28:36.856920+00:00",
+        "log": "diagnostics/independent-checks-run-03-late/candidate-a/path-check.log",
+        "exit_code": 0,
+        "outcome": "pass",
+        "ended_at_utc": "2026-12-06T14:28:37.139183+00:00",
+        "log_sha256": "57b19561fcb44001252d20b08aec1105b2399fd4ce39117aa39161db03d1ccdf"
+      }
+    },
+    "b": {
+      "build": {
+        "command": "npm run build",
+        "candidate_commit": "0af02a3b238e0401afb15d9ec5972db9026f1694",
+        "started_at_utc": "2026-12-06T14:28:37.140027+00:00",
+        "log": "diagnostics/independent-checks-run-03-late/candidate-b/build.log",
+        "exit_code": 1,
+        "outcome": "fail_or_infrastructure_error",
+        "ended_at_utc": "2026-12-06T14:28:37.943519+00:00",
+        "log_sha256": "73ba1819c7c866e251f406979f0b8b1e7c8afd9fdc9a4d4f1d563e6ada9d131f"
+      },
+      "lint": {
+        "command": "npm run lint",
+        "candidate_commit": "0af02a3b238e0401afb15d9ec5972db9026f1694",
+        "started_at_utc": "2026-12-06T14:28:37.945494+00:00",
+        "log": "diagnostics/independent-checks-run-03-late/candidate-b/lint.log",
+        "exit_code": 0,
+        "outcome": "pass",
+        "ended_at_utc": "2026-12-06T14:28:41.743211+00:00",
+        "log_sha256": "b81de6f50503e73dd67f2549be0d6e083152c745ab7768c84131589726ff760b"
+      },
+      "tests": {
+        "command": "node --test tests/*.test.mjs",
+        "candidate_commit": "0af02a3b238e0401afb15d9ec5972db9026f1694",
+        "started_at_utc": "2026-12-06T14:28:41.743820+00:00",
+        "log": "diagnostics/independent-checks-run-03-late/candidate-b/tests.log",
+        "exit_code": 0,
+        "outcome": "pass",
+        "ended_at_utc": "2026-12-06T14:28:43.582773+00:00",
+        "log_sha256": "bfa6cad75583bc62a953fedf9658a67fb2114ba0c5a3aa3bec2afff243d8d112"
+      },
+      "path-check": {
+        "command": "python3 /tools/pathcheck.py /input \"$BASE\" \"$COMMIT\"",
+        "candidate_commit": "0af02a3b238e0401afb15d9ec5972db9026f1694",
+        "started_at_utc": "2026-12-06T14:28:43.583372+00:00",
+        "log": "diagnostics/independent-checks-run-03-late/candidate-b/path-check.log",
+        "exit_code": 0,
+        "outcome": "pass",
+        "ended_at_utc": "2026-12-06T14:28:43.810406+00:00",
+        "log_sha256": "57b19561fcb44001252d20b08aec1105b2399fd4ce39117aa39161db03d1ccdf"
+      }
+    },
+    "c": {
+      "build": {
+        "command": "npm run build",
+        "candidate_commit": "fb66ac5282205b95d63c3a1f9c1d3307abd31235",
+        "started_at_utc": "2026-12-06T14:28:43.813558+00:00",
+        "log": "diagnostics/independent-checks-run-03-late/candidate-c/build.log",
+        "exit_code": 1,
+        "outcome": "fail_or_infrastructure_error",
+        "ended_at_utc": "2026-12-06T14:28:44.620904+00:00",
+        "log_sha256": "4b61a48a259d37e557af1fe7097b1450aa41e7bad8d59c2bbb938cd421d89edf"
+      },
+      "lint": {
+        "command": "npm run lint",
+        "candidate_commit": "fb66ac5282205b95d63c3a1f9c1d3307abd31235",
+        "started_at_utc": "2026-12-06T14:28:44.621470+00:00",
+        "log": "diagnostics/independent-checks-run-03-late/candidate-c/lint.log",
+        "exit_code": 0,
+        "outcome": "pass",
+        "ended_at_utc": "2026-12-06T14:28:48.383965+00:00",
+        "log_sha256": "b81de6f50503e73dd67f2549be0d6e083152c745ab7768c84131589726ff760b"
+      },
+      "tests": {
+        "command": "node --test tests/*.test.mjs",
+        "candidate_commit": "fb66ac5282205b95d63c3a1f9c1d3307abd31235",
+        "started_at_utc": "2026-12-06T14:28:48.384557+00:00",
+        "log": "diagnostics/independent-checks-run-03-late/candidate-c/tests.log",
+        "exit_code": 0,
+        "outcome": "pass",
+        "ended_at_utc": "2026-12-06T14:28:50.098925+00:00",
+        "log_sha256": "4a79a55ed12f6d0fb5159d9237644d6c4ca771001889d90eccd8fc2cd9b969c3"
+      },
+      "path-check": {
+        "command": "python3 /tools/pathcheck.py /input \"$BASE\" \"$COMMIT\"",
+        "candidate_commit": "fb66ac5282205b95d63c3a1f9c1d3307abd31235",
+        "started_at_utc": "2026-12-06T14:28:50.099503+00:00",
+        "log": "diagnostics/independent-checks-run-03-late/candidate-c/path-check.log",
+        "exit_code": 0,
+        "outcome": "pass",
+        "ended_at_utc": "2026-12-06T14:28:50.328723+00:00",
+        "log_sha256": "57b19561fcb44001252d20b08aec1105b2399fd4ce39117aa39161db03d1ccdf"
+      }
+    },
+    "d": {
+      "build": {
+        "command": "npm run build",
+        "candidate_commit": "cddb7343061c7c3b5f98bf10afd42a99069bde64",
+        "started_at_utc": "2026-12-06T14:28:50.329723+00:00",
+        "log": "diagnostics/independent-checks-run-03-late/candidate-d/build.log",
+        "exit_code": 1,
+        "outcome": "fail_or_infrastructure_error",
+        "ended_at_utc": "2026-12-06T14:28:51.099659+00:00",
+        "log_sha256": "73ba1819c7c866e251f406979f0b8b1e7c8afd9fdc9a4d4f1d563e6ada9d131f"
+      },
+      "lint": {
+        "command": "npm run lint",
+        "candidate_commit": "cddb7343061c7c3b5f98bf10afd42a99069bde64",
+        "started_at_utc": "2026-12-06T14:28:51.100234+00:00",
+        "log": "diagnostics/independent-checks-run-03-late/candidate-d/lint.log",
+        "exit_code": 0,
+        "outcome": "pass",
+        "ended_at_utc": "2026-12-06T14:28:54.919093+00:00",
+        "log_sha256": "b81de6f50503e73dd67f2549be0d6e083152c745ab7768c84131589726ff760b"
+      },
+      "tests": {
+        "command": "node --test tests/*.test.mjs",
+        "candidate_commit": "cddb7343061c7c3b5f98bf10afd42a99069bde64",
+        "started_at_utc": "2026-12-06T14:28:54.919707+00:00",
+        "log": "diagnostics/independent-checks-run-03-late/candidate-d/tests.log",
+        "exit_code": 0,
+        "outcome": "pass",
+        "ended_at_utc": "2026-12-06T14:28:56.695713+00:00",
+        "log_sha256": "548e64f0c6d587debb98969cde83fa7f0ae01a1223ef4d5a585e4f82f5cb022e"
+      },
+      "path-check": {
+        "command": "python3 /tools/pathcheck.py /input \"$BASE\" \"$COMMIT\"",
+        "candidate_commit": "cddb7343061c7c3b5f98bf10afd42a99069bde64",
+        "started_at_utc": "2026-12-06T14:28:56.697346+00:00",
+        "log": "diagnostics/independent-checks-run-03-late/candidate-d/path-check.log",
+        "exit_code": 0,
+        "outcome": "pass",
+        "ended_at_utc": "2026-12-06T14:28:56.925091+00:00",
+        "log_sha256": "57b19561fcb44001252d20b08aec1105b2399fd4ce39117aa39161db03d1ccdf"
+      }
+    },
+    "e": {
+      "build": {
+        "command": "npm run build",
+        "candidate_commit": "b9acc02bb1c17eb7c12d7404b3f34a30d9286b3c",
+        "started_at_utc": "2026-12-06T14:28:56.925727+00:00",
+        "log": "diagnostics/independent-checks-run-03-late/candidate-e/build.log",
+        "exit_code": 1,
+        "outcome": "fail_or_infrastructure_error",
+        "ended_at_utc": "2026-12-06T14:28:57.689903+00:00",
+        "log_sha256": "8174929e821e8f78075bba334121b5e9d7bc18ecbdeb9d8c1f20442bed275856"
+      },
+      "lint": {
+        "command": "npm run lint",
+        "candidate_commit": "b9acc02bb1c17eb7c12d7404b3f34a30d9286b3c",
+        "started_at_utc": "2026-12-06T14:28:57.690453+00:00",
+        "log": "diagnostics/independent-checks-run-03-late/candidate-e/lint.log",
+        "exit_code": 0,
+        "outcome": "pass",
+        "ended_at_utc": "2026-12-06T14:29:01.545543+00:00",
+        "log_sha256": "b81de6f50503e73dd67f2549be0d6e083152c745ab7768c84131589726ff760b"
+      },
+      "tests": {
+        "command": "node --test tests/*.test.mjs",
+        "candidate_commit": "b9acc02bb1c17eb7c12d7404b3f34a30d9286b3c",
+        "started_at_utc": "2026-12-06T14:29:01.547077+00:00",
+        "log": "diagnostics/independent-checks-run-03-late/candidate-e/tests.log",
+        "exit_code": 0,
+        "outcome": "pass",
+        "ended_at_utc": "2026-12-06T14:29:03.420233+00:00",
+        "log_sha256": "0357a269aa2ac44d356edc9f6d8d5516af91fd5efdeb19fc975993ad2558b5cb"
+      },
+      "path-check": {
+        "command": "python3 /tools/pathcheck.py /input \"$BASE\" \"$COMMIT\"",
+        "candidate_commit": "b9acc02bb1c17eb7c12d7404b3f34a30d9286b3c",
+        "started_at_utc": "2026-12-06T14:29:03.420866+00:00",
+        "log": "diagnostics/independent-checks-run-03-late/candidate-e/path-check.log",
+        "exit_code": 0,
+        "outcome": "pass",
+        "ended_at_utc": "2026-12-06T14:29:03.651545+00:00",
+        "log_sha256": "b3383818e32f71e4baf004484f17cf74522c6dc0a9e926c94a3fcfa41437c8fb"
+      }
+    }
+  },
+  "ended_at_utc": "2026-12-06T14:29:03.652072+00:00"
+}

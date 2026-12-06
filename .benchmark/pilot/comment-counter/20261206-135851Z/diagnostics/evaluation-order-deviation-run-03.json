@@ -1,0 +1,8 @@
+{
+  "status": "protocol_deviation",
+  "description": "The protocol requires independent final checks immediately after each Coding run and before the next candidate starts. All five Coding runs were started before any of those independent checks were run.",
+  "responsibility": "Host execution error.",
+  "impact": "The required ordering cannot be restored retroactively. Subsequent independent checks must be dated as late, and affected pilot comparisons and timing must disclose this deviation.",
+  "independent_checks": "not yet performed at the time this record was created",
+  "quality_reviews": "not yet performed at the time this record was created"
+}

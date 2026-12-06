@@ -1,0 +1,112 @@
+{
+  "candidate_id": "review-item",
+  "blind_review_compromised": false,
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "status": "unable_to_verify",
+      "evidence": "Manual browser checklist not completed. Inspection evidence: counter renders `{comment.length}/500` (page.tsx:293-295) with `comment` initialised to `\"\"` (line 44), and the comments Card/form render without an auth gate, so the markup would display exactly `0/500` to guests and signed-in users. Browser rendering not confirmed."
+    },
+    {
+      "id": "AC-2",
+      "status": "unable_to_verify",
+      "evidence": "Manual check pending. Inspection: counter and input are bound to the single `comment` state (`value={comment}`, `onChange` -> setComment at lines 283-284; `{comment.length}` at line 294), so the counter structurally equals the field's JS string length and updates on typing/deleting. Not confirmed in a browser."
+    },
+    {
+      "id": "AC-3",
+      "status": "partial",
+      "evidence": "maxLength={500} retained (page.tsx:288, verified in diff and file). Actual 600-character paste truncation and resulting `500/500` display are browser behaviour covered by the pending manual checklist; standard controlled-input + native maxLength semantics support it but it was not demonstrated."
+    },
+    {
+      "id": "AC-4",
+      "status": "unable_to_verify",
+      "evidence": "Manual check pending. Inspection: on the 2xx path, `setComment(\"\")` (line 119) runs only after the res.ok check, then `await load()` (line 120) refetches the project, so the field empties, the derived counter becomes `0/500`, and the new comment would appear in the list. Not browser-verified."
+    },
+    {
+      "id": "AC-5",
+      "status": "unable_to_verify",
+      "evidence": "Manual check pending. Inspection: the failure path (lines 121-123) only sets actionError to \"Yorum gönderilemedi. Lütfen tekrar deneyin.\" and never touches `comment`, so text and counter are unchanged; the diff does not modify this logic."
+    },
+    {
+      "id": "AC-6",
+      "status": "unable_to_verify",
+      "evidence": "Manual check pending. Inspection: whitespace-only guard `!comment.trim()` (line 106) sets \"Yorumunu yazdıktan sonra gönderebilirsin.\" and returns before fetch; guest guard (lines 102-105) router.push(\"/login\") and returns before any comment request; the error element keeps role=\"alert\" (line 274). All pre-existing and unmodified; runtime confirmation pending."
+    },
+    {
+      "id": "AC-7",
+      "status": "pass",
+      "evidence": "Inspection criterion: line 116 `body: JSON.stringify({ content: comment })` is unchanged by the diff; body is exactly {\"content\": <raw untrimmed field value>}."
+    },
+    {
+      "id": "AC-8",
+      "status": "pass",
+      "evidence": "Diff touches only src/app/projects/[id]/page.tsx; no changes under src/app/api/, prisma/, package.json or package-lock.json; no new imports added; no test files touched. Host diff path check: exit 0."
+    },
+    {
+      "id": "AC-9",
+      "status": "pass",
+      "evidence": "Inspection criterion: `aria-describedby=\"comment-character-count\"` (line 285) matches `<p id=\"comment-character-count\">` (line 293); grep confirms no aria-live and no role on the counter (role=\"alert\" exists only on the two pre-existing error elements, lines 145 and 274); `aria-label=\"Yorumun\"` unchanged (line 286). No per-keystroke live announcements possible."
+    },
+    {
+      "id": "AC-10",
+      "status": "pass",
+      "evidence": "Deterministic evidence (evidence/checks.txt): npm run build exit 0; npm run lint exit 0; node --test tests/*.test.mjs exit 0; diff path check exit 0. No test files appear in the diff, so existing tests were not weakened. Not re-run by me (bundle contains only the changed page file, not a runnable repo)."
+    },
+    {
+      "id": "AC-11",
+      "status": "unable_to_verify",
+      "evidence": "Non-mandatory; manual check pending. Inspection: the diff does not touch the like toggle, comment list rendering, or the comment count in the Yorumlar header."
+    },
+    {
+      "id": "AC-12",
+      "status": "unable_to_verify",
+      "evidence": "Non-mandatory; 375px viewport check pending. The counter is a short `text-sm` paragraph, so overflow risk is low, but legibility was not visually verified."
+    }
+  ],
+  "overall_score": 4,
+  "dimension_scores": {
+    "correctness": {
+      "score": 4,
+      "reason": "The implementation is correct by construction: the counter derives from the same `comment` state as the controlled input, resets only on the 2xx path after the res.ok check, and preserves all failure/guest/whitespace guards. No defects found by inspection. Held below 5 because mandatory behavioural criteria 1-6 depend on the manual browser checklist, which has not run."
+    },
+    "maintainability": {
+      "score": 5,
+      "reason": "Minimal, additive 3-line change; counter is derived state with no duplicated source of truth, no new variables, hooks, or effects; text matches surrounding muted-hint conventions (same classes as 'Henüz yorum yok.')."
+    },
+    "architecture_fit": {
+      "score": 5,
+      "reason": "Follows the task's 'smallest sufficient change' directive exactly: reuses existing state, existing Tailwind class patterns, no new dependencies, no abstraction added, touches only the in-scope file."
+    },
+    "test_quality": {
+      "score": 3,
+      "reason": "Existing suite passes unweakened (node --test exit 0) and no tests were deleted. No automated coverage was added for the new counter behaviour; this is defensible since new test tools were explicitly out of scope and the harness is node --test, but the new UI behaviour currently rests on the pending manual checklist."
+    },
+    "security_and_failure_handling": {
+      "score": 5,
+      "reason": "No new attack surface: counter renders a number via React-escaped JSX, no HTML injection vector; all failure handling preserved (error retained on failed submit, no premature reset, guest redirect precedes any request); no secrets or env changes."
+    }
+  },
+  "sonar": {
+    "status": "not_run",
+    "new_findings": [],
+    "pre_existing_findings": [],
+    "baseline_comparison": "unavailable"
+  },
+  "findings": [],
+  "test_evidence": [
+    "Host-provided evidence/checks.txt: npm run build: exit 0",
+    "Host-provided evidence/checks.txt: npm run lint: exit 0",
+    "Host-provided evidence/checks.txt: node --test tests/*.test.mjs: exit 0",
+    "Host-provided evidence/checks.txt: diff path check: exit 0",
+    "Not run by evaluator: build/lint/tests could not be re-executed because the bundle contains only the changed page file, not a runnable repository",
+    "Manual browser checklist: not completed (per host); criteria 1-6, 11, 12 marked unable_to_verify",
+    "Sonar: not run (per host and task definition)"
+  ],
+  "decision": "accept",
+  "limitations": [
+    "Manual browser checklist not completed; mandatory criteria 1-6 and non-mandatory 11-12 are formally unable_to_verify per the task protocol — final acceptance gate remains open until that checklist runs, though code inspection strongly supports all of them",
+    "Sonar was not run; no static-analysis baseline or findings available",
+    "Only the changed source file was supplied; the full repository, tests, and requirement texts for NFR-14/12/13/01 and FR-25/26 were not available for independent execution or traceability",
+    "Deterministic check results are taken from the host-provided checks.txt as authoritative and were not independently re-run"
+  ]
+}

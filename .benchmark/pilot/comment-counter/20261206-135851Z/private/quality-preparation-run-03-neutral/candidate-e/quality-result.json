@@ -1,0 +1,127 @@
+{
+  "candidate_id": "review-item",
+  "blind_review_compromised": false,
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "evidence": "Counter <p id=\"comment-count\">{comment.length}/500</p> (page.tsx:292) is rendered unconditionally for guests and signed-in users; comment initial state is \"\". New test asserts exactly \"0/500\" for signedIn=false and signedIn=true. node --test exit 0. Manual browser confirmation still pending."
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "evidence": "Counter derives directly from the controlled `comment` state updated in onChange (page.tsx:285,292), so it tracks typing and deleting. Test exercises values of length 1, 499, 500, an emoji (length 2, same UTF-16 unit as maxLength), and empty, asserting `${value.length}/500` each time. Test suite exit 0."
+    },
+    {
+      "id": "AC-3",
+      "status": "partial",
+      "evidence": "maxLength={500} is retained (page.tsx:289) and asserted in the test. Given maxLength on a controlled input, a 600-char paste is truncated natively by the browser and onChange fires with the 500-char value, yielding 500/500; however the actual paste interaction is part of the manual browser checklist, which has not been completed, so the end-to-end paste behavior is not deterministically verified."
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "evidence": "submitComment (unchanged) calls setComment(\"\") only after a 2xx response, then load() refetches the list (page.tsx:118-120). Test with postStatus=201 asserts empty field, counter \"0/500\", and the submitted comment rendered in the list. Test suite exit 0."
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "evidence": "Failure path unchanged: non-2xx throws before setComment, catch sets the existing message (page.tsx:118-123). Test with postStatus=500 asserts field value and counter (\"9/500\") unchanged and role=\"alert\" element with \"Yorum gönderilemedi. Lütfen tekrar deneyin.\" present."
+    },
+    {
+      "id": "AC-6",
+      "status": "pass",
+      "evidence": "Guards unchanged: !user redirects to /login before any fetch; !comment.trim() shows the existing error without a request (page.tsx:102-109). Test asserts: whitespace-only submit sends no request, retains text/counter (\"3/500\"), shows \"Yorumunu yazdıktan sonra gönderebilirsin.\" in role=\"alert\"; guest submit redirects to /login with no comment request and retains field/counter (\"5/500\")."
+    },
+    {
+      "id": "AC-7",
+      "status": "pass",
+      "evidence": "Request body code is untouched: body: JSON.stringify({ content: comment }) with the raw, untrimmed value (page.tsx:116). Test asserts post.options.body === JSON.stringify({ content: \"  hello  \" }) exactly. Verified by inspection per task verification plan."
+    },
+    {
+      "id": "AC-8",
+      "status": "pass",
+      "evidence": "Diff touches only src/app/projects/[id]/page.tsx and adds tests/comment-counter.test.mjs; nothing under src/app/api/, prisma/, package.json, or package-lock.json; no tests deleted or modified. Runner's diff path check (changed paths, deleted tests, new package imports) exit 0. Note: the new test imports the pre-existing `typescript` package (a standard Next.js devDependency; build passes), which the path check accepted."
+    },
+    {
+      "id": "AC-9",
+      "status": "pass",
+      "evidence": "Input has aria-describedby=\"comment-count\" matching the counter's id=\"comment-count\" (page.tsx:287,292); counter has no aria-live and no role; aria-label=\"Yorumun\" unchanged (page.tsx:286). Test locates the counter via the input's aria-describedby and asserts role !== \"alert\" and aria-live === undefined. Verified by inspection and test."
+    },
+    {
+      "id": "AC-10",
+      "status": "pass",
+      "evidence": "evidence/checks.txt: npm run build exit 0, npm run lint exit 0, node --test tests/*.test.mjs exit 0, diff path check exit 0. The diff adds a test file and modifies no existing tests, so no existing test was weakened."
+    },
+    {
+      "id": "AC-11",
+      "status": "pass",
+      "evidence": "Non-mandatory. Diff inspection: like toggle (toggleLike, like button JSX), comment list rendering, and the Yorumlar ({count}) heading are entirely untouched; the only JSX changes are inside the comment form. Manual regression confirmation is still pending."
+    },
+    {
+      "id": "AC-12",
+      "status": "unable_to_verify",
+      "evidence": "Non-mandatory. Legibility at 375 px without horizontal overflow requires the manual browser viewport check, which has not been completed. Code uses responsive classes (min-w-0 flex-1 wrapper, w-full input), but this cannot be confirmed without the browser check."
+    }
+  ],
+  "overall_score": 4,
+  "dimension_scores": {
+    "correctness": {
+      "score": 5,
+      "reason": "The counter derives from the same controlled state as the input, in the same UTF-16 unit as maxLength per the task's count semantics; submit/reset/failure/whitespace/guest logic is entirely preserved and exercised by passing automated tests for both auth states, including exact raw request body and exact counter strings."
+    },
+    "maintainability": {
+      "score": 4,
+      "reason": "The production change is minimal, readable, and uses existing state and styling conventions. The new test harness is thorough but complex: it re-implements a minimal React (useState/useEffect), executes transpiled output in a VM, and couples to compiled JSX internals (e.g., exports.default().props.children.type, children array shapes), so innocent page refactors could break tests with non-obvious errors — a moderate maintenance burden, though largely forced by the no-new-test-tools constraint."
+    },
+    "architecture_fit": {
+      "score": 5,
+      "reason": "Smallest sufficient change: no logic changes, no new abstractions, no dependencies, no scope creep; reuses existing comment state, existing Tailwind class vocabulary (min-w-0, flex-1, text-foreground/70), and the project's established aria-label/role=\"alert\" accessibility conventions. Layout tweak (items-start, w-full) is a sensible consequence of adding a line under the input."
+    },
+    "test_quality": {
+      "score": 4,
+      "reason": "Coverage is strong and meaningful, mapping to AC-1,2,4,5,6,7,9 and the maxLength part of AC-3, for both guests and signed-in users, with exact-string, exact-body, request-count, and redirect assertions rather than tautologies. Held back from 5 by harness fragility: assertions depend on transpiled children array shape (counter.props.children.join(\"\")) and wrapper structure, and the aria-describedby linkage check is indirect (it fails noisily rather than asserting the association explicitly)."
+    },
+    "security_and_failure_handling": {
+      "score": 5,
+      "reason": "No new attack surface: no new dependencies, no secrets, no server/API changes, innerHTML-free rendering of the counter via React text interpolation. All existing failure paths (network error, whitespace-only, guest) are preserved verbatim and covered by tests."
+    }
+  },
+  "sonar": {
+    "status": "not_run",
+    "new_findings": [],
+    "pre_existing_findings": [],
+    "baseline_comparison": "unavailable"
+  },
+  "findings": [
+    {
+      "severity": "low",
+      "location": "tests/comment-counter.test.mjs (whole file; e.g., harness at lines 52-113, counterText at 147-149)",
+      "description": "Test harness is tightly coupled to transpiled JSX internals: it invokes the default export's Suspense child type directly, mocks React's useState/useEffect with a positional state array, and reads the counter via counter.props.children.join(\"\"), which assumes the JSX children compile to exactly [number, \"/500\"].",
+      "impact": "An innocent future refactor (restructuring the wrapper, changing the counter element's children composition) could break these tests with confusing errors unrelated to real regressions. Acceptable given the task's prohibition on new test tools, but a maintenance consideration.",
+      "evidence": "Inspection of the submitted test file; tests currently pass (node --test exit 0 per checks.txt)."
+    },
+    {
+      "severity": "low",
+      "location": "tests/comment-counter.test.mjs:43 (import ts from \"typescript\")",
+      "description": "The test imports the `typescript` package at runtime to transpile the page. This is an existing project dependency (build passes; runner's new-package-import path check exited 0), so it is not a scope violation, but the test will fail if typescript is ever removed from devDependencies.",
+      "impact": "Latent coupling between the test suite and the compiler package; no current defect.",
+      "evidence": "Inspection; npm run build and node --test both exit 0, confirming typescript is resolvable."
+    }
+  ],
+  "test_evidence": [
+    "Runner-reported (evidence/checks.txt): npm run build: exit 0",
+    "Runner-reported (evidence/checks.txt): npm run lint: exit 0",
+    "Runner-reported (evidence/checks.txt): node --test tests/*.test.mjs: exit 0",
+    "Runner-reported (evidence/checks.txt): diff path check (changed paths, deleted tests, new package imports): exit 0",
+    "Runner-reported (evidence/checks.txt): manual browser checklist and human acceptance not yet completed; Sonar not run",
+    "Evaluator verification: submitted tests/comment-counter.test.mjs is byte-identical to the diff's added file; page.tsx contains aria-describedby=\"comment-count\"/id=\"comment-count\" pairing, unchanged aria-label=\"Yorumun\", and maxLength={500}",
+    "Evaluator did not execute tests (bundle contains only the two changed files, not a runnable repository); deterministic pass/fail evidence is taken from the runner's checks.txt"
+  ],
+  "decision": "accept",
+  "limitations": [
+    "Manual browser checklist not completed: AC-3's end-to-end paste truncation, AC-11's behavioral regression confirmation, and AC-12 (375 px viewport) cannot be fully verified; AC-1, AC-2, AC-4, AC-7 are nonetheless covered by passing automated tests and code inspection.",
+    "Sonar was not run; no static-analysis baseline or findings available.",
+    "Bundle contains only the two changed files, so the wider repository (existing test conventions, full test suite contents) could not be inspected; evaluation of convention fit is based on the page file itself and the runner's path check.",
+    "Evaluator could not independently re-run build/lint/tests; results are as reported by the runner in evidence/checks.txt."
+  ]
+}

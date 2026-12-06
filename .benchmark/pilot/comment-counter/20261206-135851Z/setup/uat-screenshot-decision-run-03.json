@@ -1,0 +1,6 @@
+{
+  "scope": "this pilot's manual browser checks",
+  "owner_decision": "The owner chose to proceed without screenshots for every checklist step and considers a single counter screenshot sufficient for their UAT.",
+  "first_candidate": "One screenshot showing the empty counter was found and fingerprinted in diagnostics/uat-owner-feedback-a-run-03.json; it does not prove the other checklist outcomes.",
+  "limitation": "This departs from the frozen checklist's per-step screenshot evidence. Individual step outcomes remain owner-reported; missing screenshots must not be represented as existing evidence or independently verified results."
+}
