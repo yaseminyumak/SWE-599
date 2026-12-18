@@ -8,12 +8,11 @@ pilot task and scored-benchmark execution requirements remain to be approved.
 ## 1. Purpose and Scope
 
 This document separates the AI coding-model comparison methodology from the
-ELCE product requirements in the [ELCE SRS](srs.md). It carries forward
-the benchmark-process requirements and evaluation framework previously
-included in SRS v1.10. The [project protocol](benchmark-protocol.md) specifies the
-planned pilot workflow; the detailed task will be drafted and approved during
-the pilot. Scored-benchmark execution requirements remain to be defined and
-approved separately.
+ELCE product requirements in the [ELCE SRS](srs.md). The
+[project protocol](benchmark-protocol.md) specifies the planned pilot workflow;
+the detailed task will be drafted and approved during the pilot.
+Scored-benchmark execution requirements remain to be defined and approved
+separately.
 
 The ELCE SRS remains the source of product requirements. A benchmark task may
 reference relevant ELCE requirement IDs, but the benchmark's models, runner,
@@ -21,10 +20,8 @@ records, isolation, and review workflow are not ELCE product functionality.
 
 ## 2. Existing Benchmark-Process Requirements
 
-BR-NFR-01 through BR-NFR-05 were moved from SRS v1.10 NFR-16 through
-NFR-20. The remaining requirements record subsequent project decisions. These
-identifiers distinguish benchmark-process requirements from ELCE product
-requirements.
+These identifiers distinguish benchmark-process requirements from ELCE
+product requirements.
 
 - **BR-NFR-01 — Prompt and Interaction Logging:** Prompts, agent response
   summaries, task outcomes, and relevant corrective iterations shall be
@@ -86,41 +83,7 @@ PM drafts the detailed task and its acceptance checks during the pilot for
 user approval. The protocol is a plan, not evidence that prerequisites or the
 pilot have passed.
 
-### 2.2 Planned Benchmark Task: Craft Interest Selection
-
-Implement a way for authenticated users to select and update multiple
-preferred craft categories and display those selections on their profiles.
-This task was moved out of the ELCE SRS (formerly FR-06) for benchmark use.
-
-The existing profile can already display stored interests; selecting and
-updating them is not yet implemented. Related current SRS requirements are
-FR-03 (public profile display), NFR-06 (authorization), and NFR-08 (input
-validation). The task should preserve existing users and interest records.
-
-The detailed task specification, acceptance criteria, verification plan, and
-shared GitHub Issue require user review and approval before any benchmark run.
-Task-specific behavior not defined above remains to be decided; this entry
-does not freeze the experiment or approve a particular implementation.
-
-### 2.3 Planned Benchmark Task: Liked Project History
-
-Provide a profile section where authenticated users can view their previously
-liked projects, with links to those projects. This is part of the former
-FR-08, moved out of the ELCE SRS for benchmark use.
-
-Related current SRS requirements are FR-03 (public profile) and FR-20 (likes).
-Preserve existing projects, likes, and access restrictions.
-
-### 2.4 Planned Benchmark Task: Comment History
-
-Provide a profile section where authenticated users can view their previously
-posted comments, with links to the related projects. This is the other part of
-the former FR-08.
-
-Related current SRS requirements are FR-03 (public profile) and FR-21
-(comments). Preserve existing projects, comments, and access restrictions.
-
-### 2.5 Planned Benchmark Task: Follower and Following Lists
+### 2.2 Planned Benchmark Task: Follower and Following Lists
 
 Make the follower and following counts on a person's profile clickable so
 that users can view the corresponding lists of people.
@@ -134,61 +97,67 @@ detailed task specification, acceptance criteria, verification plan, and
 shared GitHub Issue require user review and approval before any benchmark run.
 This entry does not freeze the experiment or approve a particular implementation.
 
+### 2.3 Planned Benchmark Task: Discovery Sorting
+
+Allow users to sort published projects on the discovery page by newest, most
+liked, or most commented. Sorting should work together with the existing
+keyword search and category filter. Preserve the existing newest-first default.
+
+Related current SRS requirements are FR-16 (category filtering), FR-17
+(keyword search), and FR-18 (discovery sorting). Preserve existing projects,
+likes, comments, and access restrictions.
+
+### 2.4 Planned Benchmark Task: Craft Interest Selection
+
+Implement a way for authenticated users to select and update multiple
+preferred craft categories and display those selections on their profiles.
+
+The existing profile can already display stored interests; selecting and
+updating them is not yet implemented. Related current SRS requirements are
+FR-03 (public profile display), NFR-06 (authorization), and NFR-08 (input
+validation). The task should preserve existing users and interest records.
+
+The detailed task specification, acceptance criteria, verification plan, and
+shared GitHub Issue require user review and approval before any benchmark run.
+Task-specific behavior not defined above remains to be decided; this entry
+does not freeze the experiment or approve a particular implementation.
+
+### 2.5 Planned Benchmark Task: Profile Activity History
+
+Provide a profile activity section with separate "Liked Projects" and
+"Comments" tabs. Show the profile owner's liked published projects with links
+to the projects. Show the owner's comments with their text, date, and links
+to the related projects. Sort each tab from newest to oldest.
+
+The activity history is accessible only to the authenticated profile owner.
+Existing comment visibility on project pages remains unchanged. Preserve
+existing projects, likes, comments, and project access restrictions. Related
+current SRS requirements are FR-03 (public profile), FR-20 (likes), and
+FR-21 (comments).
+
 ### 2.6 Planned Benchmark Task: Draft Creation
 
 Implement saving projects as drafts, with only a title required initially,
 and allow owners to edit and publish them. Drafts must be accessible only to
 their owner; publication must meet the cover and material requirements in
-FR-09. This is part of the draft and unpublishing topic moved out of the ELCE
-SRS, including the former FR-12.
+FR-09.
 
 Related current SRS requirements are FR-09 (project creation), FR-10
 (editing), FR-15 (ownership), and NFR-06 (authorization). The task should
 preserve existing projects and their data.
 
-### 2.7 Planned Benchmark Task: Unpublishing
+### 2.7 Task Preparation and Dependencies
 
-Allow project owners to unpublish published projects by returning them to
-draft status. The resulting drafts must remain accessible only to their owner
-and retain their project data. This task depends on a draft-capable baseline.
-
-Related current SRS requirements are FR-10 (editing), FR-15 (ownership), and
-NFR-06 (authorization).
-
-### 2.8 Planned Benchmark Task: Save and Unsave Projects
-
-Allow authenticated users to save and unsave published projects to a personal
-collection. Prevent duplicate saved-project records for the same user and
-project. This covers the former FR-22 and the saved-project part of FR-24,
-moved out of the ELCE SRS for benchmark use.
-
-Related current SRS requirements are FR-09 (project creation) and NFR-06
-(authorization). Preserve existing users, projects, and saved-project records.
-
-### 2.9 Planned Benchmark Task: Saved Project Collection
-
-Provide a dedicated profile section where authenticated users can view their
-saved projects. This covers the former FR-23. Preserve existing users,
-projects, saved-project records, and access restrictions. This task depends on
-saved-project data in its baseline or fixtures.
-
-Related current SRS requirements are FR-03 (public profile), FR-09 (project
-creation), and NFR-06 (authorization).
-
-### 2.10 Task Preparation and Dependencies
-
-The eight topics above are task drafts, not approved detailed specifications.
+The five topics above are task drafts, not approved detailed specifications.
 For each task, the specification, acceptance criteria, verification plan,
 and one shared GitHub Issue require user review and approval before any
 benchmark run. Undefined task-specific behavior remains to be decided.
 
 For each task, all candidates must start from the same frozen base commit and
-equivalent isolated fixtures. In particular, unpublishing requires a shared
-draft-capable baseline, and the saved collection requires equivalent existing
-saved-project data. Plan and approve those prerequisites before the affected
-task runs; do not make a candidate's unreviewed output another candidate's
-starting point. Pilot runs receive pilot-only scores but are excluded from final
-benchmark comparisons, model averages, rankings, and winner selection.
+equivalent isolated fixtures. Do not make a candidate's unreviewed output
+another candidate's starting point. Pilot runs receive pilot-only scores but
+are excluded from final benchmark comparisons, model averages, rankings, and
+winner selection.
 The limits and completion requirements in BR-NFR-06 through BR-NFR-09 apply
 to every task.
 

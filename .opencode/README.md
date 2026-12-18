@@ -80,7 +80,7 @@ the pilot. If unavailable, pause and obtain approval before selecting a
 replacement.
 
 The progress report was submitted on November 21, 2026. The final project
-submission deadline is December 13, 2026, 23:59; the in-person poster
+submission deadline is December 20, 2026, 23:59; the in-person poster
 presentation and demo are December 21, 2026, 19:00. The original November
 pilot and benchmark windows are superseded. The compressed working schedule is:
 

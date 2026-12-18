@@ -281,7 +281,7 @@ For course reporting, submission, and presentation requirements, see
 | Nov 23–29, 2026 | Pilot week | After preparation and the progress report, run a disposable pilot. Verify account access and actual Coding/Quality child-session models, network-enabled isolation, anonymization, record collection, scoring, and task-specific budgets. Resolve issues and freeze all scored-run parameters before the benchmark week. Exclude pilot scores from final model comparisons and averages. |
 | Nov 30–Dec 6, 2026 | Benchmark week | Run the approved task(s) across the five Coding models under the frozen conditions. Capture each run and Quality review, then lock the blinded records. Disclose schedule or infrastructure deviations rather than treating incomplete runs as failures. |
 | Dec 7–12, 2026 | Analysis and final preparation | Reconcile run records, calculate scorecard results, complete the human selection record, write the final report, prepare the poster presentation, and document limitations. |
-| Dec 13, 2026, 23:59 (fixed) | Final Project submission | Submit final report/survey paper and final code revision; present the evidence-backed agent comparison and missing measurements; run final build/lint verification. |
+| Dec 20, 2026, 23:59 (fixed) | Final Project submission | Submit final report/survey paper and final code revision; present the evidence-backed agent comparison and missing measurements; run final build/lint verification. |
 | TBA | Final Presentation & Demo | Physical presentation and live demo on the announced poster day (mandatory) |
 
 ## 5. Notes

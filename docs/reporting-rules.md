@@ -6,7 +6,7 @@
 |---|---|---|
 | Work Plan | October 30, 2026, 23:59 | One page |
 | Progress Report | November 22, 2026, 23:59 | At least three pages; email to the advisor |
-| Final Project Report | December 13, 2026, 23:59 | At least eight pages; email to the advisor |
+| Final Project Report | December 20, 2026, 23:59 | At least eight pages; email to the advisor |
 | Final Presentation and Demo | December 21, 2026, 19:00 | Physical attendance, poster presentation, and project demo are mandatory |
 
 The timetable accounts for 10% of the grade, the progress report for 30%,

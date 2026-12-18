@@ -31,12 +31,12 @@ software-development tasks under documented, equivalent conditions.
 | Dec 9, 2026 (compressed target) | Scored-scope freeze | Approve the scored task set and Issues; freeze baselines, acceptance criteria, run limits, and scorecard inputs. |
 | Dec 9–11, 2026 (compressed target) | Scored benchmark | Run the approved task set under frozen conditions; collect checks, reviews, and evidence. |
 | Dec 12, 2026 (compressed target) | Analysis and finalization | Complete blind audits, scoring, analysis, final report, required materials, and final build/lint verification. |
-| Dec 13, 2026, 23:59 (fixed) | Final project due | Submit the final project report and associated required materials. |
 | Dec 14–20, 2026 (target) | Poster and demo preparation | Prepare and rehearse the poster presentation and project demonstration. |
+| Dec 20, 2026, 23:59 (fixed) | Final project due | Submit the final project report and associated required materials. |
 | Dec 21, 2026, 19:00 (fixed) | Presentation and demo | Present the poster and demonstrate the project in person. |
 
 The compressed target dates are not claims of completion. Pilot and scored
-benchmark dates depend on passing their required gates. The eight topics in
+benchmark dates depend on passing their required gates. The five topics in
 [Benchmark Requirements and Protocol](benchmark-requirements.md) are task
 drafts, not an approved scored task set; confirm the scope before freezing it.
 If the approved scope cannot be completed without weakening the protocol,
