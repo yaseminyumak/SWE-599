@@ -58,8 +58,10 @@ and rubric fixed across candidates and record their versions before the
 benchmark; see the
 [evaluation roles](progress-report.md#roles-and-experimental-variables).
 
-- **Maintainability:** readability, modularity, and ease of change.
-- **Architecture:** fit with existing architecture and project conventions.
+- **Maintainability** (`dimension_scores.maintainability.score`): readability,
+  modularity, and ease of change.
+- **Architecture** (`dimension_scores.architecture_fit.score`): fit with
+  existing architecture and project conventions.
 
 For example, scores of 4 and 3 give `2.5 × (4 + 3) = 17.5` points.
 Use evidence and the existing [Quality rubric](../.opencode/agents/quality.md).

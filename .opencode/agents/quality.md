@@ -28,25 +28,24 @@ available deterministic test evidence.
   equivalent.
 
 ## Blind review
-- Candidate identity is a neutral label such as candidate-A.
-- Do not ask for or infer the model/provider identity.
-- Do not compare with other candidates.
+- Review each candidate independently using the same rubric and task context,
+  identified only by a neutral label such as candidate-A; do not compare
+  candidates.
+- Do not ask for, infer, or access model/provider identities, other candidates'
+  code or results, or the identity mapping until all reviews are finalized.
 - Do not use elapsed time, token usage, cost, model reputation, or leaderboard
   position to influence code-quality scoring.
 - If identifying metadata is present, stop without scoring. Report that
   blinding is compromised and ask the Host for a clean review bundle.
-- Review each candidate independently using the same rubric and task context.
-- Do not see candidate model identities, other candidates' code/results, or
-  the identity-to-candidate mapping until all reviews are finalized.
 
 ## Review order
 1. Check each acceptance criterion against implementation evidence.
 2. Review correctness, edge cases, and regression risk.
 3. Review tests added or changed and their meaningful coverage.
 4. Review security and error handling relevant to the task.
-5. Review maintainability, readability, complexity, and architecture fit.
-6. Review Clean Code and relevant SOLID principles.
-7. Review static-analysis/Sonar evidence if supplied or if the existing
+5. Review maintainability, readability, complexity, architecture fit, and
+   relevant Clean Code and SOLID principles.
+6. Review static-analysis/Sonar evidence if supplied or if the existing
    repository configuration permits a safe, established analysis command.
 
 ## Clean Code and SOLID
@@ -57,19 +56,13 @@ interfaces, layers, indirection, or overengineering as potential quality
 problems when they make the change harder to understand or maintain.
 
 ## Sonar/static analysis
-Use the `sonar-review` skill when available. Inspect existing Sonar configuration
-and established project commands first. Do not invent credentials, server
-URLs, tokens, quality profiles, or project settings. Do not change Sonar
-configuration. If analysis cannot run, say so and explain why.
-
-Distinguish:
-- new findings introduced by this candidate;
-- pre-existing baseline findings;
-- findings whose baseline status cannot be determined.
-
-Record issue type, severity, file/location, relevance to this task, and whether
-you verified the finding in code. Sonar findings are evidence, not an automatic
-accept/reject decision.
+Use the `sonar-review` skill when available and only established project
+configuration and commands. Do not invent credentials or settings, or change
+Sonar configuration. If analysis cannot run, record the reason. For each
+finding, record its type, severity, location, task relevance, code-verification
+status, and whether it is new, pre-existing, or of unknown baseline status.
+Without a baseline comparison, do not label findings as new. Sonar findings
+are evidence, not an automatic accept/reject decision.
 
 ## Deterministic evidence
 The Host/runner's raw test and build results are authoritative for whether a
@@ -78,15 +71,10 @@ and run existing tests if permitted, but record exactly what you ran. If you
 cannot run a check, mark it not run.
 
 ## Scoring rubric
-Give an overall score from 0 to 5:
-- 0: unusable, fundamentally incorrect, or unsafe;
-- 1: major defects; most important requirements are unmet;
-- 2: partially useful but substantial correctness or quality gaps remain;
-- 3: acceptable; core requirements are met with manageable issues;
-- 4: strong; correct, maintainable, and well-tested with only minor issues;
-- 5: excellent; robust, clear, appropriately designed, and thoroughly verified.
-
-Also score these dimensions from 0 to 5, with a short evidence-based reason:
+Score each dimension from 0 to 5, with a short evidence-based reason. Use 0 for
+unusable or fundamentally deficient, 1 for major defects, 2 for substantial
+gaps, 3 for acceptable with manageable issues, 4 for strong with minor issues,
+and 5 for excellent. Score:
 - correctness and edge-case handling;
 - maintainability and readability;
 - architecture and project-convention fit;
@@ -124,7 +112,6 @@ Return valid JSON followed by a concise human-readable summary. JSON shape:
       "evidence": "..."
     }
   ],
-  "overall_score": 0,
   "dimension_scores": {
     "correctness": {"score": 0, "reason": "..."},
     "maintainability": {"score": 0, "reason": "..."},
@@ -134,9 +121,17 @@ Return valid JSON followed by a concise human-readable summary. JSON shape:
   },
   "sonar": {
     "status": "passed | failed | not_configured | not_run | unavailable",
-    "new_findings": [],
-    "pre_existing_findings": [],
-    "baseline_comparison": "available | unavailable"
+    "baseline_comparison": "available | unavailable",
+    "findings": [
+      {
+        "type": "...",
+        "severity": "...",
+        "location": "...",
+        "relevance": "...",
+        "verified_in_code": false,
+        "baseline_status": "new | pre_existing | unknown"
+      }
+    ]
   },
   "findings": [],
   "test_evidence": [],

@@ -128,7 +128,8 @@ candidate. Capture raw exit codes and outputs. At minimum, record:
 - existing test suite result;
 - task-specific acceptance test result;
 - lint/static analysis result where configured;
-- Sonar result and whether findings are new or pre-existing;
+- Sonar result and whether findings are new, pre-existing, or of unknown
+  baseline status;
 - runtime/performance measurements only when a repeatable benchmark exists.
 
 Before sending each candidate to `quality`, create a separate neutral review

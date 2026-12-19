@@ -26,7 +26,7 @@ SonarQube/SonarCloud setup and provide evidence to the Quality agent.
    - Quality Gate status;
    - issue type and severity;
    - file and line;
-   - whether each issue is new or pre-existing;
+   - whether each issue is new, pre-existing, or of unknown baseline status;
    - baseline/branch comparison availability.
 7. Verify relevant findings in source code. A static-analysis warning is not
    automatically a confirmed defect.
