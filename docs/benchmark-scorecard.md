@@ -1,6 +1,6 @@
 # Benchmark Scorecard
 
-**Version:** 1.7<br>
+**Version:** 1.8<br>
 **Status:** Conversion method approved on November 19, 2026; scoring method and
 execution limits updated on December 6, 2026; Sonar finding treatment clarified
 on December 19, 2026; per-candidate Sonar execution specified on December 19,
@@ -17,8 +17,18 @@ these changes to the pilot is retrospective. Version 1.6 requires each
 Quality-reported Sonar finding to be counted once in the Quality findings
 component; it does not automatically recalculate historical pilot scores.
 Version 1.7 records a separate common-configuration Sonar scan for each frozen
-candidate result. Missing or unavailable Sonar evidence is `not_run` or
-`unknown`, not an invented score; this change does not rewrite past results.
+candidate result. Missing or unavailable Sonar evidence is not an invented
+score; this change does not rewrite past results.
+Version 1.8 adds the owner-requested Sonar evidence statuses and separate raw
+counts and deductions for future runs. Historical frozen scorecards are unchanged.
+Future run records use the explicit Sonar statuses
+`ran_clean`, `ran_with_findings`, `failed_to_start`, `unreachable`, `timed_out`,
+or `not_run`. If the status is not `ran_clean` or `ran_with_findings`,
+Sonar findings and Sonar deduction are `evidence_unavailable`, never zero.
+An unmapped Sonar severity makes the raw Sonar deduction `unknown`; it must not
+be guessed. Record the raw deduction separately for traceability. The weighted
+Quality findings component still deducts each finding reported by Quality once,
+without adding the raw Sonar deduction a second time.
 Human preference is not an additional score component.
 
 This is the approved conversion method for the weights in the
@@ -123,6 +133,14 @@ the initial prompt until the final response and decision not to request another
 correction, or until the run limit expires. Include permission waits, initial
 checks and corrective rounds; record human interventions and delays separately.
 Exclude subsequent independent checks and UAT; record their timing separately.
+For each future run, capture this measurement through the Harness around the
+actual Coding child-session call and write `start_ts`, `end_ts`, `duration_s`,
+and `duration_source` to `runs/<candidate>/<run>/result.json`. Do not derive
+timing from model/subagent text summaries or conversation screenshots. Use
+`harness_timer` only for a verified wall-clock reading. If timestamps or the
+harness timer are missing or unreliable, set `duration_s` to `null`, record the
+reason in `duration_source`, and report the time score/total as `unknown`;
+never estimate or fabricate a duration.
 
 Find the shortest positive, reliable recorded Coding duration among all runs
 for the same task, regardless of acceptance result. Each run with a reliable

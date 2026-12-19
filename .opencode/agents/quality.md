@@ -61,9 +61,13 @@ problems when they make the change harder to understand or maintain.
 Use the `sonar-review` skill when available to interpret Host-provided
 evidence from the common per-candidate scan. Do not invent credentials or
 settings, change Sonar configuration, or access live candidate workspaces.
-If analysis or its result is unavailable, record `not_run` or `unknown` and
-the reason. For each
-finding, record its type, severity, location, task relevance, code-verification
+Future run bundles require `sonar_status` as `ran_clean`, `ran_with_findings`,
+`failed_to_start`, `unreachable`, `timed_out`, or `not_run`. If the status is
+not one of the two completed statuses, do not report zero Sonar findings or a
+zero Sonar deduction; record `evidence_unavailable` and the raw error/report
+reference. If the status is `ran_clean` or `ran_with_findings`, list counts and
+raw Sonar deductions separately from Quality findings. For each finding,
+record its type, severity, location, task relevance, code-verification
 status, and whether it is new, pre-existing, or of unknown baseline status.
 Without a baseline comparison, do not label findings as new. Sonar findings
 are evidence, not an automatic accept/reject decision. Include each Sonar
@@ -127,8 +131,11 @@ Return valid JSON followed by a concise human-readable summary. JSON shape:
     "security_and_failure_handling": {"score": 0, "reason": "..."}
   },
   "sonar": {
-    "status": "passed | failed | not_configured | not_run | unavailable | unknown",
+    "status": "ran_clean | ran_with_findings | failed_to_start | unreachable | timed_out | not_run",
     "baseline_comparison": "available | unavailable",
+    "raw_counts": "counts or evidence_unavailable",
+    "raw_deduction": "number or evidence_unavailable",
+    "report_reference": "reference or evidence_unavailable",
     "findings": [
       {
         "type": "...",
@@ -149,3 +156,4 @@ Return valid JSON followed by a concise human-readable summary. JSON shape:
 Use `unable_to_verify` when evidence is insufficient. Do not claim acceptance
 solely because the code looks plausible. A mandatory acceptance criterion
 failing in deterministic tests must be clearly reflected in the decision.
+For unavailable Sonar evidence, `sonar.findings` is `null`, not an empty list.

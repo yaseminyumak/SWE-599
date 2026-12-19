@@ -306,8 +306,10 @@ sonar-scanner -Dsonar.projectKey=swe599-TASK-0001-candidate-a-run-01
 
 Replace the example key with a unique, neutral key for each task, candidate,
 and run. Keep the scanner version, service, quality profile, gate, and analysis
-settings consistent. Use an isolated scanner cache for each analysis
-directory. The configured local service and scanner startup instructions are
+settings consistent. Freeze the shared properties file's SHA-256 in the
+manifest as `sonar_config_sha256`; if it is missing or differs, record
+`failed_to_start` rather than scan with changed settings. Use an isolated
+scanner cache for each analysis directory. The configured local service and scanner startup instructions are
 in the [OpenCode guide](../.opencode/README.md#local-macos-setup). Record the
 commit-to-key mapping privately, along with
 scan status, command, exit code, and available analysis and Quality Gate
@@ -436,6 +438,26 @@ Host writes and maintains these records:
   usage where available, limitations and references to its evidence. This
   directory is Host-only and may contain identity-revealing information. Use
   `passed`, `failed`, `blocked`, or `unknown` as the final run status.
+  For future scored runs, `result.json` must also contain
+  `candidate_id`, `model_id`, `parent_session_id`, `child_session_id`,
+  `started_at`, `ended_at`, `start_ts`, `end_ts`, `duration_s`,
+  `duration_source`, `iterations`, `commit_hash`, `lint`, `build`, `test`,
+  `sonar`, `quality_score`, `findings`, and `total_score`. Capture wall-clock
+  start/end values around the actual Harness child-session call and store the
+  result directly; do not derive these fields from a model or subagent text
+  summary. Use `harness_timer` only for a verified Harness wall-clock reading.
+  If a timestamp or timer is missing or cannot be verified, set `duration_s`
+  and `total_score` to `null` and state the reason in `duration_source`; never
+  estimate or fabricate the value.
+  The existing OpenCode runner's Host timer includes delegation overhead and
+  does not establish exact Coding-child clock continuity. It must not be used
+  as the Coding duration unless the child boundaries can be verified.
+  The run record must also contain `sonar_status` with exactly
+  `ran_clean`, `ran_with_findings`, `failed_to_start`, `unreachable`,
+  `timed_out`, or `not_run`. Trigger per-candidate scanning after the frozen
+  commit is ready and retain scanner/API raw logs. Only
+  `ran_clean` or `ran_with_findings` permits Sonar finding and deduction fields
+  to be completed; all other statuses require `evidence_unavailable`, not zero.
 - `interactions.jsonl`: chronological timestamped prompt, response, approval,
   intervention and correction records, one JSON object per event.
   `model-evidence.json` records actual parent/child session IDs, observed

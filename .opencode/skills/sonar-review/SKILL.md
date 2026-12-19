@@ -15,14 +15,18 @@ the benchmark protocol.
 1. Inspect the Host-provided, anonymized evidence for the current candidate.
 2. Do not access live candidate workspaces, create credentials, guess server
    URLs, add tokens, modify quality profiles, or change project settings.
-3. If analysis or its result is unavailable, report `not_run` or `unknown`
-   and the exact reason.
+3. Record the supplied `sonar_status` as `ran_clean`, `ran_with_findings`,
+   `failed_to_start`, `unreachable`, `timed_out`, or `not_run`. If the result
+   is unavailable, report the reason and mark Sonar counts and deductions
+   `evidence_unavailable`, not zero.
 4. If results are available, capture:
    - Quality Gate status;
    - issue type and severity;
    - file and line;
    - whether each issue is new, pre-existing, or of unknown baseline status;
    - baseline/branch comparison availability.
+   Record raw severity counts and their deduction separately from Quality
+   findings; do not deduct the same finding twice from the weighted score.
 5. Verify relevant findings in source code. A static-analysis warning is not
    automatically a confirmed defect.
 

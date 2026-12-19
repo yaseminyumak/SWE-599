@@ -164,8 +164,10 @@ candidate. Capture raw exit codes and outputs. At minimum, record:
 - lint/static analysis result where configured;
 - a separate Sonar scan of each frozen result with the common configuration,
   unique task/candidate/run key, and whether findings are new, pre-existing,
-  or of unknown baseline status; record `not_run` or `unknown` with the reason
-  if unavailable;
+  or of unknown baseline status; record `sonar_status` as `ran_clean`,
+  `ran_with_findings`, `failed_to_start`, `unreachable`, `timed_out`, or
+  `not_run`. Preserve raw evidence; mark unavailable Sonar counts and
+  deductions `evidence_unavailable`, not zero;
 - runtime/performance measurements only when a repeatable benchmark exists.
 
 Before sending each candidate to `quality`, create a separate neutral review

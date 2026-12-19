@@ -56,7 +56,12 @@ product requirements.
   requires separate user approval and a documented protocol change.
 - **BR-NFR-07 — Run Duration:** Each Coding run has a 30-minute wall-clock
   limit, including permission waits, initial checks, and any corrective prompt.
-  Record the start and end times. The scorecard compares Coding durations
+  Capture `started_at`/`ended_at` and `start_ts`/`end_ts` automatically at
+  Harness child-session start/end boundaries, and write `duration_s` and
+  `duration_source` to `runs/<candidate>/<run>/result.json`. Do not derive
+  timing from model/subagent text summaries. If timing is missing or cannot
+  be verified, set `duration_s` to `null` and record a one-line reason in
+  `duration_source`; never estimate it. The scorecard compares Coding durations
   within each task and excludes independent checks and UAT after the run.
 - **BR-NFR-08 — Task Completion:** Complete and record the runs, applicable
   checks, blind reviews, and evaluation for all five candidates.
@@ -80,10 +85,14 @@ product requirements.
 - **BR-NFR-10 — Per-Candidate Sonar Analysis:** Use one shared Sonar
   configuration and equivalent scanner and service settings for every
   candidate's frozen committed output. Run each scan in its own analysis
-  directory with a distinct task/candidate/run project key. If a scan or its
-  result is unavailable, record `not_run` or `unknown` with the reason; do
-  not invent a score. Keep credentials and identifying review metadata out of
-  shared evidence.
+  directory with a distinct task/candidate/run project key. If a scan
+  cannot start or its completed issue result is unavailable, record exactly
+  `failed_to_start`, `unreachable`, `timed_out`, or `not_run` in
+  `sonar_status`; do not call it `ran_clean` or infer zero findings. Completed
+  scans use `ran_clean` or `ran_with_findings`. Preserve scanner/API raw logs,
+  report references, counts for blocker/high/medium/low, and calculated
+  Sonar deduction where available. Keep credentials and identifying review
+  metadata out of shared evidence.
 
 ### 2.1 Pilot Task: Comment Character Counter
 

@@ -250,7 +250,10 @@ Mark unavailable measurements as `unknown`.
 3. Record start/end timestamps, prompt and response history, corrective
    prompts, human interventions, final commit, every check's command/exit code
    and raw output, and any provider-reported token/cost data in that run's
-   result record. Never infer missing telemetry.
+   result record. Capture the timestamps automatically around the Harness
+   Coding child-session call; never derive timing from model/subagent summaries
+   or screenshots. `duration_source` must be `harness_timer` for a verified
+   reading or an explicit unverified reason. Never infer missing telemetry.
 4. Preserve the raw run records. Build the comparison table from those records
    only after all scored runs and blind reviews are complete. Keep the mapping
    and final selection in the experiment manifest/report, not in review
@@ -286,6 +289,22 @@ in the corresponding task and experiment files.
   "environment_permissions_limits_and_commands": "<record-or-reference>",
   "started_at": "<timestamp-with-timezone>",
   "ended_at": "<timestamp-with-timezone-or-unknown>",
+  "start_ts": "<timestamp-with-timezone-or-null>",
+  "end_ts": "<timestamp-with-timezone-or-null>",
+  "duration_s": "null-or-positive-number",
+  "duration_source": "harness_timer-or-unverified-reason",
+  "parent_session_id": "<parent-session-id-or-unknown>",
+  "child_session_id": "<coding-child-session-id-or-unknown>",
+  "iterations": "<corrective-round-count-or-unknown>",
+  "commit_hash": "<commit-sha-or-unknown>",
+  "lint": "<pass-fail-not_run-unknown>",
+  "build": "<pass-fail-not_run-unknown>",
+  "test": "<pass-fail-not_run-unknown>",
+  "sonar": "ran_clean|ran_with_findings|failed_to_start|unreachable|timed_out|not_run",
+  "sonar_status": "ran_clean|ran_with_findings|failed_to_start|unreachable|timed_out|not_run",
+  "quality_score": "null-or-number",
+  "findings": "null-or-findings-list",
+  "total_score": "null-or-number",
   "elapsed_time": "unknown",
   "prompt_and_response_history": "<chronological-record-reference>",
   "corrective_iterations": "unknown",
@@ -379,6 +398,11 @@ sonar-scanner -Dsonar.projectKey=swe599-TASK-0001-candidate-a-run-01
 ```
 
 The project key above is an example; change it for every task/candidate/run.
+Per-candidate runs must set `sonar_status` to exactly `ran_clean`,
+`ran_with_findings`, `failed_to_start`, `unreachable`, `timed_out`, or
+`not_run`. Record raw scanner/API logs and issue counts. For any status other
+than `ran_clean` or `ran_with_findings`, set Sonar finding/deduction fields to
+`evidence_unavailable`; never convert missing evidence to zero findings.
 The scanner submission and the server's completed analysis and Quality Gate
 are separate results. To avoid unrecorded resource contention during timed
 Coding runs, stop the service when it is not being used for checks:

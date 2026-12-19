@@ -19,9 +19,26 @@ incelenir ve sırlar ayıklanır. Ayrıntılar için
 [güncel benchmark protokolüne](../docs/benchmark-protocol.md) bakın.
 
 Sonar için ortak yapılandırma her adayın dondurulmuş commit'ine ayrı uygulanır;
-her görev/adayı/koşu için ayrı proje anahtarı kullanılır. Tarama veya sonucu
-ulaşılamıyorsa `not_run` ya da `unknown` ve nedeni kaydedilir. Önceden
-kaydedilmiş sonuçlar değiştirilmez; sonraki taramalar ayrı kanıttır.
+her görev/adayı/koşu için ayrı proje anahtarı kullanılır. Önceden kaydedilmiş
+sonuçlar değiştirilmez; sonraki taramalar ayrı kanıttır.
+
+Gelecek koşularda her adayın Sonar sonucu
+`ran_clean`, `ran_with_findings`, `failed_to_start`, `unreachable`,
+`timed_out` veya `not_run` değerlerinden biriyle yazılır. Yalnızca tarama
+ve tamamlanmış issue sonuçları doğrulanmışsa ran_clean/ran_with_findings
+kullanılır. Diğer durumlarda finding ve Sonar düşümü
+`evidence_unavailable`; ham log/hata ve rapor referansı kaydedilir.
+
+Yeni koşularda her `runs/<candidate>/<run>/result.json` kaydı şu alanları
+zorunlu tutar: `candidate_id`, `model_id`, `parent_session_id`,
+`child_session_id`, `started_at`, `ended_at`, `start_ts`, `end_ts`,
+`duration_s`, `duration_source`, `iterations`, `commit_hash`, `lint`, `build`,
+`test`, `sonar`, `sonar_status`, `quality_score`, `findings` ve `total_score`.
+Başlangıç ve bitiş zamanları Harness tarafından otomatik alınmalıdır;
+model/alt-ajan özetindeki süre kullanılmaz. Mevcut runner henüz gerçek Coding
+child sınırlarını doğrulayamaz. Zaman damgası veya timer doğrulanamazsa
+`duration_s` ve `total_score` `null` bırakılır ve `duration_source` tek satır
+neden içerir.
 
 Bu arşivdeki pilot, deney, prompt ve sonuç kayıtları kendi dönemlerindeki
 yöntemleri ve kanıtları anlatır; güncel readiness kuralı değildir ve geriye

@@ -207,7 +207,7 @@ in the OpenCode benchmark guide and the [project protocol](benchmark-protocol.md
 Record the following for each task where applicable; unavailable measurements
 are marked `unknown`, not estimated.
 1. **Token & cost efficiency** — input/output tokens and financial cost per task, where available from actual telemetry.
-2. **Time efficiency** — Coding wall-clock time from the initial prompt to the final response and decision not to request another correction, or the run limit; later independent checks and UAT are excluded. Compare each duration with the fastest verified duration for the same task, regardless of acceptance.
+2. **Time efficiency** — Coding wall-clock time from the initial prompt to the final response and decision not to request another correction, or the run limit; later independent checks and UAT are excluded. Capture Harness start/end timestamps and `duration_s` automatically for future runs, and record `duration_source` as `harness_timer` or an explicit unverified reason. Do not use subagent/model text summaries or screenshots as timing evidence. Missing/unverifiable values remain `unknown`, not estimates. Compare each duration with the fastest verified duration for the same task, regardless of acceptance.
 3. **Task success rate (correctness)** — per-task acceptance and build, lint, test or smoke-test outcomes; aggregate the proportion of tasks passing without manual code correction.
 4. **Code quality and architecture** — TypeScript safety, separation of concerns and adherence to project conventions.
 5. **Maintainability** — readability, modularity, ease of subsequent change (qualitative rubric).
