@@ -295,8 +295,56 @@ checks and, where needed, a documented manual browser check; the user approves
 them before candidates start. Run independent checks outside candidate control,
 against each frozen result. Record each acceptance criterion as pass, fail, or
 unable to verify with evidence. Capture failed and unavailable checks as such.
-Run Sonar only if an existing configured setup is available; otherwise record
-`not_run` and the reason, not a pass.
+Use the common `sonar-project.properties` configuration for every candidate
+after its result commit is frozen. The file is currently provisioned locally
+rather than tracked in this repository; its shared settings are:
+
+```properties
+sonar.sources=src
+sonar.tests=tests
+sonar.sourceEncoding=UTF-8
+```
+
+Prepare the scanner and authorized Sonar service once, then run the same scan
+for each candidate from a separate analysis directory containing that
+candidate's exact committed source:
+
+```bash
+sonar-scanner -Dsonar.projectKey=swe599-TASK-0001-candidate-a-run-01
+```
+
+Replace the example key with a unique, neutral key for each task, candidate,
+and run. Keep the scanner version, service, quality profile, gate, and analysis
+settings consistent. Use an isolated scanner cache for each analysis
+directory. The configured local service and scanner startup instructions are
+in the [OpenCode guide](../.opencode/README.md#local-macos-setup). Record the
+commit-to-key mapping privately, along with
+scan status, command, exit code, and available analysis and Quality Gate
+results. A successful scanner submission is not by itself a completed server
+analysis or a passed gate; record those statuses separately.
+
+The shared properties file belongs at the repository root. For a frozen
+commit that predates it, copy the same file into the root of an isolated
+analysis-only copy of that commit, without modifying the candidate commit or
+overwriting an existing configuration. Place archive-based analysis copies
+outside any other Git checkout so an unrelated parent's ignore rules and
+revision cannot be attributed to the candidate. Confirm the scanner indexed
+the candidate's source and tests; zero indexed files is an invalid analysis,
+not a pass. Record invalid attempts separately and use a fresh analysis key
+when retrying. Do not scan later uncommitted changes as though they were part
+of the frozen result. Separate project keys do not establish a common new-code
+baseline; without an explicit comparable baseline, record whether findings
+are new as `unknown`.
+
+Use an authorized local or self-hosted Sonar service and protect source and
+credentials. Supply `SONAR_HOST_URL` and `SONAR_TOKEN` through the execution
+environment, not in the properties file, command arguments, logs, or review
+bundles. Inspect and redact scanner output before retaining or sharing it.
+If the scanner, service, access, or analysis is unavailable or fails, record
+`not_run` or `unknown` as appropriate, with the reason; never invent a score
+or treat missing evidence as a pass or an automatic model failure. The
+candidate-a original run and its recorded checks remain historical; any later
+scan is separate, retrospective evidence under this rule.
 
 Host creates one neutral review bundle per candidate from the frozen source,
 approved task, and deterministic evidence. Remove model/provider identity,

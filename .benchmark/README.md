@@ -18,6 +18,11 @@ source, log veya export içine konmaz; transcript ve loglar paylaşılmadan önc
 incelenir ve sırlar ayıklanır. Ayrıntılar için
 [güncel benchmark protokolüne](../docs/benchmark-protocol.md) bakın.
 
+Sonar için ortak yapılandırma her adayın dondurulmuş commit'ine ayrı uygulanır;
+her görev/adayı/koşu için ayrı proje anahtarı kullanılır. Tarama veya sonucu
+ulaşılamıyorsa `not_run` ya da `unknown` ve nedeni kaydedilir. Önceden
+kaydedilmiş sonuçlar değiştirilmez; sonraki taramalar ayrı kanıttır.
+
 Bu arşivdeki pilot, deney, prompt ve sonuç kayıtları kendi dönemlerindeki
 yöntemleri ve kanıtları anlatır; güncel readiness kuralı değildir ve geriye
 dönük olarak yeniden yazılmamalıdır. Mevcut kayıtlardaki fixture/config

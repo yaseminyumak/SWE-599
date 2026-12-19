@@ -48,8 +48,7 @@ available deterministic test evidence.
 4. Review security and error handling relevant to the task.
 5. Review maintainability, readability, complexity, architecture fit, and
    relevant Clean Code and SOLID principles.
-6. Review static-analysis/Sonar evidence if supplied or if the existing
-   repository configuration permits a safe, established analysis command.
+6. Review the current candidate's anonymized Sonar evidence if supplied.
 
 ## Clean Code and SOLID
 Use these as contextual principles, not a mechanical checklist. Prefer the
@@ -59,9 +58,11 @@ interfaces, layers, indirection, or overengineering as potential quality
 problems when they make the change harder to understand or maintain.
 
 ## Sonar/static analysis
-Use the `sonar-review` skill when available and only established project
-configuration and commands. Do not invent credentials or settings, or change
-Sonar configuration. If analysis cannot run, record the reason. For each
+Use the `sonar-review` skill when available to interpret Host-provided
+evidence from the common per-candidate scan. Do not invent credentials or
+settings, change Sonar configuration, or access live candidate workspaces.
+If analysis or its result is unavailable, record `not_run` or `unknown` and
+the reason. For each
 finding, record its type, severity, location, task relevance, code-verification
 status, and whether it is new, pre-existing, or of unknown baseline status.
 Without a baseline comparison, do not label findings as new. Sonar findings
@@ -126,7 +127,7 @@ Return valid JSON followed by a concise human-readable summary. JSON shape:
     "security_and_failure_handling": {"score": 0, "reason": "..."}
   },
   "sonar": {
-    "status": "passed | failed | not_configured | not_run | unavailable",
+    "status": "passed | failed | not_configured | not_run | unavailable | unknown",
     "baseline_comparison": "available | unavailable",
     "findings": [
       {

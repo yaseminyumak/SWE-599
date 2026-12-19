@@ -1,9 +1,10 @@
 # Benchmark Requirements and Protocol
 
-**Document Version:** 1.4<br>
+**Document Version:** 1.5<br>
 **Date:** December 19, 2026<br>
 **Revision:** Isolation and invocation readiness aligned with the December 19
-host-local workflow; product requirements are unchanged.<br>
+host-local workflow; per-candidate Sonar analysis specified; product
+requirements are unchanged.<br>
 **Status:** Benchmark-process baseline and scorecard recorded; TASK-0001
 acceptance criteria and shared Issue approved; candidate-a run-01 completed
 with verification blockers, with the remaining candidate runs and Quality
@@ -76,6 +77,13 @@ product requirements.
   run account/model preflights through Host child sessions. Record parent and
   child session IDs and observed models; inspect and redact logs/exports so
   they contain no secrets.
+- **BR-NFR-10 — Per-Candidate Sonar Analysis:** Use one shared Sonar
+  configuration and equivalent scanner and service settings for every
+  candidate's frozen committed output. Run each scan in its own analysis
+  directory with a distinct task/candidate/run project key. If a scan or its
+  result is unavailable, record `not_run` or `unknown` with the reason; do
+  not invent a score. Keep credentials and identifying review metadata out of
+  shared evidence.
 
 ### 2.1 Pilot Task: Comment Character Counter
 

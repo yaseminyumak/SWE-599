@@ -11,7 +11,7 @@ coding benchmark.
 - `coding`: implements an approved task in an isolated candidate worktree.
 - `quality`: fixed evaluator; reviews each anonymized coding candidate against
   the same task and rubric. Quality itself is not a benchmark candidate.
-- `sonar-review`: reviews results from an existing Sonar setup when available.
+- `sonar-review`: reviews the candidate's Sonar evidence when available.
 - [benchmark-instructions.md](benchmark-instructions.md): benchmark fairness
   rules and task lifecycle, loaded through [opencode.jsonc](../opencode.jsonc).
 - [Benchmark Requirements and Protocol](../docs/benchmark-requirements.md):
@@ -334,8 +334,63 @@ credentials regardless of the chosen workflow.
 
 ## Sonar analysis
 
-Sonar analysis requires an existing project configuration and available
-credentials. If it cannot run, report that it was not run and explain why.
+Use the shared, locally provisioned `sonar-project.properties` settings and
+the per-candidate scanning procedure in the
+[benchmark protocol](../docs/benchmark-protocol.md#d-checks-review-and-evidence).
+Run the same scan separately on each frozen candidate commit with a unique
+task/candidate/run project key. Use an authorized service and environment
+credentials, never credentials in commands or records. If a scan or its
+result is unavailable, record `not_run` or `unknown` and explain why.
+
+### Local macOS setup
+
+The configured host uses its local, untracked
+`.benchmark/sonar/compose.yaml` for separate PostgreSQL and Sonar volumes,
+not the application database or uploads. Its proxy listens only on
+`127.0.0.1:9000`; the Sonar server and database are on a Docker-internal
+network. Docker is used here for the Sonar service, not required for candidate
+isolation.
+
+On the configured host, start the service from the repository root and load
+the scanner environment:
+
+```bash
+docker compose --env-file "$HOME/.config/swe599-sonar/database.env" \
+  -p swe599-sonar -f .benchmark/sonar/compose.yaml up -d
+. "$HOME/.config/swe599-sonar/scanner.env"
+```
+
+The macOS ARM64 scanner is installed under
+`~/.local/share/swe599-sonar/`. The private configuration directory
+`~/.config/swe599-sonar/` contains the generated database, administrator,
+and restricted scanner credentials. Keep these owner-only and never include
+them in prompts, source, logs, or review exports. The scanner account can
+create projects and execute analyses but is not a Sonar administrator.
+Access to the Docker daemon or the local user account can still expose service
+data; do not treat these as verified OS security boundaries.
+
+For each frozen result, prepare the separate analysis directory described in
+the protocol. Keep an archive-based copy outside any other Git checkout and
+confirm that the scanner indexed its source and tests; a zero-file scan is
+invalid. From that directory, use an isolated scanner cache:
+
+```bash
+export SONAR_USER_HOME="$PWD/.sonar-user-home"
+sonar-scanner -Dsonar.projectKey=swe599-TASK-0001-candidate-a-run-01
+```
+
+The project key above is an example; change it for every task/candidate/run.
+The scanner submission and the server's completed analysis and Quality Gate
+are separate results. To avoid unrecorded resource contention during timed
+Coding runs, stop the service when it is not being used for checks:
+
+```bash
+docker compose --env-file "$HOME/.config/swe599-sonar/database.env" \
+  -p swe599-sonar -f .benchmark/sonar/compose.yaml stop
+```
+
+Stopping preserves the Sonar and PostgreSQL volumes. Restart with the `up`
+command above; do not remove volumes containing benchmark analysis records.
 
 ## References
 

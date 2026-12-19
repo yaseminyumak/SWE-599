@@ -162,8 +162,10 @@ candidate. Capture raw exit codes and outputs. At minimum, record:
 - existing test suite result;
 - task-specific acceptance test result;
 - lint/static analysis result where configured;
-- Sonar result and whether findings are new, pre-existing, or of unknown
-  baseline status;
+- a separate Sonar scan of each frozen result with the common configuration,
+  unique task/candidate/run key, and whether findings are new, pre-existing,
+  or of unknown baseline status; record `not_run` or `unknown` with the reason
+  if unavailable;
 - runtime/performance measurements only when a repeatable benchmark exists.
 
 Before sending each candidate to `quality`, create a separate neutral review

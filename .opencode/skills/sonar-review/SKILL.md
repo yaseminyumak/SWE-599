@@ -1,34 +1,29 @@
 ---
 name: sonar-review
-description: Runs and interprets the repository's existing SonarQube or SonarCloud static analysis for an anonymized benchmark candidate.
-compatibility: Requires an existing project Sonar configuration and installed/authenticated scanner or CI integration.
+description: Reviews common-configuration Sonar analysis for an anonymized benchmark candidate.
+compatibility: Requires Host-provided analysis evidence or an authorized, configured scanner and service.
 ---
 
 # Sonar Static Analysis Review
 
 ## Goal
-Analyze the current candidate's changes using the repository's existing
-SonarQube/SonarCloud setup and provide evidence to the Quality agent.
+Review the current candidate's Sonar evidence from the common per-candidate
+scan. The Host runs scans on frozen candidate outputs using the procedure in
+the benchmark protocol.
 
 ## Steps
-1. Inspect existing configuration and documented commands:
-   - `sonar-project.properties`
-   - Maven/Gradle configuration
-   - .NET project or solution configuration
-   - Makefile, package scripts, CI workflows, or repository documentation.
-2. Identify the established analysis command and required environment.
-3. Run only the existing, documented command when configuration and credentials
-   are already available and execution is permitted.
-4. Do not create credentials, guess server URLs, add tokens, modify quality
-   profiles, change project settings, or invent scanner commands.
-5. If analysis is unavailable, report `not_run` and the exact reason.
-6. If results are available, capture:
+1. Inspect the Host-provided, anonymized evidence for the current candidate.
+2. Do not access live candidate workspaces, create credentials, guess server
+   URLs, add tokens, modify quality profiles, or change project settings.
+3. If analysis or its result is unavailable, report `not_run` or `unknown`
+   and the exact reason.
+4. If results are available, capture:
    - Quality Gate status;
    - issue type and severity;
    - file and line;
    - whether each issue is new, pre-existing, or of unknown baseline status;
    - baseline/branch comparison availability.
-7. Verify relevant findings in source code. A static-analysis warning is not
+5. Verify relevant findings in source code. A static-analysis warning is not
    automatically a confirmed defect.
 
 ## Baseline discipline
