@@ -127,20 +127,21 @@ not the benchmark harness, even though OpenCode uses the GitHub Copilot provider
 
 ### Fixed Quality evaluator
 
-Use **Kimi K3** (`github-copilot/kimi-k3`, Moonshot AI) as the fixed Quality
-evaluator for every anonymized candidate review. It is not one of the five
+Use **Kimi K3.1 Pro** (`github-copilot/kimi-k3.1-pro`, Moonshot AI) as the fixed
+Quality evaluator for every scored-task anonymized candidate review. It is not one of the five
 Coding candidates and comes from a model family outside their Anthropic,
 OpenAI, and Google families. This avoids a candidate reviewing its own work
 and may reduce within-family evaluation bias; it does not eliminate
 subjective or other reviewer bias. Quality remains a fixed evaluator, not a
 sixth candidate.
 
-`opencode models --standalone` listed this model on November 19, 2026, and
-GitHub lists Kimi K3 as a supported model. A model listing does not prove that
-the account can invoke it. Verify account access and the actual Quality
-child-session model in the pilot, after preparation is complete and before any
-scored run. If unavailable, pause and obtain user approval before selecting a
-replacement; do not silently switch models.
+On December 18, 2026, the owner approved this replacement after the original
+`github-copilot/kimi-k3` returned a model-unavailable error. A standalone
+probe of K3.1 Pro succeeded, but does not verify its actual Quality child
+session or isolated review workflow. Verify both before scored runs. The
+pilot's original evaluator and results remain historical; do not treat reviews
+from the two evaluator versions as equivalent. If the replacement is
+unavailable, pause and obtain user approval before selecting another model.
 See [GitHub's supported models](https://docs.github.com/en/copilot/reference/ai-models/supported-models)
 and [OpenCode's model documentation](https://opencode.ai/docs/models/).
 
@@ -151,7 +152,7 @@ and [OpenCode's model documentation](https://opencode.ai/docs/models/).
 | Coding model | Implements the shared task; one of the five listed candidate models per run | **Yes — independent variable** |
 | Host | Applies the same orchestration and approval workflow | No — held constant |
 | PM / Product | Prepares the shared GitHub Issue, SRS references and acceptance criteria | No — held constant |
-| Quality | Independently reviews each anonymized result with `github-copilot/kimi-k3`, the same prompt and rubric | No — fixed evaluator |
+| Quality | Independently reviews each anonymized result with `github-copilot/kimi-k3.1-pro`, the same prompt and rubric | No — fixed evaluator |
 | Outcome measures | Correctness, weighted score components, time, iterations, AI findings and available token/cost data | **Measured outcomes** |
 
 Use the same approved task/Issue, SRS baseline, Coding instructions, base
@@ -159,7 +160,7 @@ commit, OpenCode configuration, tool permissions, environment, run limits,
 checks and scorecard for all five coding candidates. Host, PM and Quality
 coordinate the process; their performance is not part of this model comparison.
 Freeze the selected Quality evaluator's exact model ID/version,
-`github-copilot/kimi-k3`, and prompt/rubric versions before runs. Do not change
+`github-copilot/kimi-k3.1-pro`, and prompt/rubric versions before runs. Do not change
 the evaluator between candidate reviews. If account access requires a
 replacement, obtain user approval first and disclose the change as a study
 limitation; do not compare reviews from different evaluators as equivalent.

@@ -26,6 +26,7 @@
 # Benchmark raw records and unreviewed snapshots remain local.
 /.benchmark/**/private/
 /.benchmark/**/review/
+/.benchmark/**/runtime/
 /.benchmark/**/*.log
 /.benchmark/**/*.db*
 /.benchmark/**/manifest*.json

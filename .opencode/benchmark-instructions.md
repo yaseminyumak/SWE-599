@@ -30,12 +30,12 @@ For setup, manual workflow details, and current limitations, consult
 - Compare only the Coding model. Keep Host and PM procedures fixed, and use one
   fixed Quality evaluator model, prompt, and rubric for every anonymized review.
   Quality is an evaluator, not another candidate being compared. The selected
-  evaluator is `github-copilot/kimi-k3` (Kimi K3 by Moonshot AI), outside the
+  evaluator is `github-copilot/kimi-k3.1-pro` (Kimi K3.1 Pro by Moonshot AI), outside the
   candidate set and its Anthropic, OpenAI, and Google model families. This
   avoids direct self-review and may reduce within-family bias but does not
-  eliminate reviewer judgment bias. Verify account access in the post-preparation
-  pilot, before scored runs; obtain user approval before any replacement and
-  disclose evaluator changes.
+  eliminate reviewer judgment   bias. Verify account access and the actual Quality child-session model in the
+  isolated review workflow before scored runs; obtain user approval before any
+  replacement and disclose evaluator changes.
 - Keep candidate identities and identifying run metadata out of Quality
   review inputs. If a neutral review bundle cannot be prepared
   without altering task-relevant evidence, stop and mark the review compromised.
@@ -54,10 +54,11 @@ For setup, manual workflow details, and current limitations, consult
    stop if PM cannot create it.
 4. Host freezes the approved task/Issue version, base commit, scorecard version,
    Coding candidate models, fixed Quality evaluator
-   (`github-copilot/kimi-k3`), prompt/rubric versions, limits, and check
-   commands. The post-preparation pilot must verify actual account access and
-   child-session model selection before any scored candidate run. Do not
-   silently substitute a different model if it is unavailable.
+   (`github-copilot/kimi-k3.1-pro`), prompt/rubric versions, limits, and check
+   commands. Before any scored candidate run, verify actual Coding child-session
+   model selection using pilot evidence and verify the replacement Quality
+   model in its isolated child-session workflow. Do not silently substitute a
+   different model if it is unavailable.
 5. Each Coding run uses a separate isolated checkout at that same base commit.
    Host supplies its neutral candidate ID, unique run ID, and branch name in
    the form `benchmark/<TASK-ID>/<candidate-id>/<run-id>`. Coding verifies the

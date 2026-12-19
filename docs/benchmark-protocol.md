@@ -28,6 +28,11 @@ judgments, not verified defects. Record all five candidate outcomes
 and their evaluations, including verified failures. Treat missing evidence or
 infrastructure failures as `unknown` or `blocked`, not model failures.
 
+For scored tasks, the owner approved `github-copilot/kimi-k3.1-pro` on
+December 18, 2026, after the original evaluator became unavailable. The pilot
+below retains its historical `github-copilot/kimi-k3` evaluator; the two
+evaluator versions must not be treated as equivalent reviews.
+
 ## Pilot-specific procedure
 
 This protocol describes preparation and the later pilot; it is not evidence
@@ -196,13 +201,18 @@ The draft runner stores each new task's runtime under its record root:
 `runtime/agent-overrides/{candidate,quality}`, `runtime/quality-workspace`, and
 `runtime/runs`. Its approved manifest must include the absolute
 `candidate_root`, the full `base_commit`, `run_ids`, the SHA-256 of
-`private/candidate-model-map.json` as `candidate_map_sha256`, and the 30-minute
-and one-correction limits. Build and independently review a new snapshot against
-that task's draft manifest before freezing and approving it; the pilot-only
+`private/candidate-model-map.json` as `candidate_map_sha256`, the approved
+`quality_evaluator` model ID, and the 30-minute and one-correction limits.
+The historical pilot retains its original model. Build and independently review
+a new snapshot against that task's draft manifest before freezing and
+approving it; the pilot-only
 review exception does not apply. Freeze `candidate_order` and an
 `independent_checks` object with the approved `scope`, support archive path and
 SHA-256, package-lock SHA-256, and per-check timeout. The scope contains
 `allowed_paths` and optional `forbidden_paths` and `forbidden_deletions`.
+When an approved task imposes no path allowlist, use `allow_all: true` with an
+empty `allowed_paths` list instead of inventing restrictions; explicit
+forbidden paths and deletion rules still apply if approved.
 Each entry is an exact repository-relative path or a directory prefix ending in
 `/`; both sides of renames are checked. Test modifications are flagged for
 separate assessment, not automatically treated as weakened.

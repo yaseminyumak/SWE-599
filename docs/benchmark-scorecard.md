@@ -51,7 +51,7 @@ Record the cause and evidence; do not silently discard any run.
 ### Quality: 0–25
 
 Use the blind Quality review's 0–5 scores for the two dimensions below. Use
-`github-copilot/kimi-k3` as the fixed evaluator; its selection rationale and
+`github-copilot/kimi-k3.1-pro` as the fixed evaluator for scored tasks; its selection rationale and
 access-verification requirement are documented in the
 [evaluation roles](progress-report.md#fixed-quality-evaluator). Keep the review prompt
 and rubric fixed across candidates and record their versions before the

@@ -168,14 +168,17 @@ to every task.
 The Coding model is the independent variable. Host and PM procedures remain
 fixed. Quality is a fixed evaluator, not another candidate being compared.
 
-The selected evaluator is **Kimi K3**
-(`github-copilot/kimi-k3`, Moonshot AI), outside the five Coding candidates'
+The selected evaluator for scored tasks is **Kimi K3.1 Pro**
+(`github-copilot/kimi-k3.1-pro`, Moonshot AI), outside the five Coding candidates'
 Anthropic, OpenAI, and Google model families. This avoids direct self-review
 and may reduce within-family bias, but does not eliminate reviewer judgment
 bias. Use the same evaluator model, review prompt, rubric, and evidence format
-for every anonymized candidate. Verify account access and the actual evaluator
-model in the pilot. Obtain user approval and disclose any replacement rather
-than silently switching models. Freeze the exact Quality model/provider ID and
+for every anonymized candidate. On December 18, 2026, the owner approved this
+replacement after `github-copilot/kimi-k3` became unavailable. Pilot records
+retain the original evaluator and must not be compared as equivalent reviews.
+Verify account access and the actual evaluator model in the isolated review
+workflow. Obtain user approval and disclose any future replacement rather than
+silently switching models. Freeze the exact Quality model/provider ID and
 prompt/rubric versions before scored runs.
 
 ### 3.2 Reported Measures

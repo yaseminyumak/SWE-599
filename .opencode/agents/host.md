@@ -89,7 +89,7 @@ Before launching candidates, record:
 - unique run IDs, fresh-checkout rule, and (for repeated runs) unique branch
   naming and publication mapping;
 - fixed Quality evaluator model/provider and exact model ID/version:
-  `github-copilot/kimi-k3` (Kimi K3 by Moonshot AI), outside the Coding
+  `github-copilot/kimi-k3.1-pro` (Kimi K3.1 Pro by Moonshot AI), outside the Coding
   candidate set and model families;
 - Quality review prompt and rubric version/hash;
 - AI finding scoring rule and severity rubric; no human finding audit is required;
@@ -104,16 +104,17 @@ Before launching candidates, record:
 
 If any of these differ between candidates, disclose the difference and mark the
 comparison as not fully controlled. Never silently normalize the results.
-After preparation is complete, verify account access and the actual Coding and
-Quality child-session models during the pilot, before any scored candidate run.
-If a selected model cannot be invoked, pause and obtain user approval for a
-replacement; do not substitute a model silently.
+Before any scored candidate run, verify account access and actual Coding
+child-session models using pilot evidence, and verify the replacement Quality
+model in its isolated child-session workflow. If a selected model cannot be
+invoked, pause and obtain user approval for a replacement; do not substitute a
+model silently.
 
 ### 4. Launch isolated coding candidates
 The same `coding` instructions and approved task must be used for each model.
 Only the Coding model varies. Host and PM procedures remain fixed, and Quality
 uses the same fixed evaluator model, prompt, and rubric for every candidate.
-Use the configured `github-copilot/kimi-k3` Quality evaluator for every
+Use the configured `github-copilot/kimi-k3.1-pro` Quality evaluator for every
 candidate review. It is outside the Coding candidate set and uses a different
 model family from the Anthropic, OpenAI, and Google candidates, avoiding direct
 self-review and potentially reducing within-family bias without eliminating

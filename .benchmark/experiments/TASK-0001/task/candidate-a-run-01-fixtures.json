@@ -1,0 +1,15 @@
+{
+  "target": "a",
+  "run_id": "run-01",
+  "base_commit": "df600458d2f9dc45cc468d8d5d4b2807b0d84389",
+  "fixture_source": "SWE-599-pilot-prep/golden-v2",
+  "database_sha256": "e1049a752351f6dd6bd3fd67c7d04fe2d3732d35e9f3afca3ec0a344bc0d472a",
+  "checks": {
+    "tracked_checkout_clean": true,
+    "previous_candidate_commit_absent": true,
+    "dependencies_match_fixture": true,
+    "uploads_match_fixture": true,
+    "database_hash_matches_fixture": true
+  },
+  "limitation": "This preparation is not a runtime launch or a Coding model invocation."
+}

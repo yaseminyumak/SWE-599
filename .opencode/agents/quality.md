@@ -1,7 +1,7 @@
 ---
 description: Independently evaluates anonymized candidate implementations against the approved task and a fixed review rubric.
 mode: subagent
-model: github-copilot/kimi-k3
+model: github-copilot/kimi-k3.1-pro
 permissions:
   - action: edit
     resource: "*"

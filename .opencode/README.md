@@ -69,15 +69,18 @@ candidate. The five selected candidates and their IDs are listed in the
 [progress report](../docs/progress-report.md#31-opencode-workflow-and-candidates).
 Model availability, permissions, and billing depend on the provider and account;
 listing a model does not verify that it can be run. Configure the selected IDs
-during preparation; verify account access and the actual Coding and Quality
-child-session models in the pilot, after preparation is complete and before any
-measured benchmark run. Do not treat a listed or configured model as verified.
-The fixed Quality evaluator is `github-copilot/kimi-k3` (Kimi K3 by Moonshot
-AI), a model family outside the five candidates. This avoids direct self-review
-and may reduce within-family bias; it does not eliminate reviewer judgment
-bias. Verify account access and the actual Quality child-session model during
-the pilot. If unavailable, pause and obtain approval before selecting a
-replacement.
+during preparation; verify account access and actual Coding child-session
+models using pilot evidence, and verify the replacement Quality child session
+in its isolated workflow before any measured benchmark run. Do not treat a
+listed or configured model as verified.
+The fixed Quality evaluator for scored tasks is `github-copilot/kimi-k3.1-pro`
+(Kimi K3.1 Pro by Moonshot AI), a model family outside the five candidates.
+This avoids direct self-review and may reduce within-family bias; it does not
+eliminate reviewer judgment bias. The owner approved this replacement on
+December 18, 2026; the pilot retains its original Kimi K3 records. A standalone
+probe of the replacement succeeded, but its actual Quality child-session model
+and isolated review workflow still need verification. If unavailable, pause
+and obtain approval before selecting another replacement.
 
 The progress report was submitted on November 21, 2026. The final project
 submission deadline is December 20, 2026, 23:59; the in-person poster
@@ -151,7 +154,7 @@ are fixed; complete the approved benchmark and report before submission.
    task Issue per model.
 3. Before candidate runs for a task, freeze the Issue content/version, exact
    base commit, scorecard version, Coding model IDs, fixed Quality evaluator
-   `github-copilot/kimi-k3`, prompt/rubric versions, OpenCode version,
+   `github-copilot/kimi-k3.1-pro`, prompt/rubric versions, OpenCode version,
    permissions, commands, and environment. For the pilot, follow the
    [project protocol](../docs/benchmark-protocol.md); use it to validate the
    invocation and estimate task-specific limits. For scored tasks, freeze
@@ -268,7 +271,7 @@ in the corresponding task and experiment files.
   "base_commit": "<commit-sha>",
   "model_id": "<provider/model-id>",
   "model_selection_evidence": "unknown",
-  "quality_evaluator_model_id": "github-copilot/kimi-k3",
+  "quality_evaluator_model_id": "github-copilot/kimi-k3.1-pro",
   "quality_prompt_version": "<version-or-hash>",
   "quality_rubric_version": "<version-or-hash>",
   "opencode_version": "<version>",

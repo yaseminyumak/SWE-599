@@ -1,0 +1,12 @@
+{
+  "recorded_at": "2026-12-18",
+  "scope": "project",
+  "additional_spend_limit_usd": 0,
+  "status": "owner_confirmed_not_independently_reverified",
+  "owner_statement": "The additional-charge block is in place and will remain unchanged through the end of the project; do not repeatedly ask about it.",
+  "owner_reaffirmation": "On 2026-12-18 the owner reiterated that the zero-additional-charge block remains in place through project completion and must not repeatedly be asked about or made a progress blocker.",
+  "earlier_evidence": "An owner-provided billing screenshot showed a $0 budget and additional usage disabled.",
+  "limitation": "The current statement is owner-reported, not an independent live billing check. It does not establish actual or per-run cost.",
+  "rule": "Use included usage only. Accept the owner's project-wide confirmation without repeatedly requesting confirmation or treating the absence of a fresh independent check alone as a blocker. Recheck if evidence indicates the control, account, or provider has changed; stop if additional charges would be required.",
+  "per_run_cost": "unknown when not attributable"
+}

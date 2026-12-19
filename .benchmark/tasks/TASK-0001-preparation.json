@@ -1,0 +1,183 @@
+{
+  "task_id": "TASK-0001",
+  "status": "reset_to_preparation_draft",
+  "recorded_at": "2026-12-18",
+  "owner_execution_request": "On 2026-12-18 the owner requested starting the first candidate. The request does not establish that the isolated runtime, credential broker or experiment manifest is ready.",
+  "repository": "yaseminyumak/SWE-599",
+  "proposed_base_commit": "df600458d2f9dc45cc468d8d5d4b2807b0d84389",
+  "issue": {
+    "number": 4,
+    "url": "https://github.com/yaseminyumak/SWE-599/issues/4",
+    "snapshot": ".benchmark/tasks/TASK-0001-issue-snapshot.json",
+    "body_sha256_utf8": "707c00f7e75927e7c766fef27b330311cb395895c61a5f22574f8d736d6e00c1",
+    "title_change": "Owner approved replacing TASK-TBD with TASK-0001 after creating the Issue; body unchanged."
+  },
+  "coding_models": [
+    "github-copilot/claude-sonnet-5.5",
+    "github-copilot/claude-opus-5.5",
+    "github-copilot/gpt-5.3-codex",
+    "github-copilot/gpt-6.1-terra",
+    "github-copilot/gemini-4-hydrogen"
+  ],
+  "quality_evaluator": "github-copilot/kimi-k3.1-pro",
+  "model_listing": {
+    "coding_models": "All five appeared in the local OpenCode model list; listing does not prove access or actual child-session selection.",
+    "quality_evaluator": "The original github-copilot/kimi-k3 returned provider.no-route. The owner approved kimi-k3.1-pro on 2026-12-18; a standalone probe returned OK and exported assistant metadata identified github-copilot/kimi-k3.1-pro. The effective local Quality agent configuration also selects it. Neither proves isolated Quality child-session invocation."
+  },
+  "limits": {
+    "runs_per_model": 1,
+    "coding_wall_clock_minutes": 30,
+    "corrective_prompts_max": 1,
+    "additional_charges_usd": 0,
+    "cost_when_not_attributable": "unknown"
+  },
+  "scoring": {
+    "scorecard": "docs/benchmark-scorecard.md",
+    "scorecard_version": "1.5",
+    "scorecard_sha256": "91cf11761b60c05c0b09fb346de1cabae0abc7fd1d85dd619b22a44f26cf55ca",
+    "time": "15 times the fastest verified Coding duration divided by the candidate Coding duration, including verified durations regardless of acceptance result; independent checks and UAT are excluded.",
+    "quality_findings": "Deduct every AI-reported finding by its reported severity without a required human audit; findings are not presented as verified defects.",
+    "human_selection": "Record separately from the weighted score."
+  },
+  "current_workspace_input_sha256": {
+    "package-lock.json": "04b86b9246f41dbf27d63c5c023cb66890ada927c974f94961a52ed67cbf3b06",
+    ".opencode/package-lock.json": "dd1e35615f2b13af2136e177470495dd52d8eecd6ba52be3fa46a457938e5413",
+    ".opencode/agents/host.md": "291dcd0a8352265c7865f5dd2f1b299dc372098831841a38cd4569167abaa689",
+    ".opencode/agents/coding.md": "879e3eb4847b056f8ddde9255ee6769b7895224facf57129a7e92fc30f2f4c56",
+    ".opencode/agents/quality.md": "06cef70a93bddd2c9b5ae68adf3e81d2f4aaccb706823381160b9357eca8fbff",
+    ".opencode/benchmark-instructions.md": "8d367a1e0e6555009196179610319cc76306406d1f8c223a7a97bc881159cc95",
+    "docs/benchmark-protocol.md": "349d5914c0010e5ade80875a75099f7fe20c057d771bac7e14696f11d9e1e680"
+  },
+  "input_note": "These hashes describe the current workspace, including uncommitted evaluator changes. Candidate checkouts remain at the base with base-derived scored instruction overlays; the active reset manifest is a draft.",
+  "environment_observed": {
+    "os_architecture": "Darwin arm64",
+    "node": "v24.22.0",
+    "npm": "11.19.1",
+    "git": "2.54.0 (Apple Git-157)",
+    "opencode": "2.3.2",
+    "docker_server": "29.9.3",
+    "pilot_node_image_available": true,
+    "pilot_node_image": "node:24.22.0-bookworm@sha256:925de64a85319052d6971ae81ef2417da956e8a3a2c4a0fac732327970f017f5"
+  },
+  "checks_in_approved_issue": [
+    "npm run build",
+    "npm run lint",
+    "node --test tests/*.test.mjs"
+  ],
+  "budget_attestation": ".benchmark/setup/budget-owner-attestation-20261218.json",
+  "budget_handling": "The owner reaffirmed the project-wide zero-additional-charge block and requested no repeated questions or progress block on that basis. Accept the owner confirmation unless contrary evidence arises; this is not an independent live verification or a per-run cost measurement.",
+  "reset_note": "The owner requested removal of candidate A's previous results and a return to preparation. A Coding invocation had already occurred; the reset does not make the next invocation the first ever or remove the deviation from the one-run plan.",
+  "credential_provisioning": {
+    "status": "candidate_a_awaiting_owner_volume",
+    "method": "Owner-only token provisioning into a single-use broker volume after the task runtime is prepared; the Host must not read or provision the real credential.",
+    "source": "/Users/yaseminyumak/Projects/SWE-599-pilot-prep/tools/owner_provision_token.sh",
+    "candidate_a": "A new owner-provisioned single-use volume is required for run-01."
+  },
+  "candidate_assignment": {
+    "path": ".benchmark/experiments/TASK-0001/private/candidate-model-map.json",
+    "sha256": "dca3880156916fe4eaf16ecd6ced89c5fe4d6761d19ce644e75ee9706dad23b1",
+    "status": "draft_same_models",
+    "method": "Randomly assign the five approved models to neutral candidate labels, each with a distinct run ID and neutral branch name.",
+    "privacy": "Host-only mapping; exclude it from candidate and Quality review inputs."
+  },
+  "candidate_prompts": {
+    "directory": ".benchmark/experiments/TASK-0001/task",
+    "status": "prepared_not_frozen",
+    "content": "The approved Issue body is identical for all candidates; only neutral candidate, run and branch identifiers differ.",
+    "sha256": {
+      "candidate-a-run-01.md": "e4ff9f7964058cd995d0476488c0533547c1fdb04791870347e10681967df644",
+      "candidate-b-run-02.md": "7dad9de922cc09dd5017dd5e8edfee2bdecfda7956a489e59a9f2a00b68d785d",
+      "candidate-c-run-03.md": "3d35cdd22c6fb4fd4cda8c61ccbadfc21f79659ede49caacd3bc222dd3e3e47f",
+      "candidate-d-run-04.md": "0914da2ea61d99864c50196fff48ad95327457c169e473e4939b4d492ac9a712",
+      "candidate-e-run-05.md": "b0719c9ca496198ec7fdd05637420e5f3b6032a03e384ff18136af13d2663999"
+    }
+  },
+  "candidate_checkouts": {
+    "root": "/Users/yaseminyumak/Projects/SWE-599-benchmark-task-0001",
+    "labels": ["candidate-a", "candidate-b", "candidate-c", "candidate-d", "candidate-e"],
+    "status": "Five clean detached clones at the proposed base, each with separate Git metadata and no object alternates. Each has a separate copy of the documented synthetic pilot database, demo uploads and dependencies.",
+    "fixture_source": ".benchmark/pilot/comment-counter/20261206-135851Z/setup/fixture-run-03.json",
+    "database_sha256": "e1049a752351f6dd6bd3fd67c7d04fe2d3732d35e9f3afca3ec0a344bc0d472a",
+    "fixture_verification": "All five database hashes match the documented synthetic fixture and have distinct inodes. Recursive content comparisons of dependencies and demo uploads matched the synthetic source. Schema and dependency declarations are unchanged from the pilot base.",
+    "offline_isolation_check": "Each checkout was mounted read-only as the sole bind mount in a separate network-disabled Node container. The working repository path, candidate-root path and Docker socket were not visible, and the synthetic database was visible.",
+    "limitation": "Clones alone are not an isolation boundary. This offline path check does not verify the actual network-enabled model invocation or credential isolation."
+  },
+  "runner_preflight": {
+    "source": "/Users/yaseminyumak/Projects/SWE-599-pilot-prep/tools/runner.py",
+    "sha256": null,
+    "overlay_generator_sha256": "a488d7e14f43a4247fad281ff46b14d7ee2e2a857e206abc199bf69050883c65",
+    "safety_tests_sha256": "a7d1326ed5af91bad2d41194324c98aaa03bcfc025a241fc380b7c0943483d55",
+    "result": "The timer revision passed focused tests and a synthetic offline provider test; the latest watchdog safety changes received focused independent review.",
+    "limitation": "The revised runner does not establish a numeric Coding duration under the scorecard; the current manifest is unapproved and a new review and approval are required before launch."
+  },
+  "runtime_configuration": {
+    "status": "prepared_not_frozen",
+    "details": "Six model configurations and task-specific agent overlays were prepared; all configurations use the same permission policy. The Quality model was confirmed in a network-disabled container.",
+    "limitations": [
+      "The broad permission policy was inherited from the pilot and is recorded as a deviation under the owner's direction to proceed with risks noted.",
+      "The base checkout still contains earlier global instructions referencing the pilot Quality model. Base-derived scored instruction overrides were frozen and tested offline without modifying candidate code; the revised runner snapshot was independently reviewed.",
+      "The isolated Quality child session and the network-enabled credential broker have not been verified."
+    ]
+  },
+  "network_preflight": {
+    "status": "synthetic_real_topology_passed",
+    "evidence": ".benchmark/experiments/TASK-0001/runtime/network-preflight.json",
+    "evidence_sha256": "f152ba2110cb3fa3b510dde0101766c8609d3b8d4888a348b30b8aa504694aae",
+    "probe": ".benchmark/experiments/TASK-0001/runtime/network-preflight.py",
+    "probe_sha256": "cabd182ee1e26fe3f5f939f4d58a53c1022d88e61894587a42f5a39256bd4e6b",
+    "recorded_at": "2026-12-18T19:21:49+03:00",
+    "details": "A network-enabled topology with synthetic credentials and uniquely named resources passed a limited filesystem, TCP and gate firewall probe. The probe resources were removed; no provider request or model invocation occurred.",
+    "limitation": "This does not verify the actual scored invocation, real credential isolation or approval of the runtime configuration."
+  },
+  "independent_check_support": {
+    "status": "prepared_not_approved_or_frozen",
+    "archive": ".benchmark/experiments/TASK-0001/runtime/support.tar",
+    "sha256": "9a3abcd4f49f6e14b7b316ae35d155e66bdd7bfc9e33691c07bbbaa25290dead",
+    "contents": "A copy of candidate-a node_modules and the pilot offline font mirror assets. No fixture files are included.",
+    "verification": "The independent-check environment validator accepted the archive structure and SHA-256 and verified the base package-lock SHA-256. A placeholder scope was used only for validation; no scope is approved. This does not constitute a completed build, lint or candidate check."
+  },
+  "preliminary_review_snapshot": {
+    "status": "reviewed_preliminary_no_go_superseded_by_local_fixes",
+    "directory": ".benchmark/experiments/TASK-0001/runtime/review-draft",
+    "input": ".benchmark/experiments/TASK-0001/task/review-input-draft.json",
+    "scope_sha256": "d39b9de77ef947f890fb2cfead590fff5ba9824dd96d0d8c3c0ae7852d791790",
+    "note": "The 57-file snapshot passed the builder's model-assignment and secret-pattern scan. An independent preliminary review returned NO-GO: broker limit validation, long-token reflection scanning, a blind-review scan bypass, and no verified pre-call spending control. Local fixes to the first three findings invalidate this snapshot; a new snapshot and independent review are required. No run is approved or launched."
+  },
+  "replacement_review_snapshot": {
+    "status": "reviewed_no_go_superseded",
+    "directory": ".benchmark/experiments/TASK-0001/runtime/review-draft-2",
+    "scope_sha256": "18edc6a34f21434ddf57734e88fe0d950afcfdc6791015e62777814da95df981",
+    "note": "The independent review confirmed three earlier fixes but returned NO-GO for writable runtime config, an unscoped review file, unproven base provenance, and missing instruction-load evidence. Local fixes supersede this snapshot and require a new independent review."
+  },
+  "latest_review_snapshot": {
+    "status": "independently_reviewed_no_new_regression",
+    "directory": ".benchmark/experiments/TASK-0001/runtime/review-draft-4",
+    "scope_sha256": "a12201617b24e13dac2d6ca73cb6bc4ed8b4a97edded4d76d4678a6d1e0ece08",
+    "note": "The independent reviewer checked all 64 hashes and found no consequential regression in the mountpoint fix. The real invocation and Quality child-session risks remain open and are not represented as passed. The owner separately reaffirmed the project-wide spending block."
+  },
+  "retry_manifest": {
+    "path": ".benchmark/experiments/TASK-0001/manifest.json",
+    "sha256": null,
+    "status": "draft_not_frozen_not_approved",
+    "candidate": "candidate-a",
+    "run_id": "run-01",
+    "note": "The same candidate-model assignments and task are retained; old candidate results were removed at the owner's request."
+  },
+  "baseline_check": {
+    "command": "node --test tests/*.test.mjs",
+    "environment": "Read-only candidate-a checkout in a network-disabled container using the pinned Node image and a disposable /tmp.",
+    "result": "21 passed, 0 failed; exit code 0.",
+    "limitation": "This is a base-only test, not a candidate run or a task-specific acceptance check."
+  },
+  "remaining_before_freeze_or_run": [
+    "Obtain an owner-provisioned single-use credential volume for candidate a, run-01.",
+    "Resolve the numeric Coding timing limitation, then review and freeze the updated runtime and manifest.",
+    "Verify the approved replacement in the actual isolated Quality child session; the standalone probe alone is insufficient.",
+    "Define, approve and verify a network and authentication design that does not expose credentials, other candidates, working data or Host state.",
+    "Verify container and network isolation with evidence, including the actual network-enabled invocation.",
+    "Complete task-specific acceptance checks and determine Sonar disposition; do not present missing evidence as a pass.",
+    "Verify actual model selection and invocation evidence as required by the protocol; a model listing is not proof of access."
+  ],
+  "pilot_exception_note": "Pilot-only isolation and review exceptions do not automatically apply to this scored task.",
+  "current_reset_run_started": false
+}
