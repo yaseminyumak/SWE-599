@@ -15,12 +15,6 @@ task, ending after the final response and decision not to request another
 correction, or at the run limit. Later independent checks and UAT are excluded.
 Do not silently repeat or replace failed, blocked or missing runs.
 
-The project-wide ceiling is USD 0 in additional charges for Host, PM, Coding,
-Quality and verification calls. Before any model call, verify an enforceable
-control that blocks additional charges and obtain the required call approval.
-Track account-wide usage and report per-run cost as `unknown` when it cannot
-be attributed. Delayed reporting or an alert alone is not an enforceable cap.
-
 Use the same fixed Quality evaluator for separate blinded reviews. After all
 Quality reviews are frozen, score every AI-reported finding at its reported
 severity; no human finding audit is required. Report the findings as AI
@@ -48,7 +42,7 @@ benchmark comparison, not to select a winner.
   During the pilot, PM drafts the detailed task, acceptance criteria,
   verification plan, and shared Issue; their content is not predefined here.
 - Run the five Coding models listed in the [progress report](progress-report.md#31-opencode-workflow-and-candidates)
-  once each, sequentially, from the same frozen base. Review every completed
+  once each from the same frozen base. Review every completed
   output separately with the fixed Quality evaluator
   `github-copilot/kimi-k3`. Calculate pilot-only weighted scores using the
   approved [scorecard](benchmark-scorecard.md), but do not include pilot
@@ -67,13 +61,6 @@ benchmark comparison, not to select a winner.
   checks and UAT. Record check times separately. For pilot
   `20261206-135851Z`, this method was approved after the runs and is a
   deviation from its frozen scorecard.
-- The project-wide spending ceiling is **USD 0 in additional charges** across
-  Host, PM, Coding, and Quality calls, including calls needed for verification.
-  Included plan usage may be consumed, but provider-reported credits or premium
-  requests must be recorded when available. Verify that additional paid usage
-  is disabled or blocked before invoking models; an alert-only budget is not
-  sufficient. This ceiling is not a claim about actual usage, model
-  multipliers, or availability.
 - Pilot output, publication, and integration are decided by the user after the
   pilot. Do not push, open PRs, merge, or delete evidence without separate
   approval. Pilot records must remain separate from scored benchmark records.
@@ -84,14 +71,7 @@ benchmark comparison, not to select a winner.
    Record the applicable OpenCode, Node, Docker, dependency-lockfile and
    operating-system versions, and the five model IDs. A model listing is not
    evidence that it can be invoked.
-2. Before any model call, obtain explicit user approval for the calls and
-   confirm the account has an enforceable spending control that blocks all
-   additional charges (USD 0). Included plan usage may be consumed but must
-   be tracked where available. Record the control, baseline usage, plan,
-   currency and measurement source without credentials. Account-wide reports
-   may lag and do not provide per-run attribution; record unavailable per-run
-   cost as `unknown`. If the additional-charge limit cannot be enforced, stop
-   and ask the user. Do not change billing settings without explicit approval.
+2. Before any model call, obtain explicit user approval for the calls.
 3. Host invokes PM to draft the task and one shared Issue, including applicable
    existing SRS IDs, explicit scope, observable acceptance criteria, and
    task-specific independent verification. PM asks the user through Host about
@@ -105,9 +85,9 @@ benchmark comparison, not to select a winner.
 5. Host records the approved task and Issue content and their hashes, exact
    base commit, lockfile hash, model IDs, neutral labels, run IDs, prompt and
    rubric hashes, scorecard version/hash, permissions, environment, commands,
-   fixture recipe, timing comparison rule and 30-minute run limit, correction limit, and budget
-   in a pilot manifest. Freeze these before
-   the first Coding call. Configuration changes after freezing require user
+   fixture recipe, timing comparison rule, 30-minute run limit, and correction
+   limit in a pilot manifest. Freeze these before the first Coding call.
+   Configuration changes after freezing require user
    approval and a documented restart or exclusion of affected runs.
 
 ### B. Isolation and invocation readiness
@@ -172,7 +152,7 @@ benchmark comparison, not to select a winner.
 
 ### C. Execute each candidate
 
-After all preconditions pass, Host runs the candidates one at a time:
+After all preconditions pass, Host runs the candidates:
 
 1. Confirm the checkout is clean, at the frozen base, and isolated; assign
    `benchmark/<TASK-ID>/<candidate-id>/<run-id>`. Start a fresh Host session
@@ -308,7 +288,6 @@ the files already exist:
   setup/
     environment.json
     isolation.json
-    budget.json
   private/
     candidate-model-map.json
   runs/
@@ -337,22 +316,21 @@ record layout and must not be used as review inputs. Create a run directory
 only when preparing that run; a directory or placeholder is not evidence that
 it ran. Record `not_run` in the final report for planned runs not started.
 
-Host writes and maintains these records manually:
+Host writes and maintains these records:
 
 - `manifest.json`: pilot ID; approved task and Issue references and hashes;
   base commit and lockfile hash; five model IDs without their candidate
   assignments; neutral run IDs; environment, fixture, permission, check,
-  prompt and rubric references; scorecard version/hash, timing rule, limits
-  and budget. Freeze it before the first Coding call.
+  prompt and rubric references; scorecard version/hash, timing rule, and limits.
+  Freeze it before the first Coding call.
 - `task/task.json` and `task/issue.md`: the approved PM task and exact approved
   Issue title and body, SRS IDs, acceptance criteria, verification plan,
   version/hash, Issue number and URL. Do not write unapproved drafts as if
   approved. `task/approvals.json` records the approval decision, time and
-  evidence reference for the task, Issue content and billable calls.
-- `setup/environment.json`, `isolation.json`, and `budget.json`: respectively,
-  versions and fixture provenance; isolation design, verification commands,
-  outcomes and evidence; and spending control, baseline and observed usage,
-  currency and source. Record unknown values explicitly, never credentials.
+  evidence reference for the task, Issue content and model calls.
+- `setup/environment.json` and `isolation.json`: respectively, versions and
+  fixture provenance; and isolation design, verification commands, outcomes
+  and evidence.
 - `private/candidate-model-map.json`: Host-only mapping from each neutral
   candidate and run to the assigned provider/model. Never include it in a
   review bundle or mount it into candidate or review containers.

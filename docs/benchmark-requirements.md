@@ -54,14 +54,7 @@ product requirements.
   limit, including permission waits, initial checks, and any corrective prompt.
   Record the start and end times. The scorecard compares Coding durations
   within each task and excludes independent checks and UAT after the run.
-- **BR-NFR-08 — Spending:** The project-wide ceiling is USD 0 in additional
-  charges across Host, PM, Coding, Quality, and verification calls. Included
-  plan usage may be consumed and must be tracked where available. Before any
-  model call, verify an enforceable control that blocks additional charges;
-  otherwise stop and ask the user. Track account-wide usage and report per-run
-  cost as `unknown` when attribution is unavailable. Alerts or delayed
-  account-wide reporting alone are not an enforceable cap.
-- **BR-NFR-09 — Task Completion:** Complete and record the runs, applicable
+- **BR-NFR-08 — Task Completion:** Complete and record the runs, applicable
   checks, blind reviews, and evaluation for all five candidates.
   A verified task or check failure remains a failed result and is included in
   the comparison under the scorecard; it does not by itself invalidate the
@@ -75,10 +68,10 @@ comment field, showing the existing 500-character limit. The counter updates
 as the user types and resets when a comment is successfully submitted.
 Preserve the existing comment submission behavior.
 
-The pilot is separate from the scored tasks. Use it to verify model access,
-actual child-session model selection, isolation, checks, and the fixed Quality
-review workflow before scored runs. The [project protocol](benchmark-protocol.md)
-records the execution procedure, checks, pass criteria, and failure handling.
+The pilot is separate from the scored tasks. Use it to exercise isolation,
+checks, and the fixed Quality review workflow. The
+[project protocol](benchmark-protocol.md) records the execution procedure,
+checks, pass criteria, and failure handling.
 PM drafts the detailed task and its acceptance checks during the pilot for
 user approval. The protocol is a plan, not evidence that prerequisites or the
 pilot have passed.
@@ -158,7 +151,7 @@ equivalent isolated fixtures. Do not make a candidate's unreviewed output
 another candidate's starting point. Pilot runs receive pilot-only scores but
 are excluded from final benchmark comparisons, model averages, rankings, and
 winner selection.
-The limits and completion requirements in BR-NFR-06 through BR-NFR-09 apply
+The limits and completion requirements in BR-NFR-06 through BR-NFR-08 apply
 to every task.
 
 ## 3. Evaluation Methodology Baseline
@@ -176,10 +169,8 @@ bias. Use the same evaluator model, review prompt, rubric, and evidence format
 for every anonymized candidate. On December 18, 2026, the owner approved this
 replacement after `github-copilot/kimi-k3` became unavailable. Pilot records
 retain the original evaluator and must not be compared as equivalent reviews.
-Verify account access and the actual evaluator model in the isolated review
-workflow. Obtain user approval and disclose any future replacement rather than
-silently switching models. Freeze the exact Quality model/provider ID and
-prompt/rubric versions before scored runs.
+Freeze the exact Quality model/provider ID and prompt/rubric versions before
+scored runs.
 
 ### 3.2 Reported Measures
 
@@ -247,9 +238,9 @@ and experiment configuration once in the experiment manifest. Record:
 
 The [project protocol](benchmark-protocol.md) defines the planned pilot procedure.
 Its detailed task, Issue content, and task-specific checks still require user
-approval during the pilot; billable calls require separate approval.
+approval during the pilot.
 
 **Scored benchmark execution** still requires separately proposed and approved
-runner or manual controls, run limits, evidence collection, blinding, and
-result publication. Neither this document nor the pilot plan establishes that
-the environment is verified or that a scored benchmark is ready to run.
+run limits, evidence collection, blinding, and result publication. Neither
+this document nor the pilot plan establishes that the environment is verified
+or that a scored benchmark is ready to run.

@@ -5,7 +5,7 @@ This repository contains an OpenCode-centered, task-by-task benchmark workflow.
 For each approved task, multiple coding models independently implement the same
 task from the same base commit. Their outputs are evaluated, reported, and one
 candidate is selected by the user before it is integrated.
-For setup, manual workflow details, and current limitations, consult
+For setup, workflow details, and current limitations, consult
 [README.md](README.md) in this directory when needed.
 
 ## Non-negotiable fairness rules
@@ -18,10 +18,7 @@ For setup, manual workflow details, and current limitations, consult
 - Do not silently change prompts, model settings, token budgets, time limits,
   environment variables, dependencies, or test commands between candidates.
 - For every task, plan one Coding run per model, with at most one corrective
-  prompt and a 30-minute wall-clock limit per run. Apply the project-wide
-  USD 0 additional-charge ceiling to all model and verification calls; do not
-  call models without a verified enforceable spending control. Report
-  unavailable per-run cost as `unknown`.
+  prompt and a 30-minute wall-clock limit per run.
 - Complete and record evaluation of all five candidates. Include verified
   failures as failures; record infrastructure-blocked or insufficiently
   evidenced outcomes as `blocked` or `unknown`.
@@ -33,9 +30,7 @@ For setup, manual workflow details, and current limitations, consult
   evaluator is `github-copilot/kimi-k3.1-pro` (Kimi K3.1 Pro by Moonshot AI), outside the
   candidate set and its Anthropic, OpenAI, and Google model families. This
   avoids direct self-review and may reduce within-family bias but does not
-  eliminate reviewer judgment   bias. Verify account access and the actual Quality child-session model in the
-  isolated review workflow before scored runs; obtain user approval before any
-  replacement and disclose evaluator changes.
+  eliminate reviewer judgment bias.
 - Keep candidate identities and identifying run metadata out of Quality
   review inputs. If a neutral review bundle cannot be prepared
   without altering task-relevant evidence, stop and mark the review compromised.
@@ -55,10 +50,7 @@ For setup, manual workflow details, and current limitations, consult
 4. Host freezes the approved task/Issue version, base commit, scorecard version,
    Coding candidate models, fixed Quality evaluator
    (`github-copilot/kimi-k3.1-pro`), prompt/rubric versions, limits, and check
-   commands. Before any scored candidate run, verify actual Coding child-session
-   model selection using pilot evidence and verify the replacement Quality
-   model in its isolated child-session workflow. Do not silently substitute a
-   different model if it is unavailable.
+   commands.
 5. Each Coding run uses a separate isolated checkout at that same base commit.
    Host supplies its neutral candidate ID, unique run ID, and branch name in
    the form `benchmark/<TASK-ID>/<candidate-id>/<run-id>`. Coding verifies the

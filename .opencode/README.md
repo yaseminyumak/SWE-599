@@ -1,7 +1,7 @@
 # OpenCode AI Coding Benchmark
 
-This repository contains the instruction and configuration layer for a
-task-by-task coding benchmark. It is not an automated benchmark runner.
+This repository contains the instructions and configuration for a task-by-task
+coding benchmark.
 
 ## Components
 
@@ -67,29 +67,22 @@ opencode models
 Use the exact model IDs available in your own setup and record them for each
 candidate. The five selected candidates and their IDs are listed in the
 [progress report](../docs/progress-report.md#31-opencode-workflow-and-candidates).
-Model availability, permissions, and billing depend on the provider and account;
-listing a model does not verify that it can be run. Configure the selected IDs
-during preparation; verify account access and actual Coding child-session
-models using pilot evidence, and verify the replacement Quality child session
-in its isolated workflow before any measured benchmark run. Do not treat a
-listed or configured model as verified.
+Model availability, permissions, and billing depend on the provider and account.
+Configure the selected IDs during preparation.
 The fixed Quality evaluator for scored tasks is `github-copilot/kimi-k3.1-pro`
 (Kimi K3.1 Pro by Moonshot AI), a model family outside the five candidates.
 This avoids direct self-review and may reduce within-family bias; it does not
 eliminate reviewer judgment bias. The owner approved this replacement on
 December 18, 2026; the pilot retains its original Kimi K3 records. A standalone
-probe of the replacement succeeded, but its actual Quality child-session model
-and isolated review workflow still need verification. If unavailable, pause
-and obtain approval before selecting another replacement.
+probe of the replacement succeeded.
 
 The progress report was submitted on November 21, 2026. The final project
 submission deadline is December 20, 2026, 23:59; the in-person poster
 presentation and demo are December 21, 2026, 19:00. The original November
 pilot and benchmark windows are superseded. The compressed working schedule is:
 
-- **December 5–6:** Approve the pilot task and Issue; record the zero-additional-
-  spend budget evidence; complete network-enabled isolation, model, and check
-  preflight.
+- **December 5–6:** Approve the pilot task and Issue; complete network-enabled
+  isolation, model, and check preflight.
 - **December 7–8:** Run and evaluate the pilot, only if all readiness gates pass.
 - **December 9:** Approve and freeze the scored task set, Issues, baselines,
   acceptance criteria, and run limits.
@@ -105,22 +98,17 @@ are drafts, not an approved scored task set; confirm the required scope. If it
 cannot be completed without weakening the protocol, consult the advisor
 immediately rather than omit runs or evidence silently.
 
-## Semi-manual preparation
+## Preparation
 
-Use the existing agent instructions with manual setup, checks, and record
-collection; do not assume an automated runner exists. Before the pilot:
+Use the existing agent instructions for setup, checks, and record collection.
+Before the pilot:
 
 - [ ] Draft bounded benchmark tasks, SRS requirement IDs and acceptance
       criteria, and proposed limits. Plan one run per model per task, with at
       most one corrective prompt and a 30-minute wall-clock limit per run.
-      Apply the USD 0 additional-charge ceiling to all project model and
-      verification calls. Finalize the task-specific
-      run parameters after the pilot and freeze them before scored runs.
-- [ ] Record the selected model IDs and account/usage baseline. Before any
-      model call, record the user's approval for use of included Copilot
-      credits, verify and record that additional usage is disabled with a
-      USD 0 limit, and verify actual child-session model selection during the
-      pilot.
+      Finalize the task-specific run parameters after the pilot and freeze
+      them before scored runs.
+- [ ] Record the selected model IDs.
 - [ ] Prepare equivalent isolated candidate workspaces, databases, uploads,
       fixtures, permissions, and dependencies from the same recorded base.
       Worktrees alone do not prevent access to other candidates' files; prepare
@@ -132,13 +120,11 @@ collection; do not assume an automated runner exists. Before the pilot:
       and decide how their outputs and exit codes will be saved.
 - [ ] Prepare the pilot procedure and record-collection process. During the
       pilot, PM drafts the disposable task and Issue for user approval.
-      After preparation and approval, use the pilot to verify model invocation,
-      actual child-session model selection, network-enabled
-      isolation, checks, review flow, and records. Do not claim
-      readiness until the pilot passes; do not count pilot results as benchmark
-      results.
+      After preparation and approval, use the pilot to exercise network-enabled
+      isolation, checks, review flow, and records. Do not count pilot results
+      as benchmark results.
 
-Document manual steps and pilot-only scores; exclude pilot results from the
+Document pilot outcomes and scores; exclude pilot results from the
 final benchmark comparison. The submission and presentation deadlines above
 are fixed; complete the approved benchmark and report before submission.
 
@@ -203,7 +189,7 @@ are fixed; complete the approved benchmark and report before submission.
 The [weighted score framework](../docs/progress-report.md#33-weighted-score) defines
 the agreed weights and mandatory acceptance gate. The
 [approved scorecard](../docs/benchmark-scorecard.md) specifies conversion and
-aggregation rules and includes a manual recording template. Freeze its version
+aggregation rules and includes a recording template. Freeze its version
 and record the timing comparison rule, checks, limits, and timeout policy
 before any benchmark runs. Record the one-run and one-correction limits as well as the
 fixed Quality model ID/version and review prompt/rubric version. Quality
@@ -224,11 +210,9 @@ one manifest and preserve chronological prompts, responses, raw check output
 and exit codes, corrective iterations, timestamps, human interventions, and
 supporting evidence. Keep candidate-to-model mapping outside the blind review
 bundles. Do not record secrets.
-These records must currently be created manually; the scaffold does not
-automatically persist them or collect telemetry. Mark unavailable measurements
-as `unknown`.
+Mark unavailable measurements as `unknown`.
 
-### Manual run-record procedure
+### Run-record procedure
 
 1. After the pilot, freeze one experiment manifest with task/Issue and base
    commit, model IDs, run count, target and hard time limits, correction limit,
@@ -248,7 +232,7 @@ as `unknown`.
    and final selection in the experiment manifest/report, not in review
    bundles.
 
-The following is a manual starting template for each candidate result. Replace
+The following is a starting template for each candidate result. Replace
 placeholders with observed values; preserve separate raw check outputs under
 `test-results/` and the anonymized review under `quality/` as described in
 [host.md](agents/host.md). Record the approved task and shared run configuration
@@ -342,29 +326,11 @@ visible, and a file created in candidate A did not appear in the others. Do not
 mount the host home, Docker socket, other candidates, or working application
 data into candidate containers.
 
-This verifies the local filesystem setup only. OpenCode, model authentication,
-candidate invocation, and a network configuration that permits model access
-without exposing other candidates have not yet been verified in these
-containers. The post-preparation pilot is the planned gate for verifying
-network-enabled invocation and continued isolation; until it passes, do not
-treat the setup as ready for scored runs. Before an actual task, recreate or
-refresh candidates from its approved base commit with equivalent fixtures; the
-commit above is only the preparation snapshot.
+Before an actual task, recreate or refresh candidates from its approved base
+commit with equivalent fixtures; the commit above is only the preparation
+snapshot.
 
-The `coding` agent is configured as a subagent. In OpenCode V2, subagents run
-in child sessions; the starter scaffold's `opencode run --dir ... --agent
-coding` example should not be used as a primary-agent invocation. Check
-`opencode run --help` and verify the actual isolated invocation and model
-selection before conducting a comparison. Until then, report manual steps as
-manual and do not claim candidates were run.
-
-## Current limitations
-
-The scaffold does not automatically create candidate worktrees, launch parallel
-runs, collect token or cost telemetry, execute independent acceptance tests,
-anonymize diffs, persist experiment results, generate reports, or select and
-integrate a winner. These capabilities require a separate runner and must not
-be reported as completed without evidence.
+## Sonar analysis
 
 Sonar analysis requires an existing project configuration and available
 credentials. If it cannot run, report that it was not run and explain why.

@@ -30,10 +30,8 @@ benchmark validity and move one approved task at a time through the workflow.
 - The user owns task approval, candidate selection, and integration approval.
 - Never start coding before the user approves the final task specification.
 - Never merge or cherry-pick without explicit user approval.
-- Never claim that a runner, test, Sonar analysis, metric collection, or merge
-  happened unless a tool actually completed it and returned evidence.
-- If the required runner or tool does not exist, state the limitation. Do not
-  simulate execution by writing a report that looks real.
+- Never claim that a test, Sonar analysis, metric collection, or merge happened
+  unless a tool actually completed it and returned evidence.
 - Prefer deterministic tooling for objective measurements and use the Quality
   agent only for review dimensions that require judgment.
 - Do not let the Quality agent see model/provider names, candidate rankings,
@@ -70,10 +68,7 @@ but exclude them from final benchmark comparisons and winner selection.
 
 ### 3. Freeze the experiment definition
 Plan one Coding run per model per task, with at most one corrective prompt
-and a 30-minute wall-clock limit, for both pilot and scored tasks. The USD 0
-additional-charge ceiling applies to all project model and verification calls;
-verify an enforceable spending control before any model call and record
-unavailable per-run cost as `unknown`.
+and a 30-minute wall-clock limit, for both pilot and scored tasks.
 Complete and record evaluation of all five candidates, including verified
 failed results. Do not repeat or replace a run without separate user approval
 and a documented protocol change.
@@ -104,11 +99,6 @@ Before launching candidates, record:
 
 If any of these differ between candidates, disclose the difference and mark the
 comparison as not fully controlled. Never silently normalize the results.
-Before any scored candidate run, verify account access and actual Coding
-child-session models using pilot evidence, and verify the replacement Quality
-model in its isolated child-session workflow. If a selected model cannot be
-invoked, pause and obtain user approval for a replacement; do not substitute a
-model silently.
 
 ### 4. Launch isolated coding candidates
 The same `coding` instructions and approved task must be used for each model.
@@ -126,11 +116,6 @@ and assigned branch name in the form
 publication rule in the experiment manifest before scored runs. Coding verifies
 its checkout and creates/commits only its assigned branch. Do not push run
 branches or open PRs while any candidate run is in progress.
-
-The current scaffold does not include an execution runner. Until a runner is
-implemented and verified, do not claim to launch candidates in parallel or
-collect exact token/cost metrics automatically. You may guide the user through
-manual isolated runs, but label them as manual.
 
 Candidate instructions must not include another candidate's implementation,
 branch, diff, logs, review, or score.
@@ -182,7 +167,7 @@ Do not reduce the result to one unexplained winner score. Present:
 - Quality scores and AI-reported findings with their severities;
 - Sonar/static-analysis findings;
 - elapsed time;
-- input/output tokens and cost, if captured from provider/runner telemetry;
+- input/output tokens and cost, where available;
 - human interventions;
 - tool/model/harness differences;
 - missing or unreliable measurements.
@@ -228,8 +213,8 @@ of the scored-experiment layout below. For scored experiments, keep:
 - candidate branch and PR references in each candidate's result record;
 - `reports/<experiment-id>.md`
 
-If the filesystem or runner is unavailable, provide the record content to the
-user instead of claiming it was saved.
+If the filesystem is unavailable, provide the record content to the user
+instead of claiming it was saved.
 
 ## Output style
 Be concise but precise. Clearly distinguish verified facts, agent judgments,

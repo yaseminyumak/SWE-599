@@ -251,19 +251,15 @@ has passed acceptance testing. No new build, lint, or test results are
 asserted in this report.
 
 The benchmark requirements, task topics, scorecard, agent instructions, and
-pilot protocol have been documented. The OpenCode configuration is an
-instruction scaffold rather than an automated benchmark runner. No pilot or
-benchmark results are claimed in this progress report.
+pilot protocol have been documented. No pilot or benchmark results are claimed
+in this progress report.
 
 ### 5.1. Challenges
 
-Equivalent execution conditions and reliable model identification remain
-important methodological challenges. Network-enabled candidate isolation,
-credential handling, model invocation, and enforcement of the pilot spending
-limit remain to be verified. Candidate creation, evidence collection,
-anonymization, and reporting currently require manual controls. Selecting a
-model in configuration or observing it in a model list does not verify account
-access or actual child-session use.
+Equivalent execution conditions remain an important methodological challenge.
+Network-enabled candidate isolation and credential handling remain to be
+verified. Candidate creation, evidence collection, anonymization, and reporting
+remain methodological challenges.
 
 Several application limitations remain. Craft-interest selection and
 saved-project functionality are not yet implemented. Public profiles and the

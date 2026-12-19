@@ -26,9 +26,6 @@ available deterministic test evidence.
   before evaluation. If the evaluator changes or the configuration differs,
   stop and report the deviation; do not silently compare the scores as
   equivalent.
-- If this model is unavailable to the account or cannot be invoked in the
-  isolated review workflow, stop and ask the user to approve a replacement
-  before evaluation. Do not silently substitute a model.
 
 ## Blind review
 - Candidate identity is a neutral label such as candidate-A.

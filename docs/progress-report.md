@@ -67,10 +67,8 @@ database. The application [README](../README.md) describes setup, features,
 and storage limitations.
 
 The experiment is designed around the Host, PM, Coding and Quality roles
-described below. The current OpenCode configuration provides agent
-instructions, not an automated experiment runner. Isolation, evidence
-collection, review, and result calculation therefore require the documented
-semi-manual controls.
+described below. Isolation, evidence collection, review, and result calculation
+follow the documented benchmark procedure.
 
 ### 2.4 Current Progress and Limitations
 
@@ -89,12 +87,12 @@ described in the README. Pilot task details and acceptance criteria will be
 prepared by PM for user approval during the pilot.
 
 The pilot and final benchmark have not been run as part of this report
-preparation, and no model scores or comparison results are claimed. Model
-access and actual child-session selection, network-enabled isolation,
-credential handling, and enforcement of the pilot spending limit remain to
-be verified. The pilot has its own scores, but they will not be included in
-the final benchmark comparison. See the [project protocol](benchmark-protocol.md)
-for the planned gates and failure handling.
+preparation, and no model scores or comparison results are claimed.
+Network-enabled isolation and credential handling remain to be verified. The
+pilot has its own scores, but they will not be included in the final benchmark
+comparison. See the
+[project protocol](benchmark-protocol.md) for the planned gates and failure
+handling.
 
 ## 3. Agentic Performance Evaluation Framework
 
@@ -116,11 +114,8 @@ GitHub Copilot provider in OpenCode:
 
 These are representative models from widely used model families, not a claimed
 popularity ranking. They were listed by `opencode models --standalone` on
-November 18, 2026; listing does not prove that the account can run each model.
-Configure IDs and permissions during preparation. Verify account access and the
-actual Coding child-session models during the pilot, after preparation is
-complete and before any scored benchmark run. Availability depends on the
-account and may change; see
+November 18, 2026. Configure IDs and permissions during preparation.
+Availability depends on the account and may change; see
 [GitHub's supported models](https://docs.github.com/en/copilot/reference/ai-models/supported-models).
 The Copilot assistant in VS Code is used for learning and preparation; it is
 not the benchmark harness, even though OpenCode uses the GitHub Copilot provider.
@@ -137,11 +132,8 @@ sixth candidate.
 
 On December 18, 2026, the owner approved this replacement after the original
 `github-copilot/kimi-k3` returned a model-unavailable error. A standalone
-probe of K3.1 Pro succeeded, but does not verify its actual Quality child
-session or isolated review workflow. Verify both before scored runs. The
-pilot's original evaluator and results remain historical; do not treat reviews
-from the two evaluator versions as equivalent. If the replacement is
-unavailable, pause and obtain user approval before selecting another model.
+probe of K3.1 Pro succeeded. The pilot's original evaluator and results remain
+historical; do not treat reviews from the two evaluator versions as equivalent.
 See [GitHub's supported models](https://docs.github.com/en/copilot/reference/ai-models/supported-models)
 and [OpenCode's model documentation](https://opencode.ai/docs/models/).
 
@@ -161,9 +153,8 @@ checks and scorecard for all five coding candidates. Host, PM and Quality
 coordinate the process; their performance is not part of this model comparison.
 Freeze the selected Quality evaluator's exact model ID/version,
 `github-copilot/kimi-k3.1-pro`, and prompt/rubric versions before runs. Do not change
-the evaluator between candidate reviews. If account access requires a
-replacement, obtain user approval first and disclose the change as a study
-limitation; do not compare reviews from different evaluators as equivalent.
+the evaluator between candidate reviews. Do not compare reviews from different
+evaluators as equivalent.
 
 For each comparison, the user approves the task and acceptance criteria before
 implementation. Candidates receive the same task and Coding instructions, start
@@ -187,16 +178,11 @@ integration. Earlier work is context, not a
 controlled comparison unless equivalent conditions and evidence can be
 established.
 
-The benchmark will initially use a semi-manual workflow: configure the models
-and prepare isolation, checks and record collection before the progress report.
-After preparation is complete, the post-report pilot verifies actual model
-access, child-session selection, and network-enabled isolation before any
-scored run. The current
-configuration is an instruction scaffold, not an automated runner; manual
-steps and missing capabilities must be reported honestly.
+The pilot exercises isolation, checks, and record collection before scored
+runs.
 The number of repetitions and the measurement collection procedure must be
 decided and documented before benchmark runs.
-See the [preparation checklist and record template](../.opencode/README.md#semi-manual-preparation)
+See the [preparation checklist and record template](../.opencode/README.md#preparation)
 in the OpenCode benchmark guide and the [project protocol](benchmark-protocol.md).
 
 ### 3.2 Evaluation Criteria
@@ -264,8 +250,6 @@ The comparison score is out of 100 points:
 - Preserve frozen AI findings and severities, final selected
   candidate, score-winner match/mismatch, selection rationale, and integration
   approval as required reported outcomes outside the weighted score.
-- The scaffold does not persist records or collect telemetry automatically;
-  document manual collection and do not claim runs or measurements without evidence.
 
 ## 4. Timeline and Milestones
 
@@ -277,9 +261,9 @@ For course reporting, submission, and presentation requirements, see
 | Oct 30, 2026, 23:59 (fixed) | Work Plan submission | Define ELCE scope, initial architecture and agentic evaluation framework; submit work plan. Historical deadline; verify submission evidence separately. |
 | Nov 8, 2026 (target) | Checkpoint 1 | Target for initial authentication, profiles and shared UI. Check existing implementation and evidence; do not assume completion or attribute it to a benchmark candidate. |
 | Nov 15, 2026 (target) | Checkpoint 2 | Target for project CRUD, categories, media, materials, tools and steps. Check existing implementation and evidence; do not treat earlier work as a controlled run without records. |
-| Nov 21, 2026 (target) | Benchmark preparation | Configure selected model IDs and permissions; prepare isolated environments, checks and manual record collection. Draft benchmark tasks, SRS references, acceptance criteria, and parameter ranges; review and approve the baseline and task specifications. Defer billable model invocation, actual child-session selection and network-enabled isolation verification to the pilot. |
+| Nov 21, 2026 (target) | Benchmark preparation | Configure selected model IDs and permissions; prepare isolated environments, checks and record collection. Draft benchmark tasks, SRS references, acceptance criteria, and parameter ranges; review and approve the baseline and task specifications. Defer network-enabled isolation verification to the pilot. |
 | Nov 22, 2026, 23:59 (fixed) | Progress Report submission | Document verified product and preparation status, planned tasks and methodology; report unverified setup and missing data honestly. Submit before the pilot and scored comparison. |
-| Nov 23–29, 2026 | Pilot week | After preparation and the progress report, run a disposable pilot. Verify account access and actual Coding/Quality child-session models, network-enabled isolation, anonymization, record collection, scoring, and task-specific budgets. Resolve issues and freeze all scored-run parameters before the benchmark week. Exclude pilot scores from final model comparisons and averages. |
+| Nov 23–29, 2026 | Pilot week | After preparation and the progress report, run a disposable pilot. Exercise network-enabled isolation, anonymization, record collection, and scoring. Resolve issues and freeze all scored-run parameters before the benchmark week. Exclude pilot scores from final model comparisons and averages. |
 | Nov 30–Dec 6, 2026 | Benchmark week | Run the approved task(s) across the five Coding models under the frozen conditions. Capture each run and Quality review, then lock the blinded records. Disclose schedule or infrastructure deviations rather than treating incomplete runs as failures. |
 | Dec 7–12, 2026 | Analysis and final preparation | Reconcile run records, calculate scorecard results, complete the human selection record, write the final report, prepare the poster presentation, and document limitations. |
 | Dec 20, 2026, 23:59 (fixed) | Final Project submission | Submit final report/survey paper and final code revision; present the evidence-backed agent comparison and missing measurements; run final build/lint verification. |

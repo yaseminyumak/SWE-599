@@ -24,9 +24,9 @@ software-development tasks under documented, equivalent conditions.
 | Oct 30, 2026, 23:59 (fixed) | Work plan due | Define the project scope, initial architecture, and source list. |
 | Nov 8, 2026 (target) | Checkpoint 1 | Develop initial authentication, profiles, and shared UI. |
 | Nov 15, 2026 (target) | Checkpoint 2 | Develop project management, media, materials, tools, and steps. |
-| Nov 21, 2026 | Benchmark preparation baseline | Methodology and draft task topics documented; task approval, network-enabled isolation, invocation, and evidence setup remain prerequisites. |
+| Nov 21, 2026 | Benchmark preparation baseline | Methodology and draft task topics documented; task approval, network-enabled isolation, and evidence setup remain prerequisites. |
 | Nov 21, 2026 | Progress report submitted | Submitted to the advisor. |
-| Dec 5–6, 2026 (compressed target) | Pilot readiness | Approve the pilot task and Issue; record the zero-additional-spend budget evidence; complete network-enabled isolation, model, and check preflight. |
+| Dec 5–6, 2026 (compressed target) | Pilot readiness | Approve the pilot task and Issue; complete network-enabled isolation, model, and check preflight. |
 | Dec 7–8, 2026 (compressed target) | Pilot | Run the approved pilot only after all readiness gates pass; complete checks, blind reviews, scoring, and records. |
 | Dec 9, 2026 (compressed target) | Scored-scope freeze | Approve the scored task set and Issues; freeze baselines, acceptance criteria, run limits, and scorecard inputs. |
 | Dec 9–11, 2026 (compressed target) | Scored benchmark | Run the approved task set under frozen conditions; collect checks, reviews, and evidence. |
