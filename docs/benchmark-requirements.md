@@ -1,14 +1,13 @@
 # Benchmark Requirements and Protocol
 
-**Document Version:** 1.5<br>
-**Date:** December 19, 2026<br>
-**Revision:** Isolation and invocation readiness aligned with the December 19
-host-local workflow; per-candidate Sonar analysis specified; product
-requirements are unchanged.<br>
-**Status:** Benchmark-process baseline and scorecard recorded; TASK-0001
-acceptance criteria and shared Issue approved; candidate-a run-01 completed
-with verification blockers, with the remaining candidate runs and Quality
-reviews not started.
+**Document Version:** 1.6<br>
+**Date:** December 20, 2026<br>
+**Revision:** Stale task approval and run-status statements removed after
+benchmark task and run records were cleared; product requirements are
+unchanged.<br>
+**Status:** Benchmark-process baseline and scorecard retained; benchmark task
+and run records cleared. This document does not record a currently approved
+task, candidate run, or Quality review.
 
 ## 1. Purpose and Scope
 
@@ -117,16 +116,15 @@ signed-in users can view the corresponding read-only lists, including when a
 count is zero. Guests receive a sign-in or registration prompt and no list
 contents.
 
-The approved Issue #4 lists FR-03, FR-07, FR-25, NFR-06, NFR-08, NFR-09,
-NFR-11, NFR-12, NFR-01, UI-03, UI-04, and UI-06. Preserve existing follow
-relationships, counts, and follow/unfollow functionality. Issue #4 contains
-the complete scope, behavior, and acceptance criteria.
+Related current SRS requirements are FR-03 (public profile), FR-07 (follow
+system), FR-25 (authentication prompt), NFR-06 (authorization), NFR-08
+(input validation), NFR-09 (data exposure), NFR-11, NFR-12, NFR-01, UI-03,
+UI-04, and UI-06. Preserve existing follow relationships, counts, and
+follow/unfollow functionality.
 
-The detailed task specification and acceptance criteria are recorded in shared
-GitHub Issue #4 and were confirmed approved by the owner on December 19, 2026.
-Issue #4 is the task-level source of truth; the frozen TASK-0001 manifest
-records the experiment inputs, candidate-a outcome, verification blockers,
-and network/OS-boundary limitations.
+This topic is a draft only. It has no currently approved task-specific
+specification, shared Issue, or frozen experiment manifest. Obtain explicit
+user approval before using it in a benchmark run.
 
 ### 2.3 Planned Benchmark Task: Discovery Sorting
 
@@ -179,11 +177,11 @@ preserve existing projects and their data.
 
 ### 2.7 Task Preparation
 
-The five topics above are a task backlog, not a fully approved benchmark set.
-TASK-0001 (Follower and Following Lists) is the only topic in this list with
-an approved detailed specification and shared Issue (#4). The other four
-topics remain drafts; each needs its own user-approved specification,
-acceptance criteria, and shared GitHub Issue before it can be run.
+The five topics above are unapproved proposals, not an approved benchmark set.
+No task-specific approval, shared Issue, frozen manifest, or candidate-run
+record for these topics is currently recorded here. Before any topic is run,
+approve its detailed specification and acceptance criteria, create its shared
+GitHub Issue, and freeze its experiment inputs.
 
 For each approved task, all candidates must start from the same frozen base
 commit and equivalent isolated fixtures. Do not make a candidate's unreviewed
@@ -193,9 +191,8 @@ for workspace setup and invocation preflights. Pilot runs receive pilot-only
 scores but are excluded from final benchmark comparisons, model averages,
 rankings, and winner selection.
 The limits and completion requirements in BR-NFR-06 through BR-NFR-08 apply
-to every task. For TASK-0001, use the frozen experiment manifest as the
-source for the task-specific run parameters, run status, and verification
-limitations.
+to every newly approved task. Record task-specific run parameters, outcomes,
+and verification limitations in that task's approved records.
 
 ## 3. Evaluation Methodology Baseline
 
@@ -282,9 +279,7 @@ and experiment configuration once in the experiment manifest. Record:
 ## 5. Execution Records
 
 The [project protocol](benchmark-protocol.md) defines the pilot and scored-run
-procedure. For TASK-0001, the owner confirmed approval of the task acceptance
-criteria and shared GitHub Issue #4 on December 19, 2026. Its experiment
-manifest freezes the task inputs, base, models, scorecard, and run limits.
-Freezing the manifest does not assert that every runtime preflight passed;
-unverified conditions remain explicit limitations and must not be reported as
-verified.
+procedure. Task-specific approvals, run parameters, outcomes, and verification
+evidence must be recorded in the approved task Issue and experiment manifest.
+The backlog entries in this document do not indicate task approval or run
+completion.
