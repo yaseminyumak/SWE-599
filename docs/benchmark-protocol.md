@@ -209,7 +209,7 @@ After all preconditions pass, Host runs the candidates:
    `benchmark/<TASK-ID>/<candidate-id>/<run-id>` (the existing pattern).
    Start a fresh Host session for that workspace (a container is optional)
    and delegate the same approved task and Coding instructions to `coding`.
-   Record initial prompt and start time. Obtain approval before executing
+   Record the initial prompt and actual child-call start time. Obtain approval before executing
    shell commands requested by the agent.
 2. Record the actual child-session model evidence, responses, tool approvals,
    intervention and elapsed time. The clock continues while initial checks
@@ -334,10 +334,19 @@ credentials. Supply `SONAR_HOST_URL` and `SONAR_TOKEN` through the execution
 environment, not in the properties file, command arguments, logs, or review
 bundles. Inspect and redact scanner output before retaining or sharing it.
 If the scanner, service, access, or analysis is unavailable or fails, record
-`not_run` or `unknown` as appropriate, with the reason; never invent a score
+the applicable `sonar_status`: `failed_to_start`, `unreachable`, `timed_out`,
+or `not_run`, with the reason and raw error evidence. Do not invent a score
 or treat missing evidence as a pass or an automatic model failure. The
 candidate-a original run and its recorded checks remain historical; any later
 scan is separate, retrospective evidence under this rule.
+
+Use `ran_clean` only for a completed analysis with zero open issues and
+`ran_with_findings` when open issues exist. Use `not_run` if the stage was not
+attempted, `unreachable` for an unavailable service or unusable API result,
+and `timed_out` for a scanner or server timeout. Use `failed_to_start` for
+local preparation, configuration, or scanner failure and for a server task
+reported as failed or canceled; record the exact failure stage and raw error
+so a server-side failure is not misrepresented as a launch failure.
 
 Host creates one neutral review bundle per candidate from the frozen source,
 approved task, and deterministic evidence. Remove model/provider identity,
@@ -355,11 +364,12 @@ review's findings and reported severities, including an explicit empty list when
 No human finding audit is required; do not describe the findings as verified.
 
 Host then applies the frozen scorecard to each pilot run, using the Quality
-dimension scores, AI-reported findings and severities, mandatory check
+dimension scores, AI-reported findings and severities, acceptance criteria
 outcomes, fastest verified Coding duration, elapsed time, and corrective-round count.
-Record each component and the total or `unknown`, with evidence. A verified
-mandatory failure at final evaluation scores 0; blocked or insufficiently
-evidenced runs remain `unknown` unless the scorecard's failure gate applies.
+Record each component and the total or `unknown`, with evidence. Under the
+current scorecard, a verified acceptance criterion failure gives a total of 0
+only when the run's duration is verified. Preserve historical pilot scores
+under their applicable frozen scorecard rather than rewriting them.
 Do not treat a timeout as a score of 0 without an agreed model-attributable
 timeout rule and evidence. If the pilot stops early, retain any score supported
 by the scorecard and mark missing inputs or unstarted runs appropriately.
@@ -441,23 +451,42 @@ Host writes and maintains these records:
   For future scored runs, `result.json` must also contain
   `candidate_id`, `model_id`, `parent_session_id`, `child_session_id`,
   `started_at`, `ended_at`, `start_ts`, `end_ts`, `duration_s`,
-  `duration_source`, `iterations`, `commit_hash`, `lint`, `build`, `test`,
-  `sonar`, `quality_score`, `findings`, and `total_score`. Capture wall-clock
-  start/end values around the actual Harness child-session call and store the
-  result directly; do not derive these fields from a model or subagent text
+  `duration_source`, `timing_boundary_uncertainty_s`, `timing_evidence_scope`,
+  `iterations`, `commit_hash`, `lint`, `build`, `test`,
+  `sonar`, `quality_score`, `findings`, and `total_score`.   Capture wall-clock
+  child-call start and final decision timestamps through the Harness,
+  plus the observed child returns and correction start, and store them directly;
+  do not derive these fields from a model or subagent text
   summary. Use `harness_timer` only for a verified Harness wall-clock reading.
-  If a timestamp or timer is missing or cannot be verified, set `duration_s`
-  and `total_score` to `null` and state the reason in `duration_source`; never
-  estimate or fabricate the value.
-  The existing OpenCode runner's Host timer includes delegation overhead and
-  does not establish exact Coding-child clock continuity. It must not be used
-  as the Coding duration unless the child boundaries can be verified.
+  `start_ts` is the initial child-call boundary and `end_ts` is the final
+  decision or limit. The timer continuously includes intervening waits and
+  corrective rounds. If any required timestamp or timer cannot be verified,
+  set `duration_s` and `total_score` to `null`, even if an acceptance failure
+  is verified, and state the reason in `duration_source`; never estimate or
+  fabricate the value.
+  The draft runner uses a synchronous pre-delegation file handshake to sample
+  the runner's sleep-inclusive clock, then measures through the final decision.
+  The runner records the delay through observing dispatch return as an upper
+  bound on pre-call overhead; a missing acknowledgment or dispatch observation,
+  delay above one second,
+  unreliable clock, inconsistent session evidence, or an expired run without
+  an exact limit boundary yields `unknown`. Observed child-return times are
+  recorded after session verification and are not exact return instants.
+  The Host timer includes delegation overhead and is never substituted for
+  Coding time. The handshake signal is candidate-accessible, so it is not
+  tamper-proof; disclose this as `candidate_accessible_handshake`, not as a
+  verified isolation boundary. The owner accepts this residual risk rather
+  than stopping the run. In an isolated OpenCode v2.3.2 test the `subagent`
+  after-hook returned while the child was still running; it is not a
+  child-completion event.
   The run record must also contain `sonar_status` with exactly
   `ran_clean`, `ran_with_findings`, `failed_to_start`, `unreachable`,
   `timed_out`, or `not_run`. Trigger per-candidate scanning after the frozen
   commit is ready and retain scanner/API raw logs. Only
   `ran_clean` or `ran_with_findings` permits Sonar finding and deduction fields
   to be completed; all other statuses require `evidence_unavailable`, not zero.
+  If Sonar is unavailable, keep any non-Sonar Quality observations separately
+  but leave the combined `quality_score` and findings score unknown.
 - `interactions.jsonl`: chronological timestamped prompt, response, approval,
   intervention and correction records, one JSON object per event.
   `model-evidence.json` records actual parent/child session IDs, observed
@@ -466,18 +495,34 @@ Host writes and maintains these records:
   corresponding Quality child session, outside the neutral bundle.
 - `score.json`: the scorecard version/hash, fastest measured and actual Coding time,
   each component and its supporting evidence, final total or `unknown`, and
-  any applicable failure gate. Save this separately after scoring so an
-  already finalized `result.json` is not overwritten.
+  any applicable failure gate. Distinguish provisional and final totals. Save
+  this separately after scoring so an already finalized `result.json` is not
+  overwritten. A `null` quality or score field in the Coding-stage record is
+  pending until evaluation, not evidence that the evaluation found nothing.
+  After the checks and review, create a separate immutable evaluated run
+  record with the required run fields, `quality_score`, `findings`,
+  `total_score`, and a reference to `score.json`; use `null` for unavailable
+  values and state the reason. Keep the original Coding-stage record. For any
+  later recalculation, create a new uniquely named score and evaluated record.
 - `checks/results.json`: each check's exact command, start/end time, exit code
-  or `unknown`, outcome and output-file reference, plus criterion-level
-  pass/fail/unable-to-verify evidence. Save raw combined output to the named
+  or `unknown`, outcome and output-file reference, plus one final
+  pass/fail/unable-to-verify result and evidence per approved criterion.
+  Missing, duplicate, or contradictory criterion records are unable to
+  verify; Quality's `partial` is not by itself a final gate result. Save raw combined output to the named
   logs; use uniquely named additional logs for multiple acceptance checks or
   initial versus final checks. Record unavailable checks as `not_run` with
   a reason rather than inventing a log or exit code.
 - `reviews/.../bundle/`: that run's neutral task, source/diff and sanitized
   deterministic evidence with repository-relative paths. `quality.json` holds
-  the Quality output and reported findings; explicitly record an empty findings
-  list when appropriate. Keep model-selection evidence outside the bundle.
+  the JSON object from the Quality output and reported findings; retain any
+  separate human-readable summary separately. Explicitly record an empty
+  findings list when appropriate. Keep model-selection evidence outside the bundle.
+- Host assembles the criterion evidence and frozen Quality output after Coding,
+  then applies the scorecard using all planned runs' verified durations.
+  Until these stages complete, scoring inputs are pending or unknown; a
+  Coding completion alone is not a completed evaluation. The current draft
+  runner does not populate the final Quality findings or calculate the total
+  automatically; this step must be completed and verified separately.
 - `report.md`: the pilot-level gate outcomes, evidence references, each
   planned run's status, score breakdown or `unknown`, failures, blockers,
   interventions and observed usage. Label all scores as pilot-only; do not
@@ -512,8 +557,8 @@ and OpenCode sessions were maintained; all five candidate runs, applicable
 checks, blind reviews and evaluations were completed and recorded; and the
 required records are complete and traceable. Record unverified network or
 OS-level boundaries as limitations; they are not hard-stop gates under this
-protocol. A verified task or check failure is a failed candidate result, not
-by itself a failed evaluation; apply the scorecard's mandatory-failure rule.
+protocol. A verified acceptance criterion failure is a failed candidate result,
+not by itself a failed evaluation; apply the scorecard's total-score precedence.
 Record deviations explicitly. Do not treat an unrun check as evidence of
 success.
 

@@ -57,7 +57,8 @@ product requirements.
 - **BR-NFR-07 — Run Duration:** Each Coding run has a 30-minute wall-clock
   limit, including permission waits, initial checks, and any corrective prompt.
   Capture `started_at`/`ended_at` and `start_ts`/`end_ts` automatically at
-  Harness child-session start/end boundaries, and write `duration_s` and
+  the initial Harness child-call start and the final decision/limit boundaries,
+  along with child return and corrective-call boundaries, and write `duration_s` and
   `duration_source` to `runs/<candidate>/<run>/result.json`. Do not derive
   timing from model/subagent text summaries. If timing is missing or cannot
   be verified, set `duration_s` to `null` and record a one-line reason in
@@ -224,8 +225,9 @@ Report the following for each task where applicable:
    the final response and decision not to request another correction, or the
    run limit; exclude later independent checks and UAT. Compare with the
    fastest verified Coding duration for the same task regardless of acceptance.
-3. **Task success:** Whether agreed build, lint, test, or smoke-test criteria
-   pass without manual code correction.
+3. **Task success:** Whether the task's approved acceptance criteria pass
+   without manual code correction. Check results serve as evidence for those
+   criteria.
 4. **Iteration count:** Corrective prompt rounds needed to reach acceptance.
 5. **Quality findings:** Number and severity of AI-reported findings; do not
    imply they are independently verified or necessarily introduced defects.
@@ -243,9 +245,10 @@ Report the following for each task where applicable:
 The weighted comparison is out of 100 points. Task success, combined code
 quality and maintainability, AI Quality findings, time efficiency, and
 corrective iterations have maximum weights of 35, 25, 15, 15, and 10 points,
-respectively. A verified failure of a mandatory acceptance criterion or check
-at final evaluation, after the agreed corrective rounds, yields a total of 0
-for that run.
+respectively. A verified failure of an acceptance criterion at final evaluation,
+after the agreed corrective rounds, yields a total of 0 only if the run's
+duration is verified; otherwise the total is `unknown` and the failure remains
+recorded.
 
 Infrastructure-blocked or insufficiently evidenced runs shall be reported as
 `unknown`, not assumed to be failures. Token/cost and traceability remain

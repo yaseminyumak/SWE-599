@@ -208,7 +208,7 @@ Record the following for each task where applicable; unavailable measurements
 are marked `unknown`, not estimated.
 1. **Token & cost efficiency** — input/output tokens and financial cost per task, where available from actual telemetry.
 2. **Time efficiency** — Coding wall-clock time from the initial prompt to the final response and decision not to request another correction, or the run limit; later independent checks and UAT are excluded. Capture Harness start/end timestamps and `duration_s` automatically for future runs, and record `duration_source` as `harness_timer` or an explicit unverified reason. Do not use subagent/model text summaries or screenshots as timing evidence. Missing/unverifiable values remain `unknown`, not estimates. Compare each duration with the fastest verified duration for the same task, regardless of acceptance.
-3. **Task success rate (correctness)** — per-task acceptance and build, lint, test or smoke-test outcomes; aggregate the proportion of tasks passing without manual code correction.
+3. **Task success rate (correctness)** — per-task acceptance criteria outcomes, supported by applicable check results; aggregate the proportion of tasks passing without manual code correction.
 4. **Code quality and architecture** — TypeScript safety, separation of concerns and adherence to project conventions.
 5. **Maintainability** — readability, modularity, ease of subsequent change (qualitative rubric).
 6. **Iteration count** — number of corrective prompt rounds needed to reach acceptance.
@@ -231,12 +231,14 @@ The comparison score is out of 100 points:
 | Corrective iterations | 10 |
 | **Total** | **100** |
 
-- A run earns all 35 task-success points only when every mandatory acceptance
-  criterion and check passes without manual code correction. A verified
-  mandatory failure at the final evaluation after the agreed corrective rounds
-  gives the run a total score of 0, regardless of the other components. If
+- A run earns all 35 task-success points only when every acceptance
+  criterion passes without manual code correction. A verified acceptance
+  criterion failure at the final evaluation after the agreed corrective rounds
+  gives the run a total score of 0 when its Coding duration is verified,
+  regardless of the other components. If duration is unverified, the total
+  is `unknown` and the acceptance failure remains recorded. If
   manual code correction is needed to pass, record the original attempt as
-  unsuccessful with a total score of 0. Corrective prompts are recorded
+  unsuccessful and apply the same duration precedence. Corrective prompts are recorded
   separately; report first-attempt and final outcomes separately.
 - A run blocked by infrastructure or with insufficient evidence is not
   automatically a model failure. Record the reason and mark its score
@@ -252,7 +254,7 @@ The comparison score is out of 100 points:
   evidence alongside any comparison, not an unexplained winner.
 - The conversion and repetition aggregation rules are defined in the
   [approved scorecard](benchmark-scorecard.md). Before benchmark runs, freeze
-  its version or hash and agree on task-specific time targets, mandatory checks,
+  its version or hash and agree on task-specific time targets, acceptance criteria,
   run limits, timeout policy and repetition count. Do not invent missing inputs
   or renormalize missing components.
 

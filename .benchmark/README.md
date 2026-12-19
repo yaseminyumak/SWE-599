@@ -27,16 +27,20 @@ Gelecek koşularda her adayın Sonar sonucu
 `timed_out` veya `not_run` değerlerinden biriyle yazılır. Yalnızca tarama
 ve tamamlanmış issue sonuçları doğrulanmışsa ran_clean/ran_with_findings
 kullanılır. Diğer durumlarda finding ve Sonar düşümü
-`evidence_unavailable`; ham log/hata ve rapor referansı kaydedilir.
+`evidence_unavailable`; birleşik `quality_score` ve finding puanı `unknown`
+kalır. Ham log/hata ve rapor referansı kaydedilir.
 
 Yeni koşularda her `runs/<candidate>/<run>/result.json` kaydı şu alanları
 zorunlu tutar: `candidate_id`, `model_id`, `parent_session_id`,
 `child_session_id`, `started_at`, `ended_at`, `start_ts`, `end_ts`,
-`duration_s`, `duration_source`, `iterations`, `commit_hash`, `lint`, `build`,
-`test`, `sonar`, `sonar_status`, `quality_score`, `findings` ve `total_score`.
+`duration_s`, `duration_source`, `timing_boundary_uncertainty_s`,
+`timing_evidence_scope`, `iterations`, `commit_hash`, `lint`, `build`, `test`,
+`sonar`, `sonar_status`, `quality_score`, `findings` ve `total_score`.
 Başlangıç ve bitiş zamanları Harness tarafından otomatik alınmalıdır;
-model/alt-ajan özetindeki süre kullanılmaz. Mevcut runner henüz gerçek Coding
-child sınırlarını doğrulayamaz. Zaman damgası veya timer doğrulanamazsa
+model/alt-ajan özetindeki süre kullanılmaz. Taslak runner, Coding başlangıcını
+adayın erişebildiği bir eşleşme sinyaliyle kendi saatinde kaydeder; sinyalin
+değiştirilebilir olduğu ve ölçülen sınır belirsizliği raporlanır.
+Zaman damgası veya timer doğrulanamazsa
 `duration_s` ve `total_score` `null` bırakılır ve `duration_source` tek satır
 neden içerir.
 

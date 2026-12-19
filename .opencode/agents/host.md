@@ -210,15 +210,17 @@ Do not reduce the result to one unexplained winner score. Present:
 - missing or unreliable measurements.
 
 Use the [approved scorecard](../../docs/benchmark-scorecard.md):
-apply the mandatory acceptance gate. A verified mandatory failure at the final
-evaluation after the agreed corrective rounds scores 0;
-infrastructure-blocked or insufficiently evidenced runs are `unknown`, not
+apply the acceptance gate and scorecard precedence. A verified acceptance
+criterion failure at the final evaluation scores 0 only when its duration is
+verified; if duration is unverified, the total is `unknown` and the failure
+remains recorded.
+Infrastructure-blocked or insufficiently evidenced runs are `unknown`, not
 automatically failures. For other runs, calculate a score only when the
 task-specific inputs and required evidence are available. Keep token/cost and
 traceability outside the score and present component scores and raw evidence.
 Never invent or renormalize missing measurements.
 
-Recommend a candidate with reasons. If no candidate meets mandatory criteria,
+Recommend a candidate with reasons. If no candidate meets the acceptance criteria,
 say that no candidate is eligible. The user may choose a different candidate
 or request another run.
 

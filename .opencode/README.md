@@ -250,8 +250,8 @@ Mark unavailable measurements as `unknown`.
 3. Record start/end timestamps, prompt and response history, corrective
    prompts, human interventions, final commit, every check's command/exit code
    and raw output, and any provider-reported token/cost data in that run's
-   result record. Capture the timestamps automatically around the Harness
-   Coding child-session call; never derive timing from model/subagent summaries
+   result record. Capture the child-call, observed return, correction, and
+   final-decision timestamps automatically through the Harness; never derive timing from model/subagent summaries
    or screenshots. `duration_source` must be `harness_timer` for a verified
    reading or an explicit unverified reason. Never infer missing telemetry.
 4. Preserve the raw run records. Build the comparison table from those records
@@ -287,12 +287,14 @@ in the corresponding task and experiment files.
   "quality_rubric_version": "<version-or-hash>",
   "opencode_version": "<version>",
   "environment_permissions_limits_and_commands": "<record-or-reference>",
-  "started_at": "<timestamp-with-timezone>",
-  "ended_at": "<timestamp-with-timezone-or-unknown>",
+  "started_at": "<timestamp-with-timezone-or-null>",
+  "ended_at": "<timestamp-with-timezone-or-null>",
   "start_ts": "<timestamp-with-timezone-or-null>",
   "end_ts": "<timestamp-with-timezone-or-null>",
   "duration_s": "null-or-positive-number",
-  "duration_source": "harness_timer-or-unverified-reason",
+  "duration_source": "harness_timer or unverified: <one-line-reason>",
+  "timing_boundary_uncertainty_s": "null-or-number",
+  "timing_evidence_scope": "candidate_accessible_handshake or unverified",
   "parent_session_id": "<parent-session-id-or-unknown>",
   "child_session_id": "<coding-child-session-id-or-unknown>",
   "iterations": "<corrective-round-count-or-unknown>",
@@ -359,7 +361,8 @@ per-candidate scanning procedure in the
 Run the same scan separately on each frozen candidate commit with a unique
 task/candidate/run project key. Use an authorized service and environment
 credentials, never credentials in commands or records. If a scan or its
-result is unavailable, record `not_run` or `unknown` and explain why.
+result is unavailable, record the applicable `failed_to_start`, `unreachable`,
+`timed_out`, or `not_run` status and explain why.
 
 ### Local macOS setup
 
@@ -402,7 +405,8 @@ Per-candidate runs must set `sonar_status` to exactly `ran_clean`,
 `ran_with_findings`, `failed_to_start`, `unreachable`, `timed_out`, or
 `not_run`. Record raw scanner/API logs and issue counts. For any status other
 than `ran_clean` or `ran_with_findings`, set Sonar finding/deduction fields to
-`evidence_unavailable`; never convert missing evidence to zero findings.
+`evidence_unavailable` and leave the combined Quality and findings scores
+unknown; never convert missing evidence to zero findings.
 The scanner submission and the server's completed analysis and Quality Gate
 are separate results. To avoid unrecorded resource contention during timed
 Coding runs, stop the service when it is not being used for checks:

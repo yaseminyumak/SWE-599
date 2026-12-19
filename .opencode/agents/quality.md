@@ -65,7 +65,9 @@ Future run bundles require `sonar_status` as `ran_clean`, `ran_with_findings`,
 `failed_to_start`, `unreachable`, `timed_out`, or `not_run`. If the status is
 not one of the two completed statuses, do not report zero Sonar findings or a
 zero Sonar deduction; record `evidence_unavailable` and the raw error/report
-reference. If the status is `ran_clean` or `ran_with_findings`, list counts and
+reference. Host leaves the combined `quality_score` and findings score unknown;
+you may still report separately supported dimension scores and non-Sonar
+findings. If the status is `ran_clean` or `ran_with_findings`, list counts and
 raw Sonar deductions separately from Quality findings. For each finding,
 record its type, severity, location, task relevance, code-verification
 status, and whether it is new, pre-existing, or of unknown baseline status.
@@ -133,8 +135,8 @@ Return valid JSON followed by a concise human-readable summary. JSON shape:
   "sonar": {
     "status": "ran_clean | ran_with_findings | failed_to_start | unreachable | timed_out | not_run",
     "baseline_comparison": "available | unavailable",
-    "raw_counts": "counts or evidence_unavailable",
-    "raw_deduction": "number or evidence_unavailable",
+    "raw_counts": "blocker/high/medium/low counts plus unmapped count, or evidence_unavailable",
+    "raw_deduction": "number | unknown | evidence_unavailable",
     "report_reference": "reference or evidence_unavailable",
     "findings": [
       {
@@ -154,6 +156,10 @@ Return valid JSON followed by a concise human-readable summary. JSON shape:
 }
 
 Use `unable_to_verify` when evidence is insufficient. Do not claim acceptance
-solely because the code looks plausible. A mandatory acceptance criterion
+solely because the code looks plausible. An acceptance criterion
 failing in deterministic tests must be clearly reflected in the decision.
+`partial` is a review observation: Host records `pass` or `fail` only when
+independently supported by sufficient final evidence, and otherwise records
+`unable_to_verify`. A Quality finding is still scored at its reported severity
+without requiring a human audit.
 For unavailable Sonar evidence, `sonar.findings` is `null`, not an empty list.
