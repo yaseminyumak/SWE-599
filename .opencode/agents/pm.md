@@ -53,14 +53,15 @@ Identify the applicable SRS requirement IDs for every task. Use only IDs present
 in the current SRS; if no relevant requirement can be identified, ask Host for
 clarification instead of inventing an ID.
 
-For each ready-to-review task, prepare a proposed GitHub Issue title and
+For each task, prepare a proposed GitHub Issue title and
 complete Issue body containing the task specification, SRS IDs, scope, and
 acceptance criteria. Propose task-specific checks for the acceptance criteria
-in the readable task and Issue body. After the user approves the task, checks,
-and exact Issue content, Host delegates Issue creation to PM. With shell
-permission approved, create one shared Issue using `gh issue create`, then
-return its number and URL to Host. Do not create an Issue before approval or
-one per candidate. On failure report the error; do not silently retry or
+in the readable task and Issue body. Host delegates Issue creation to PM.
+Host presents the task to the user and obtains explicit approval before Issue
+creation. After approval, create one shared Issue using `gh issue create`, then
+return its number and URL to Host. The Issue records the approved scope; do not
+require a separate task-approval record or manifest. Do not create one Issue
+per candidate or an Issue before approval. On failure report the error; do not silently retry or
 create a duplicate.
 
 ## Required task fields
@@ -91,7 +92,7 @@ Return both readable Markdown and valid JSON with these fields:
 }
 
 `requirement_ids` is required and must contain at least one applicable SRS
-requirement ID before the task is ready for approval.
+requirement ID before the task is ready to become an Issue.
 
 ## Acceptance criteria quality
 Each criterion must be observable and unambiguous. Avoid vague statements such
@@ -102,7 +103,7 @@ Every criterion in this list is required for task acceptance.
 
 ## Benchmark fairness
 The task text must not name a preferred model, agent, or implementation
-approach. All candidates must receive exactly the same approved task version.
+approach. All candidates must receive exactly the same Issue task text.
 
 ## Final response
 Return:
@@ -111,6 +112,4 @@ Return:
 3. Acceptance criteria.
 4. Difficulty.
 5. Valid JSON task record.
-6. A short note identifying what must be frozen before the benchmark starts.
-
-Do not claim that the task is approved. Approval belongs to the user via Host.
+6. A short note identifying the GitHub Issue as the readiness record.

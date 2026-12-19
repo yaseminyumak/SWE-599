@@ -2,19 +2,19 @@
 
 ## Purpose
 This repository contains an OpenCode-centered, task-by-task benchmark workflow.
-For each approved task, multiple coding models independently implement the same
+For each task with an existing GitHub Issue, multiple coding models independently implement the same
 task from the same base commit. Their outputs are evaluated, reported, and one
 candidate is selected by the user before it is integrated.
 For setup, workflow details, and current limitations, consult
 [README.md](README.md) in this directory when needed.
 
 ## Non-negotiable fairness rules
-- Do not compare candidates unless they received the same approved task text,
+- Do not compare candidates unless they received the same task text,
   acceptance criteria, repository state, and equivalent tool permissions.
 - Record the exact base commit for every candidate and every task.
 - Each candidate must use a separate Git worktree or clean checkout from the
   same frozen base. Give each its own SQLite database and `data/uploads/`
-  folder initialized from the same approved seed and fixtures. Never access or
+  folder initialized from the same seed and fixtures. Never access or
   modify the working database or uploads, and do not share mutable candidate
   state.
 - Docker containers and credential brokers are optional. No container,
@@ -62,23 +62,21 @@ For setup, workflow details, and current limitations, consult
 - Keep candidate identities and identifying run metadata out of Quality
   review inputs. If a neutral review bundle cannot be prepared
   without altering task-relevant evidence, stop and mark the review compromised.
-- Do not merge, cherry-pick, reset, push, or alter the user's main branch without
-  explicit user approval.
+- Do not merge or cherry-pick until the user has made the integration decision.
 
 ## Task lifecycle
 1. Host gathers the project context and the user's requested outcome.
 2. PM drafts one bounded, testable task with applicable SRS IDs, acceptance
    criteria, task-specific checks, and the proposed GitHub Issue title/body.
    PM must not invent requirement IDs.
-3. The user approves the task specification, acceptance criteria, checks, and
-   Issue content. Host then delegates creation of one GitHub Issue to PM, which uses
-   `gh issue create` with approved shell permission and returns its number and
-   URL for the task and experiment records. All candidates share that Issue;
-   stop if PM cannot create it.
-4. Host freezes the approved task/Issue version, base commit, scorecard version,
-   Coding candidate models, fixed Quality evaluator
-   (`github-copilot/kimi-k3.1-pro`), prompt/rubric versions, limits, and check
-   commands.
+3. Host presents the task specification, scope, acceptance criteria, checks,
+   and proposed Issue content to the user and waits for explicit approval.
+   Only after approval, Host delegates creation of one GitHub Issue to PM,
+   which uses `gh issue create` and returns its number and URL. The approved
+   Issue is the readiness and scope gate; no separate manifest is required.
+   All candidates share that Issue. Stop if PM cannot create it.
+4. Confirm the base commit, Coding candidate models, fixed Quality evaluator
+   (`github-copilot/kimi-k3.1-pro`), limits, and check commands.
 5. Each Coding run uses a separate isolated checkout at that same base commit.
    Host supplies its neutral candidate ID, unique run ID, and branch name in
    the form `benchmark/<TASK-ID>/<candidate-id>/<run-id>`. Coding verifies the
@@ -86,7 +84,7 @@ For setup, workflow details, and current limitations, consult
    there. Coding does not push, merge, or access other candidate work.
 6. All candidates receive identical task text and equivalent limits.
 7. A deterministic evaluation stage runs the same checks on every candidate.
-8. Host prepares a separate neutral review bundle for every frozen change,
+8. Host prepares a separate neutral review bundle for every completed change,
    removing candidate/model/provider identity, branch/commit/PR references,
    author metadata, timing, token/cost data, candidate-specific logs, and
    workspace names. Preserve repository-relative paths and task-relevant code,
@@ -96,27 +94,24 @@ For setup, workflow details, and current limitations, consult
    evaluation.
 9. The same fixed Quality evaluator reviews each bundle separately in a fresh
    session using the same task and rubric. It must stop without scoring if
-   identifying metadata is present. Complete and freeze all blind reviews
-   before proceeding.
-10. Record every frozen Quality finding and its reported severity. Apply the
+   identifying metadata is present. Complete all blind reviews before proceeding.
+10. Record every completed Quality finding and its reported severity. Apply the
    scorecard to all findings without a required human audit; distinguish AI
    judgments from verified defects and disclose possible overlap with Quality
    dimension scores.
-11. After the candidate runs and Quality reviews for the
-   task are frozen, Host asks the user to approve publishing neutral run
-   branches and opening one PR per run, all linked to the shared GitHub Issue.
-   Do not push or open PRs without that approval. Do not disclose model
-   identity in PR metadata or review input.
+11. Publishing neutral run branches and opening one PR per run is optional.
+   If publishing, link the PRs to the shared GitHub Issue and do not disclose
+   model identity in PR metadata or review input.
 12. Host presents the results, PR links, and model identities to
    the user. Record the selected model/candidate and run, weighted-score
-   winner, whether they match, the user's rationale, and explicit integration
-   approval. The human selection is not a weighted-score component. Merge only
-   the selected run's PR after explicit approval.
+   winner, whether they match, and the user's rationale. The human selection
+   is not a weighted-score component. Integrate only after the user's integration
+   decision.
 13. Run regression checks, close the shared Issue through the selected PR or
-    Host, and start the next task from the resulting approved commit.
+    Host, and start the next task from the resulting integration commit.
 
-If requirements change after the Issue is created, Host updates the Issue only
-after user approval. All candidates affected by that change must receive the
+If requirements change after the Issue is created, Host updates the Issue.
+All candidates affected by that change must receive the
 same revised specification; disclose any run that cannot be repeated fairly.
 
 The pilot follows the [project protocol](../docs/benchmark-protocol.md). Calculate its

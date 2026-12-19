@@ -96,9 +96,8 @@ remain unverified limitations, not launch prerequisites. Six account/model
 preflights passed for TASK-0001, and candidate-a run-01 completed with build
 and test environment blockers; the remaining candidate runs and Quality
 reviews have not started. Pilot scores are excluded from the final benchmark
-comparison. See the [project protocol](benchmark-protocol.md) and
-[TASK-0001 preparation record](../.benchmark/tasks/TASK-0001-preparation.json)
-for current rules and status.
+comparison. See the [project protocol](benchmark-protocol.md) for current
+rules and status.
 
 ## 3. Agentic Performance Evaluation Framework
 

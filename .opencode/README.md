@@ -5,10 +5,10 @@ coding benchmark.
 
 ## Components
 
-- `host`: coordinates the workflow and user approvals.
+- `host`: coordinates the workflow and user integration decisions.
 - `pm`: prepares a bounded task and acceptance criteria and creates the
-  approved shared GitHub Issue.
-- `coding`: implements an approved task in an isolated candidate worktree.
+  shared GitHub Issue.
+- `coding`: implements the Issue task in an isolated candidate worktree.
 - `quality`: fixed evaluator; reviews each anonymized coding candidate against
   the same task and rubric. Quality itself is not a benchmark candidate.
 - `sonar-review`: reviews the candidate's Sonar evidence when available.
@@ -134,8 +134,8 @@ Before the pilot:
 - [ ] Verify the same build, lint, and applicable test or smoke-test commands,
       and decide how their outputs and exit codes will be saved.
 - [ ] Prepare the pilot procedure and record-collection process. During the
-      pilot, PM drafts the disposable task and Issue for user approval.
-      After preparation and approval, use the pilot to exercise workspace
+      pilot, PM drafts the disposable task and creates the Issue.
+      Use the pilot to exercise workspace
       setup, invocation, checks, review flow, and records. Keep credentials out
       of prompts, source, logs, and exports; inspect and redact transcripts
       before retaining or sharing them. Do not count pilot results as benchmark
@@ -155,20 +155,22 @@ they do not contain or derive from user-provided snapshots.
 1. Ask Host to inspect the project and have PM draft one bounded task with
    valid SRS requirement IDs, testable acceptance criteria, and task-specific
    checks. PM also prepares the GitHub Issue title and body.
-2. The user reviews and approves the task, checks, and Issue content. Host delegates
-   creation of one GitHub Issue to PM, which uses `gh issue create` with
-   approved shell permission and returns its URL and number. That same Issue
-   describes the task shared by all model candidates; do not create a separate
-   task Issue per model.
-3. Before candidate runs for a task, freeze the Issue content/version, exact
-   base commit, scorecard version, Coding model IDs, fixed Quality evaluator
+2. Host presents the task specification, scope, acceptance criteria, checks,
+   and proposed Issue content to the user and waits for explicit approval.
+   Only after approval, Host delegates creation of one GitHub Issue to PM,
+   which uses `gh issue create` and returns its URL and number. The approved
+   Issue is the readiness and scope gate; no separate manifest is required.
+   That same Issue describes the task shared by all model candidates; do not
+   create a separate task Issue per model.
+3. Before candidate runs for a task, confirm the exact base commit, scorecard
+   version, Coding model IDs, fixed Quality evaluator
    `github-copilot/kimi-k3.1-pro`, prompt/rubric versions, OpenCode version,
    permissions, commands, and environment. For the pilot, follow the
    [project protocol](../docs/benchmark-protocol.md); use it to validate the
    invocation and estimate task-specific limits. For scored tasks, freeze
    the one-run, one-correction and 30-minute limits, timing comparison rule, and
    input/output budgets before any scored run. If task requirements change,
-   update the Issue and obtain approval; all affected candidates must receive
+   update the Issue; all affected candidates must receive
    the same revision.
 4. Prepare a separate worktree or clean checkout for each run from the same
    base commit, with its own SQLite database and `data/uploads/` folder seeded
@@ -199,15 +201,14 @@ they do not contain or derive from user-provided snapshots.
    finding at its reported severity. No human finding audit is required; do not
    describe findings as independently verified defects. Disclose possible
    overlap with Quality dimension scores.
-10. After candidate runs and Quality reviews are frozen,
-    Host asks the user for approval to publish neutral run branches and open
-    one PR per run, each linked to the shared Issue. Do not push or open PRs
-    without that approval. Do not put model/provider names in branch names,
-    PR titles, descriptions, or review inputs.
+10. After candidate runs and Quality reviews are complete, publishing neutral
+    run branches and opening one PR per run is optional. If publishing, link
+    each PR to the shared Issue and do not put model/provider names in branch
+    names, PR titles, descriptions, or review inputs.
 11. Present the results, PR links, and model identities to the user.
     Record the selected model/candidate and run, weighted-score winner, whether
-    they match, selection rationale, and explicit integration approval. Merge
-    only the selected run's PR after approval, then run regression checks and
+    they match, and selection rationale. Integrate only after the user's
+    integration decision, then run regression checks and
     close the shared Issue through the selected PR or Host.
 
 The [weighted score framework](../docs/progress-report.md#33-weighted-score) defines
@@ -226,11 +227,10 @@ For the pilot, use the separate
 [pilot record layout](../docs/benchmark-protocol.md#pilot-record-layout). The
 following procedure and template apply to scored experiments.
 
-Keep the approved task and one immutable result record per candidate run under
-`.benchmark/` or a user-approved storage location, following the layout in
+Keep the Issue task and useful result records per candidate run under
+`.benchmark/` or another suitable storage location, following the layout in
 [host.md](agents/host.md). Give every run a unique `run_id` and a fresh
-checkout of the same base commit. Save the frozen experiment configuration in
-one manifest and preserve chronological prompts, responses, raw check output
+checkout of the same base commit. Preserve chronological prompts, responses, raw check output
 and exit codes, corrective iterations, timestamps, human interventions, and
 supporting evidence. Keep candidate-to-model mapping outside the blind review
 bundles. Do not record secrets.
@@ -238,15 +238,14 @@ Mark unavailable measurements as `unknown`.
 
 ### Run-record procedure
 
-1. After the pilot, freeze one experiment manifest with task/Issue and base
-   commit, model IDs, run count, target and hard time limits, correction limit,
-   common token/output budget, commands, environment, and prompt/rubric
-   versions. Record a value as `unknown` if the provider does not expose it.
-2. Before each run, create a new isolated checkout at the frozen base commit
+1. Confirm the task Issue and base commit, model IDs, run count, target and
+   hard time limits, correction limit, common token/output budget, commands,
+   environment, and prompt/rubric versions. Record a value as `unknown` if the
+   provider does not expose it.
+2. Before each run, create a new isolated checkout at the base commit
    and assign a unique candidate label, `run_id`, and branch using
    `benchmark/<TASK-ID>/<candidate-id>/<run-id>`. Do not reuse a previous
-   run's edited checkout or session. Record each candidate/run/branch mapping
-   in the frozen manifest.
+   run's edited checkout or session. Record each candidate/run/branch mapping.
 3. Record start/end timestamps, prompt and response history, corrective
    prompts, human interventions, final commit, every check's command/exit code
    and raw output, and any provider-reported token/cost data in that run's
@@ -256,13 +255,13 @@ Mark unavailable measurements as `unknown`.
    reading or an explicit unverified reason. Never infer missing telemetry.
 4. Preserve the raw run records. Build the comparison table from those records
    only after all scored runs and blind reviews are complete. Keep the mapping
-   and final selection in the experiment manifest/report, not in review
+   and final selection in the run report, not in review
    bundles.
 
 The following is a starting template for each candidate result. Replace
 placeholders with observed values; preserve separate raw check outputs under
 `test-results/` and the anonymized review under `quality/` as described in
-[host.md](agents/host.md). Record the approved task and shared run configuration
+[host.md](agents/host.md). Record the Issue task and shared run configuration
 in the corresponding task and experiment files.
 
 ```json
