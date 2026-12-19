@@ -334,8 +334,8 @@ credentials regardless of the chosen workflow.
 
 ## Sonar analysis
 
-Use the shared, locally provisioned `sonar-project.properties` settings and
-the per-candidate scanning procedure in the
+Use the shared [Sonar configuration](../sonar-project.properties) and the
+per-candidate scanning procedure in the
 [benchmark protocol](../docs/benchmark-protocol.md#d-checks-review-and-evidence).
 Run the same scan separately on each frozen candidate commit with a unique
 task/candidate/run project key. Use an authorized service and environment
@@ -344,12 +344,11 @@ result is unavailable, record `not_run` or `unknown` and explain why.
 
 ### Local macOS setup
 
-The configured host uses its local, untracked
-`.benchmark/sonar/compose.yaml` for separate PostgreSQL and Sonar volumes,
-not the application database or uploads. Its proxy listens only on
-`127.0.0.1:9000`; the Sonar server and database are on a Docker-internal
-network. Docker is used here for the Sonar service, not required for candidate
-isolation.
+The configured host uses [compose.yaml](../.benchmark/sonar/compose.yaml)
+for separate PostgreSQL and Sonar volumes, not the application database or
+uploads. Its proxy listens only on `127.0.0.1:9000`; the Sonar server and
+database are on a Docker-internal network. Docker is used here for the Sonar
+service, not required for candidate isolation.
 
 On the configured host, start the service from the repository root and load
 the scanner environment:

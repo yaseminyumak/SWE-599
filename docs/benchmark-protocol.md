@@ -295,19 +295,10 @@ checks and, where needed, a documented manual browser check; the user approves
 them before candidates start. Run independent checks outside candidate control,
 against each frozen result. Record each acceptance criterion as pass, fail, or
 unable to verify with evidence. Capture failed and unavailable checks as such.
-Use the common `sonar-project.properties` configuration for every candidate
-after its result commit is frozen. The file is currently provisioned locally
-rather than tracked in this repository; its shared settings are:
-
-```properties
-sonar.sources=src
-sonar.tests=tests
-sonar.sourceEncoding=UTF-8
-```
-
-Prepare the scanner and authorized Sonar service once, then run the same scan
-for each candidate from a separate analysis directory containing that
-candidate's exact committed source:
+Use the common [Sonar configuration](../sonar-project.properties) for every
+candidate after its result commit is frozen. Prepare the scanner and authorized
+Sonar service once, then run the same scan for each candidate from a separate
+analysis directory containing that candidate's exact committed source:
 
 ```bash
 sonar-scanner -Dsonar.projectKey=swe599-TASK-0001-candidate-a-run-01
