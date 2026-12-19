@@ -133,6 +133,11 @@ are fixed; complete the approved benchmark and report before submission.
 
 ## Benchmark workflow
 
+User-provided snapshots, including screenshots and data snapshots, are not used
+at any benchmark stage. Use independent evidence; snapshots of unknown
+provenance are not usable. Independently generated snapshots are permitted when
+they do not contain or derive from user-provided snapshots.
+
 1. Ask Host to inspect the project and have PM draft one bounded task with
    valid SRS requirement IDs, testable acceptance criteria, and task-specific
    checks. PM also prepares the GitHub Issue title and body.

@@ -8,15 +8,31 @@ permissions, tools, fixtures and checks. Follow the
 [benchmark requirements](benchmark-requirements.md) and
 [scorecard](benchmark-scorecard.md).
 
+Do not use user-provided snapshots, including screenshots or data snapshots,
+in any benchmark stage or as evidence. If a snapshot's provenance is unknown,
+do not use it; obtain independent evidence or record the affected result as
+unknown. Independently generated snapshots remain permitted when they do not
+contain or derive from user-provided snapshots.
+
 Candidates may run in parallel with isolation and equivalent resource
 allocations. Record the allocations and any observed contention; disclose
 conditions that compromise comparability.
 
 Before pilot and scored runs, verify account access and actual child-session
 provider/model selection for each assigned Coding model and the fixed Quality
-evaluator in their respective isolated workflows. Use separate preflight
-sessions, record the evidence, and mark unavailable or inconsistent results
-as blocked or unknown; do not start the runs until verification succeeds.
+evaluator in their respective candidate and Quality workflows. Use separate
+preflight sessions, record the evidence, and mark unavailable or inconsistent
+results as blocked or unknown; do not start the affected run until model
+selection is verified.
+
+For scored runs, verification that network isolation works during an actual
+provider call is not a launch prerequisite. Record whether it was verified,
+the evidence, and any residual exposure as an accepted limitation; do not
+describe unverified isolation as passed or claim the comparison was fully
+controlled on that dimension. This waiver does not permit exposing host
+credentials, mounting the host credential store, or sharing candidate data,
+and does not waive separate checkouts, equivalent conditions, or verification
+of actual provider/model selection.
 
 Plan one Coding run per model per task, with at most one corrective prompt.
 Each run has a 30-minute wall-clock limit, including permission waits and

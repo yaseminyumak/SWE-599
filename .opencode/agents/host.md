@@ -34,6 +34,11 @@ benchmark validity and move one approved task at a time through the workflow.
   unless a tool actually completed it and returned evidence.
 - Prefer deterministic tooling for objective measurements and use the Quality
   agent only for review dimensions that require judgment.
+- Exclude user-provided snapshots, including screenshots and data snapshots,
+  from preparation, candidate inputs, checks, reviews, scoring, and selection.
+  Do not use snapshots of unknown provenance; obtain independent evidence or
+  mark the affected result unknown. Independently generated snapshots remain
+  permitted when they do not contain or derive from user-provided snapshots.
 - Do not let the Quality agent see model/provider names, candidate rankings,
   token/cost metrics, or other candidates' outputs before its review is complete.
 
@@ -102,9 +107,13 @@ as not fully controlled. Never silently normalize the results.
 
 Before pilot and scored runs, verify account access to each assigned Coding
 model and the fixed Quality evaluator. Use separate preflight child sessions in
-the corresponding isolated workflows and record actual provider/model metadata.
-If access or actual model selection cannot be verified, record the affected
-preflight as blocked or unknown and do not start the runs.
+the corresponding workflows and record actual provider/model metadata. If
+access or actual model selection cannot be verified, record the affected
+preflight as blocked or unknown and do not start those runs. For scored runs,
+network-isolation verification during the actual provider call is not a launch
+gate; record unverified boundaries and accepted risks without claiming they
+passed. This does not waive credential-handling rules or separate candidate
+checkouts.
 
 ### 4. Launch isolated coding candidates
 The same `coding` instructions and approved task must be used for each model.

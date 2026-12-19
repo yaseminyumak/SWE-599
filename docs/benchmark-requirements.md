@@ -1,18 +1,18 @@
 # Benchmark Requirements and Protocol
 
-**Document Version:** 1.2<br>
-**Date:** December 6, 2026<br>
-**Status:** Benchmark-process baseline and pilot protocol recorded; the detailed
-pilot task and scored-benchmark execution requirements remain to be approved.
+**Document Version:** 1.3<br>
+**Date:** December 19, 2026<br>
+**Status:** Benchmark-process baseline and scorecard recorded; TASK-0001
+acceptance criteria and shared Issue approved; its frozen manifest records
+execution inputs and remaining preflight limitations.
 
 ## 1. Purpose and Scope
 
 This document separates the AI coding-model comparison methodology from the
 ELCE product requirements in the [ELCE SRS](srs.md). The
-[project protocol](benchmark-protocol.md) specifies the planned pilot workflow;
-the detailed task will be drafted and approved during the pilot.
-Scored-benchmark execution requirements remain to be defined and approved
-separately.
+[project protocol](benchmark-protocol.md) specifies the pilot and scored-run
+workflow. Task-specific criteria and execution inputs are approved and frozen
+in the corresponding task Issue and experiment manifest.
 
 The ELCE SRS remains the source of product requirements. A benchmark task may
 reference relevant ELCE requirement IDs, but the benchmark's models, runner,
@@ -234,13 +234,12 @@ and experiment configuration once in the experiment manifest. Record:
 - Acceptance decision
 - Relevant screenshots or logs
 
-## 5. Requirements to Define Separately
+## 5. Execution Records
 
-The [project protocol](benchmark-protocol.md) defines the planned pilot procedure.
-Its detailed task, Issue content, and task-specific checks still require user
-approval during the pilot.
-
-**Scored benchmark execution** still requires separately proposed and approved
-run limits, evidence collection, blinding, and result publication. Neither
-this document nor the pilot plan establishes that the environment is verified
-or that a scored benchmark is ready to run.
+The [project protocol](benchmark-protocol.md) defines the pilot and scored-run
+procedure. For TASK-0001, the owner confirmed approval of the task acceptance
+criteria and shared GitHub Issue #4 on December 19, 2026. Its experiment
+manifest freezes the task inputs, base, models, scorecard, and run limits.
+Freezing the manifest does not assert that every runtime preflight passed;
+unverified conditions remain explicit limitations and must not be reported as
+verified.

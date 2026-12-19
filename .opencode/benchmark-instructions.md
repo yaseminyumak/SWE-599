@@ -15,14 +15,24 @@ For setup, workflow details, and current limitations, consult
 - Each candidate must use an isolated Git worktree or isolated checkout.
 - Never let coding candidates read another candidate's branch, diff, logs,
   review, or result.
+- For scored runs, network-isolation verification during an actual provider
+  call is not a launch gate. Record unverified boundaries and residual risks;
+  never report them as passed or claim full control on that dimension. This
+  does not permit exposing host credentials, mounting the host credential
+  store, or sharing candidate data.
+- Do not use user-provided snapshots, including screenshots or data snapshots,
+  at any benchmark stage. If snapshot provenance is unknown, do not use it;
+  obtain independent evidence instead. Snapshots generated independently by
+  the workflow remain permitted when they do not contain or derive from a
+  user-provided snapshot.
 - Do not silently change prompts, model settings, token budgets, time limits,
   environment variables, dependencies, or test commands between candidates.
 - For every task, plan one Coding run per model, with at most one corrective
   prompt and a 30-minute wall-clock limit per run.
 - Before pilot and scored runs, verify account access and actual child-session
   model selection for each Coding model and the fixed Quality evaluator in
-  their isolated workflows. Record the evidence; if verification fails, mark
-  the preflight blocked or unknown and do not start the runs.
+  their respective workflows. Record the evidence; if verification fails,
+  mark the preflight blocked or unknown and do not start the affected runs.
 - Complete and record evaluation of all five candidates. Include verified
   failures as failures; record infrastructure-blocked or insufficiently
   evidenced outcomes as `blocked` or `unknown`.

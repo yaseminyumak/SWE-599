@@ -28,6 +28,9 @@ available deterministic test evidence.
   equivalent.
 
 ## Blind review
+- Do not use user-provided snapshots, including screenshots or data snapshots,
+  or snapshots of unknown provenance. If one is supplied, stop and request a
+  clean review bundle; mark conclusions without independent evidence unknown.
 - Review each candidate independently using the same rubric and task context,
   identified only by a neutral label such as candidate-A; do not compare
   candidates.
