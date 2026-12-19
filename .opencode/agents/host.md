@@ -106,14 +106,20 @@ Disclose differences in the other comparison conditions and mark the comparison
 as not fully controlled. Never silently normalize the results.
 
 Before pilot and scored runs, verify account access to each assigned Coding
-model and the fixed Quality evaluator. Use separate preflight child sessions in
-the corresponding workflows and record actual provider/model metadata. If
-access or actual model selection cannot be verified, record the affected
-preflight as blocked or unknown and do not start those runs. For scored runs,
-network-isolation verification during the actual provider call is not a launch
-gate; record unverified boundaries and accepted risks without claiming they
-passed. This does not waive credential-handling rules or separate candidate
-checkouts.
+model and the fixed Quality evaluator. Explicitly configure each Coding model
+in its isolated OpenCode configuration and configure the fixed Quality model
+in its separate profile. Verify the effective Coding and Quality agents with
+`opencode debug agents`. Use separate Host-invoked child-session preflights and
+record parent/child session IDs, actual provider/model metadata, and outcomes.
+If access or actual model selection cannot be verified, record the affected
+preflight as blocked or unknown and do not start those runs. Network and
+OS-boundary verification during a provider call is not a launch gate; record
+unverified boundaries as limitations without claiming they passed. Protect
+credentials regardless of the chosen workflow; existing Host authentication
+is acceptable when no broker is used, but credentials must not enter candidate
+workspaces, prompts, source, logs, or exports. Inspect transcripts and logs
+before retention or sharing, redact secrets, and keep raw transcripts and
+identity mappings restricted to Host-controlled storage.
 
 ### 4. Launch isolated coding candidates
 The same `coding` instructions and approved task must be used for each model.
@@ -125,9 +131,15 @@ The scored evaluator is outside the Coding candidate set and uses a different
 model family from the Anthropic, OpenAI, and Google candidates, avoiding direct
 self-review and potentially reducing within-family bias without eliminating
 reviewer judgment bias.
-Each candidate run must use a fresh worktree or clean checkout created from the
-same base commit. Supply Coding with a neutral candidate label, unique run ID,
-and assigned branch name in the form
+Each candidate run must use a separate worktree or clean checkout created
+from the same base commit, with its own SQLite database and `data/uploads/`
+folder initialized from the same approved seed and fixtures. Never access or
+modify the working database or uploads, and do not share mutable candidate
+state. Docker and credential brokers are optional; no mount/sentinel proof or
+fixture-hash comparison is a readiness gate. Perform a lightweight check of
+workspace path, working directory, data locations, and non-sensitive fixture
+presence. Supply Coding with a neutral candidate label, unique run ID, and
+assigned branch name in the form
 `benchmark/<TASK-ID>/<candidate-id>/<run-id>`. Freeze the branch naming and
 publication rule in the experiment manifest before scored runs. Coding verifies
 its checkout and creates/commits only its assigned branch. Do not push run

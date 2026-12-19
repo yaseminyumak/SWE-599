@@ -24,10 +24,10 @@ software-development tasks under documented, equivalent conditions.
 | Oct 30, 2026, 23:59 (fixed) | Work plan due | Define the project scope, initial architecture, and source list. |
 | Nov 8, 2026 (target) | Checkpoint 1 | Develop initial authentication, profiles, and shared UI. |
 | Nov 15, 2026 (target) | Checkpoint 2 | Develop project management, media, materials, tools, and steps. |
-| Nov 21, 2026 | Benchmark preparation baseline | Methodology and draft task topics documented; task approval, network-enabled isolation, and evidence setup remain prerequisites. |
+| Nov 21, 2026 | Benchmark preparation baseline | Configure selected model IDs and permissions; prepare five separate workspaces from the frozen base with independent SQLite databases and `uploads` folders initialized from the same fixtures; prepare checks and records. Docker and credential brokers are optional. |
 | Nov 21, 2026 | Progress report submitted | Submitted to the advisor. |
-| Dec 5–6, 2026 (compressed target) | Pilot readiness | Approve the pilot task and Issue; complete network-enabled isolation, model, and check preflight. |
-| Dec 7–8, 2026 (compressed target) | Pilot | Run the approved pilot only after all readiness gates pass; complete checks, blind reviews, scoring, and records. |
+| Dec 5–6, 2026 (compressed target) | Pilot readiness | Approve the pilot task and Issue; verify workspace paths, working directories, non-sensitive fixtures, effective agent configuration, account access, and child-session model selection. |
+| Dec 7–8, 2026 (compressed target) | Pilot | Run the approved pilot after required task and model preflights; complete checks, blind reviews, scoring, and records. Document unverified network/OS boundaries as limitations; Docker and credential brokers are not required. |
 | Dec 9, 2026 (compressed target) | Scored-scope freeze | Approve the scored task set and Issues; freeze baselines, acceptance criteria, run limits, and scorecard inputs. |
 | Dec 9–11, 2026 (compressed target) | Scored benchmark | Run the approved task set under frozen conditions; collect checks, reviews, and evidence. |
 | Dec 12, 2026 (compressed target) | Analysis and finalization | Complete blind audits, scoring, analysis, final report, required materials, and final build/lint verification. |
@@ -40,8 +40,13 @@ completion. TASK-0001 is the only task in the
 [Benchmark Requirements and Protocol](benchmark-requirements.md) with an
 approved detailed specification and shared Issue. The other four topics remain
 drafts; the full task backlog is not an approved scored task set. For TASK-0001,
-the frozen manifest records its scope and remaining readiness gates. Do not
-silently omit required runs or evidence.
+the host-local manifest records the scope and candidate-a outcome; candidates
+b-e and blind Quality reviews have not started. Do not silently omit required
+runs or evidence.
+The benchmark-preparation and pilot wording above reflects the December 19
+readiness revision: separate workspaces, databases, and uploads are required;
+Docker, credential brokers, mount/sentinel proof, and fixture-hash comparisons
+are not. Network/OS boundary verification is a limitation, not a launch gate.
 Fixed dates are course deadlines; target dates are internal planning
 milestones. See the [progress report](progress-report.md) and
 [reporting rules](reporting-rules.md) for details.

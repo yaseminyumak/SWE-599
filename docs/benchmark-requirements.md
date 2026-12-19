@@ -1,10 +1,13 @@
 # Benchmark Requirements and Protocol
 
-**Document Version:** 1.3<br>
+**Document Version:** 1.4<br>
 **Date:** December 19, 2026<br>
+**Revision:** Isolation and invocation readiness aligned with the December 19
+host-local workflow; product requirements are unchanged.<br>
 **Status:** Benchmark-process baseline and scorecard recorded; TASK-0001
-acceptance criteria and shared Issue approved; its frozen manifest records
-execution inputs and remaining preflight limitations.
+acceptance criteria and shared Issue approved; candidate-a run-01 completed
+with verification blockers, with the remaining candidate runs and Quality
+reviews not started.
 
 ## 1. Purpose and Scope
 
@@ -60,6 +63,19 @@ product requirements.
   the comparison under the scorecard; it does not by itself invalidate the
   evaluation. Infrastructure-blocked or insufficiently evidenced outcomes
   remain `blocked` or `unknown`, not model failures.
+- **BR-NFR-09 — Isolation and Invocation Readiness:** Prepare five separate
+  workspaces from the frozen base using Git worktrees or clean copies. Give
+  each an independent SQLite database and `uploads` folder initialized from
+  the same approved seed and fixtures; do not access or modify working
+  database/uploads or share mutable candidate state. Docker containers and
+  credential brokers are optional; container, mount, sentinel, and hash
+  comparison evidence are not readiness requirements. Use neutral labels and
+  the branch pattern `benchmark/<TASK-ID>/<candidate-id>/<run-id>`. Configure
+  each Coding model and the fixed Quality evaluator explicitly in separate
+  profiles, verify their effective agents with `opencode debug agents`, and
+  run account/model preflights through Host child sessions. Record parent and
+  child session IDs and observed models; inspect and redact logs/exports so
+  they contain no secrets.
 
 ### 2.1 Pilot Task: Comment Character Counter
 
@@ -91,7 +107,8 @@ the complete scope, behavior, and acceptance criteria.
 The detailed task specification and acceptance criteria are recorded in shared
 GitHub Issue #4 and were confirmed approved by the owner on December 19, 2026.
 Issue #4 is the task-level source of truth; the frozen TASK-0001 manifest
-records the experiment inputs and remaining preflight limitations.
+records the experiment inputs, candidate-a outcome, verification blockers,
+and network/OS-boundary limitations.
 
 ### 2.3 Planned Benchmark Task: Discovery Sorting
 
@@ -150,14 +167,17 @@ an approved detailed specification and shared Issue (#4). The other four
 topics remain drafts; each needs its own user-approved specification,
 acceptance criteria, and shared GitHub Issue before it can be run.
 
-For each approved task, all candidates must start from the same frozen base commit and
-equivalent isolated fixtures. Do not make a candidate's unreviewed output
-another candidate's starting point. Pilot runs receive pilot-only scores but
-are excluded from final benchmark comparisons, model averages, rankings, and
-winner selection.
+For each approved task, all candidates must start from the same frozen base
+commit and equivalent isolated fixtures. Do not make a candidate's unreviewed
+output another candidate's starting point. Follow BR-NFR-09 and the
+[project protocol](benchmark-protocol.md#b-isolation-and-invocation-readiness)
+for workspace setup and invocation preflights. Pilot runs receive pilot-only
+scores but are excluded from final benchmark comparisons, model averages,
+rankings, and winner selection.
 The limits and completion requirements in BR-NFR-06 through BR-NFR-08 apply
 to every task. For TASK-0001, use the frozen experiment manifest as the
-source for the task-specific run parameters and recorded preflight status.
+source for the task-specific run parameters, run status, and verification
+limitations.
 
 ## 3. Evaluation Methodology Baseline
 

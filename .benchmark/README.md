@@ -1,5 +1,30 @@
 # Pilot kayıtlarının Git kapsamı
 
+## Güncel izolasyon ve çağrı hazırlığı
+
+Yeni pilot ve benchmark koşularında beş ayrı çalışma alanı, her birinde ayrı
+SQLite veritabanı ve `uploads` klasörü kullanılmalıdır. Alanlar aynı onaylı
+seed/fixture ile hazırlanır; çalışan veritabanı ve uploads okunmaz, kopyalanmaz
+ve değiştirilmez. Docker konteyneri ve credential broker isteğe bağlıdır.
+Konteyner, mount/sentinel kanıtı veya fixture hash karşılaştırması readiness
+önkoşulu değildir. Etiketler nötr tutulur ve run branch biçimi
+`benchmark/<TASK-ID>/<candidate-id>/<run-id>` olarak kullanılır.
+
+Her Coding modeli ayrı yapılandırmada açıkça atanır; etkili yapılandırma
+`opencode debug agents` ile kontrol edilir. Hesap erişimi ve gerçek
+Host-child model seçimi ayrı preflight oturumlarında doğrulanır; parent/child
+session ID'leri ve gözlenen model kaydedilir. Credential değerleri prompt,
+source, log veya export içine konmaz; transcript ve loglar paylaşılmadan önce
+incelenir ve sırlar ayıklanır. Ayrıntılar için
+[güncel benchmark protokolüne](../docs/benchmark-protocol.md) bakın.
+
+Bu arşivdeki pilot, deney, prompt ve sonuç kayıtları kendi dönemlerindeki
+yöntemleri ve kanıtları anlatır; güncel readiness kuralı değildir ve geriye
+dönük olarak yeniden yazılmamalıdır. Mevcut kayıtlardaki fixture/config
+hash'leri, yapıldıkları koşularda alınmış gözlemlerdir; yeni koşular için hash
+karşılaştırması şartı oluşturmaz. Yeni veya devam eden koşularda yukarıdaki
+kural ve güncel protokol geçerlidir.
+
 Bu dizindeki Git kayıtları, yerel `.benchmark` arşivinin tamamı değildir.
 [Güncel pilot puan raporu](pilot/comment-counter/20261206-135851Z/scorecard-run-03-20261206-relative-time.md),
 karar ve koşu kayıtları, kör Quality sonuçları, bağımsız kontrol özetleri ve

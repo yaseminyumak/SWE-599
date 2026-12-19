@@ -8,6 +8,11 @@ permissions, tools, fixtures and checks. Follow the
 [benchmark requirements](benchmark-requirements.md) and
 [scorecard](benchmark-scorecard.md).
 
+Use the readiness rules in this document for current and future runs.
+Historical pilot and experiment records may describe earlier Docker, broker,
+mount, or hash-based checks; those details document what happened at the time
+and are not current prerequisites.
+
 Do not use user-provided snapshots, including screenshots or data snapshots,
 in any benchmark stage or as evidence. If a snapshot's provenance is unknown,
 do not use it; obtain independent evidence or record the affected result as
@@ -21,18 +26,23 @@ conditions that compromise comparability.
 Before pilot and scored runs, verify account access and actual child-session
 provider/model selection for each assigned Coding model and the fixed Quality
 evaluator in their respective candidate and Quality workflows. Use separate
-preflight sessions, record the evidence, and mark unavailable or inconsistent
-results as blocked or unknown; do not start the affected run until model
-selection is verified.
+preflight sessions, record the parent and child session IDs and observed model
+metadata, and mark unavailable or inconsistent results as blocked or unknown.
+Do not start a candidate or Quality review until its preflight confirms account
+access and the intended child-session model. A risk exception must not bypass
+this invocation-readiness gate or permit silent model substitution.
 
-For scored runs, verification that network isolation works during an actual
-provider call is not a launch prerequisite. Record whether it was verified,
-the evidence, and any residual exposure as an accepted limitation; do not
-describe unverified isolation as passed or claim the comparison was fully
-controlled on that dimension. This waiver does not permit exposing host
-credentials, mounting the host credential store, or sharing candidate data,
-and does not waive separate checkouts, equivalent conditions, or verification
-of actual provider/model selection.
+For pilot and scored runs, verification of network or OS-level isolation during
+an actual provider call is not a launch prerequisite. Record whether each
+boundary was verified, the evidence, and any residual exposure as a limitation;
+do not describe unverified isolation as passed or claim the comparison was
+fully controlled on that dimension. If no credential broker is implemented,
+local Host-invoked sessions may use existing host OpenCode authentication.
+Keep raw credentials outside candidate workspaces and out of prompts, source,
+logs, and exported bundles. Do not mount the host credential store into
+optional containers. This allowance does not permit sharing candidate data or
+waive separate workspaces, equivalent conditions, or verification of actual
+provider/model selection.
 
 Plan one Coding run per model per task, with at most one corrective prompt.
 Each run has a 30-minute wall-clock limit, including permission waits and
@@ -98,9 +108,9 @@ benchmark comparison, not to select a winner.
 ### A. Preconditions and task approval
 
 1. Complete the progress report and confirm the user wants to begin the pilot.
-   Record the applicable OpenCode, Node, Docker, dependency-lockfile and
-   operating-system versions, and the five model IDs. A model listing is not
-   evidence that it can be invoked.
+   Record the applicable OpenCode, Node, Docker (if used), dependency-lockfile
+   and operating-system versions, and the five model IDs. A model listing is
+   not evidence that it can be invoked.
 2. Before any model call, obtain explicit user approval for the calls.
 3. Host invokes PM to draft the task and one shared Issue, including applicable
    existing SRS IDs, explicit scope, observable acceptance criteria, and
@@ -123,33 +133,44 @@ benchmark comparison, not to select a winner.
 
 ### B. Isolation and invocation readiness
 
-1. Prepare five separate fresh checkouts at the frozen commit, each with its
-   own Git metadata, dependencies, SQLite database, uploads and equivalent
-   disposable fixtures. Do not use the working database or uploads. Record
-   fixture provenance and compare hashes or equivalent deterministic contents.
-   A Git worktree alone is not an isolation boundary.
-2. Use a separate Docker container per candidate, with only that checkout
-   mounted. Do not mount the host home, working repository, other candidates,
-   Docker socket, shared OpenCode server/state, or Host-only identity mapping.
-   Use separate OpenCode state and sessions per container. Freeze equivalent
-   permissions, dependency versions, network policy and tool availability.
-   Candidate branch names and labels must be neutral.
-3. Before any model call in a candidate container, document and approve a concrete network and
-   authentication design that permits the required provider access while
-   preventing candidates from reading other workspaces, Host records, and
-   credentials. Do not put credentials in prompts, source, logs, images, or
-   review bundles. Mounting the host credential store into a candidate container
-   does not meet this requirement. The repository currently has no verified
-   credential broker or network-enabled container setup: if the design cannot
-   be implemented and verified, stop; do not weaken isolation.
-4. Check container mounts, processes, network access, and access attempts to
-   other candidates and working data using non-sensitive sentinel files.
-   Verify the restrictions again with the actual network-enabled invocation.
-   Keep commands and outcomes as evidence; an inability to prove the boundary
-   is a blocker, not a pass.
-5. In each container, configure the `coding` subagent's model explicitly to
-   the assigned provider/model ID in that container's OpenCode configuration,
-   for example in its private `~/.config/opencode/opencode.json`:
+1. Prepare five separate workspaces from the exact frozen base commit, using
+   separate Git worktrees or clean copies. Give each workspace its own SQLite
+   database copy and uploads folder, initialized from the same approved seed
+   and fixtures. Never read from, copy over, or modify the working database or
+   uploads. Do not use user-provided snapshots. Record the seed and fixture
+   provenance and initialization commands. Hash comparisons are not required.
+   Confirm each workspace is clean at the frozen commit and that its
+   database, uploads, and other mutable application state are not shared with
+   another active candidate.
+2. Use a separate OpenCode state/configuration and session for each candidate;
+   do not share mutable session state across active runs. Keep permissions,
+   dependency versions, tool availability, instructions, and fixture contents
+   equivalent. Candidate branches and labels must be neutral. Worktrees are
+   acceptable, but record that they share repository object/ref metadata; use
+   clean copies if that shared metadata would affect a run.
+3. Docker containers and credential brokers are optional and may be omitted
+   as a documented scope/risk trade-off. If containers are used, keep
+   candidate data and OpenCode state separate and do not expose the host
+   credential store or another candidate's state. No container, bind-mount,
+   sentinel, or Docker Desktop path proof is a general readiness gate.
+4. Do not put credentials in prompts, source, logs, or exported bundles. When
+   no broker is available, the Host may use its existing OpenCode
+   authentication for local Host-invoked child sessions. Do not copy raw
+   credentials into a workspace or expose them through Coding tools. Record
+   that network and OS-level boundary verification is unverified when it has
+   not been tested; this is a limitation to report, not a hard stop. Any
+   observed credential disclosure or cross-candidate mutable-state sharing
+   remains a stop-and-investigate event.
+5. Before runs, perform and record a lightweight sanity check of each
+   workspace's path and working directory, separate database and uploads
+   locations, and non-sensitive fixture presence. If containers are used,
+   note their working directory and relevant mounts; no sentinel or
+   mount-integrity proof is required. Do not compare fixture hashes or inspect
+   or print secrets or working data. Keep a brief command/result note in the
+   setup record. Lack of a verified network or OS boundary is recorded as a
+   limitation, not represented as a successful isolation test or a hard stop.
+6. In each candidate's private OpenCode configuration, set the `coding`
+   subagent's model explicitly to its assigned provider/model ID, for example:
 
    ```json
    {
@@ -159,35 +180,37 @@ benchmark comparison, not to select a winner.
    }
    ```
 
-   Keep the Coding system instructions and all other settings identical, and
-   inspect `opencode debug agents` and record the effective configuration and
-   its hash, because higher-precedence configuration may override it. Do not commit the
-   per-container override to the candidate branch. OpenCode documents that a
-   subagent uses its configured model, or inherits the parent model if none is
-   configured; selecting a model for Host alone is not proof of Coding's model.
-   The `quality` subagent is configured separately. Launch through Host as
-   child sessions, not `opencode run --agent coding` as a new primary session.
-   A corrective prompt may resume the verified existing Coding child session
-   directly; verify its parent, agent and preserved message history
-   before treating it as the same run. See
-   the OpenCode [agent model documentation](https://opencode.ai/docs/agents/#model).
-6. In separate preflight sessions, verify account access and inspect actual
-   child-session provider/model metadata for each assigned Coding model and
-   the fixed Quality evaluator in their respective isolated workflows. Record
-   parent and child session IDs and evidence before candidate runs. If access
-   or actual selection cannot be verified, mark the preflight blocked or
-   unknown and do not start the runs. Restrict access to exported transcripts
-   and sanitize them before sharing.
+   Keep Coding instructions and all other settings identical, inspect
+   `opencode debug agents` once in each candidate's isolated configuration, and
+   record the effective agent/model configuration. A configuration hash may
+   be retained as optional audit metadata, not as a readiness comparison. Do
+   not commit local overrides to candidate branches. Selecting a model for Host alone
+   does not verify the Coding model. Configure Quality separately with the
+   fixed evaluator model and inspect its effective configuration with
+   `opencode debug agents` as well. Launch through Host as child sessions, not
+   `opencode run --agent coding` as a new primary session. A corrective prompt
+   may resume the verified existing Coding child session directly; confirm its
+   parent, agent, and preserved message history before treating it as the same
+   run. See the OpenCode [agent model documentation](https://opencode.ai/docs/agents/#model).
+7. In separate preflight sessions, confirm account access and actual
+   child-session provider/model selection for every assigned Coding model and
+   the fixed Quality evaluator. Record parent and child session IDs, observed
+   model metadata, and a brief result. Restrict raw transcripts and redact
+   them before export or sharing. If access or actual selection cannot be
+   verified for a model, mark that preflight blocked or unknown and do not
+   start its run or review.
 
 ### C. Execute each candidate
 
 After all preconditions pass, Host runs the candidates:
 
-1. Confirm the checkout is clean, at the frozen base, and isolated; assign
-   `benchmark/<TASK-ID>/<candidate-id>/<run-id>`. Start a fresh Host session
-   in the container and delegate the same approved task and Coding instructions
-   to `coding`. Record initial prompt and start time. Obtain approval before
-   executing shell commands requested by the agent.
+1. Confirm the workspace is clean, at the frozen base, and has separate
+   mutable data and OpenCode state. Use the neutral branch pattern
+   `benchmark/<TASK-ID>/<candidate-id>/<run-id>` (the existing pattern).
+   Start a fresh Host session for that workspace (a container is optional)
+   and delegate the same approved task and Coding instructions to `coding`.
+   Record initial prompt and start time. Obtain approval before executing
+   shell commands requested by the agent.
 2. Record the actual child-session model evidence, responses, tool approvals,
    intervention and elapsed time. The clock continues while initial checks
    run and while Host decides whether to request a correction; stop it only
@@ -205,17 +228,23 @@ After all preconditions pass, Host runs the candidates:
    records the commit and verifies there are no uncommitted changes. A missing
    commit or dirty checkout is a failed run, not a reason to discard evidence.
 
-The draft runner stores each new task's runtime under its record root:
+If the draft runner is used, it stores each new task's runtime under its record root:
 `runtime/configs/<candidate-or-quality>/opencode.json`,
 `runtime/agent-overrides/{candidate,quality}`, `runtime/quality-workspace`, and
 `runtime/runs`. Its approved manifest must include the absolute
 `candidate_root`, the full `base_commit`, `run_ids`, the SHA-256 of
 `private/candidate-model-map.json` as `candidate_map_sha256`, the approved
 `quality_evaluator` model ID, and the 30-minute and one-correction limits.
-The historical pilot retains its original model. Build and independently review
-a new snapshot against that task's draft manifest before freezing and
-approving it; the pilot-only
-review exception does not apply. Freeze `candidate_order` and an
+For other host workflows, record the equivalent per-candidate configuration and
+state paths and their hashes. The historical pilot retains its original model.
+Build and independently review a new snapshot against that task's draft
+manifest before freezing and approving it; the pilot-only review exception
+does not apply. An owner may approve a named scored-task risk exception only
+after the task manifest and scope are updated, unresolved independent-review
+findings are recorded, and the launch approval explicitly names the exception.
+Such an exception cannot bypass account-access or child-session model
+preflights. It applies only to that task and run record; it must not be reused
+silently for later tasks or candidates. Freeze `candidate_order` and an
 `independent_checks` object with the approved `scope`, support archive path and
 SHA-256, package-lock SHA-256, and per-check timeout. The scope contains
 `allowed_paths` and optional `forbidden_paths` and `forbidden_deletions`.
@@ -356,11 +385,12 @@ Host writes and maintains these records:
   approved. `task/approvals.json` records the approval decision, time and
   evidence reference for the task, Issue content and model calls.
 - `setup/environment.json` and `isolation.json`: respectively, versions and
-  fixture provenance; and isolation design, verification commands, outcomes
-  and evidence.
+  fixture provenance; and workspace, database, uploads, OpenCode state/session
+  separation, sanity-check commands and outcomes, optional container details
+  if used, and network/OS-boundary evidence or limitations.
 - `private/candidate-model-map.json`: Host-only mapping from each neutral
   candidate and run to the assigned provider/model. Never include it in a
-  review bundle or mount it into candidate or review containers.
+  review bundle or candidate workspace.
 - `runs/.../result.json`: candidate and run IDs, task and base references,
   branch and final commit if present, start/end timestamps, final status,
   initial and final acceptance outcomes, correction count, interventions,
@@ -393,10 +423,11 @@ Host writes and maintains these records:
   produce a final benchmark winner or aggregate. Retain the report even if
   the pilot stops early.
 
-Create the record root with owner-only access and keep it outside all candidate
-and review container mounts. For review, copy only the current sanitized bundle
-into a separate review environment; do not expose sibling bundles, run records,
-or the model mapping. Verify anonymization before copying. The working
+Create the record root with owner-only access and keep it outside candidate
+and review workspaces. If optional containers are used, do not mount the
+record root into them. For review, copy only the current sanitized bundle into
+a separate review environment; do not expose sibling bundles, run records, or
+the model mapping. Verify anonymization before copying. The working
 repository's `.gitignore` excludes this directory: records must not be
 staged, committed, pushed, or published without explicit user approval and a
 privacy review. Local storage alone is not a
@@ -415,17 +446,23 @@ saved. Do not put pilot-generated records in candidate checkouts.
 ### E. Outcome and failure handling
 
 The pilot passes only if the required Coding and Quality model preflight
-verification succeeded; isolation remained verified with network access; all
-five candidate runs, applicable checks, blind reviews and evaluations were
-completed and recorded; and
-the required records are complete and traceable. A verified task or check
-failure is a failed candidate result, not by itself a failed evaluation; apply
-the scorecard's mandatory-failure rule. Record deviations explicitly.
-Do not treat an unrun check as evidence of success.
+verification succeeded; five distinct workspaces, databases, uploads folders,
+and OpenCode sessions were maintained; all five candidate runs, applicable
+checks, blind reviews and evaluations were completed and recorded; and the
+required records are complete and traceable. Record unverified network or
+OS-level boundaries as limitations; they are not hard-stop gates under this
+protocol. A verified task or check failure is a failed candidate result, not
+by itself a failed evaluation; apply the scorecard's mandatory-failure rule.
+Record deviations explicitly. Do not treat an unrun check as evidence of
+success.
 
-If infrastructure, billing, authentication, isolation, or
-evidence is unavailable, stop and record the pilot as `blocked` or `unknown`
-with the reason; do not attribute an infrastructure failure to a model.
+If account access, actual model selection, workspace/data separation,
+credential handling, billing, or required evidence is unavailable, stop the
+affected run or review and record it as `blocked` or `unknown` with the reason;
+do not attribute an infrastructure failure to a model. Unverified network or
+OS-level boundary controls alone are documented limitations, not stop
+conditions, provided credentials remain protected and candidate mutable state
+is not shared.
 Record a verified task/check failure or timeout as a failed pilot run and
 retain its evidence. Continue evaluation when the environment and evidence
 remain safe and sufficient; otherwise stop for user review. Do not retry,

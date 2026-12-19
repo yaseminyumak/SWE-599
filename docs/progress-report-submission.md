@@ -257,9 +257,33 @@ in this progress report.
 ### 5.1. Challenges
 
 Equivalent execution conditions remain an important methodological challenge.
-Network-enabled candidate isolation and credential handling remain to be
-verified. Candidate creation, evidence collection, anonymization, and reporting
-remain methodological challenges.
+At the November 21 submission date, network-enabled candidate isolation and
+credential handling were open issues. That planned readiness approach was
+superseded by the December 19 protocol update below. Candidate creation,
+evidence collection, anonymization, and reporting remain methodological
+challenges.
+
+### Post-submission protocol update — December 19, 2026
+
+The current readiness procedure uses five separate workspaces from the frozen
+base, prepared as independent Git worktrees or clean copies. Each workspace
+has its own SQLite database and `uploads` folder initialized from the same
+approved seed and fixtures; the working database and uploads must not be
+accessed, copied over, or modified. Docker containers and credential brokers
+are optional. No Docker, broker, mount/sentinel proof, or fixture-hash
+comparison is a launch requirement. Perform a lightweight check of workspace
+path, working directory, database/uploads locations, and non-sensitive fixture
+presence. Network and OS-boundary verification remains a documented
+limitation, not a launch gate.
+
+Candidate labels remain neutral and run branches use
+`benchmark/<TASK-ID>/<candidate-id>/<run-id>`. Configure the Coding model
+explicitly, verify the effective agents with `opencode debug agents`, and
+launch Coding and Quality through Host child sessions. Verify account access
+and actual child-session model selection in separate preflights; record parent
+and child session IDs and observed model metadata. Keep credentials out of
+prompts, source, logs, and exports; inspect and redact transcripts and logs
+before retaining or sharing them.
 
 Several application limitations remain. Craft-interest selection and
 saved-project functionality are not yet implemented. Public profiles and the

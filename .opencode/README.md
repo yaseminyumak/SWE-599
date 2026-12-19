@@ -81,9 +81,10 @@ submission deadline is December 20, 2026, 23:59; the in-person poster
 presentation and demo are December 21, 2026, 19:00. The original November
 pilot and benchmark windows are superseded. The compressed working schedule is:
 
-- **December 5–6:** Approve the pilot task and Issue; complete network-enabled
-  isolation, model, and check preflight.
-- **December 7–8:** Run and evaluate the pilot, only if all readiness gates pass.
+- **December 5–6:** Approve the pilot task and Issue; prepare local workspaces
+  and complete account/model child-session preflights.
+- **December 7–8:** Run and evaluate the pilot after required task and model
+  preflights; document any unverified network/OS boundaries as limitations.
 - **December 9:** Approve and freeze the scored task set, Issues, baselines,
   acceptance criteria, and run limits.
 - **December 9–11:** Run the approved scored benchmark and collect reviews and
@@ -96,8 +97,10 @@ These compressed target dates are historical planning targets, not claims of
 readiness or completion. TASK-0001 is the only scored task with an approved
 specification and shared Issue; the broader proposed-topic backlog is not an
 approved multi-task set. The TASK-0001 manifest records its frozen scope and
-remaining preflights. Do not infer that the whole backlog is approved or that
-freezing the manifest means the run is ready to start.
+recorded run status. Candidate-a completed with verification blockers; the
+remaining candidate runs and Quality reviews have not started. Do not infer
+that the whole backlog is approved or that freezing a manifest means a run is
+ready to start.
 
 ## Preparation
 
@@ -111,22 +114,32 @@ Before the pilot:
       them before scored runs.
 - [ ] Record the selected model IDs. Before pilot and scored runs, verify
       account access and actual child-session selection for each Coding model
-      and the fixed Quality evaluator in their isolated workflows; record the
-      preflight evidence.
-- [ ] Prepare equivalent isolated candidate workspaces, databases, uploads,
-      fixtures, permissions, and dependencies from the same recorded base.
-      Worktrees alone do not prevent access to other candidates' files; prepare
-      and document filesystem restrictions. In the pilot, verify that the
-      network-enabled model invocation does not expose other candidates,
-      working data, or credentials. If isolation cannot be verified, do not
-      treat the result as a controlled comparison.
+      and the fixed Quality evaluator. Set the Coding model explicitly in each
+      isolated config and set the fixed Quality model in its separate profile.
+      Verify effective Coding and Quality agents with `opencode debug agents`,
+      launch through Host as child sessions, and record parent/child session
+      IDs, observed models, and preflight outcomes.
+- [ ] Prepare five separate workspaces from the frozen base using Git
+      worktrees or clean copies. Give each its own SQLite database and
+      `data/uploads/` folder initialized from the same approved seed and
+      fixtures. Never access or modify the working database or uploads. Keep
+      mutable state, permissions, dependencies, tools, and instructions
+      equivalent across candidates. Perform a lightweight check of workspace
+      path, working directory, data locations, and non-sensitive fixture
+      presence; hash comparisons are not required.
+- [ ] Keep candidate labels neutral and use
+      `benchmark/<TASK-ID>/<candidate-id>/<run-id>` for run branches. Docker
+      containers and credential brokers are optional. Network/OS boundary
+      verification is a documented limitation, not a launch gate.
 - [ ] Verify the same build, lint, and applicable test or smoke-test commands,
       and decide how their outputs and exit codes will be saved.
 - [ ] Prepare the pilot procedure and record-collection process. During the
       pilot, PM drafts the disposable task and Issue for user approval.
-      After preparation and approval, use the pilot to exercise network-enabled
-      isolation, checks, review flow, and records. Do not count pilot results
-      as benchmark results.
+      After preparation and approval, use the pilot to exercise workspace
+      setup, invocation, checks, review flow, and records. Keep credentials out
+      of prompts, source, logs, and exports; inspect and redact transcripts
+      before retaining or sharing them. Do not count pilot results as benchmark
+      results.
 
 Document pilot outcomes and scores; exclude pilot results from the
 final benchmark comparison. The submission and presentation deadlines above
@@ -157,8 +170,10 @@ they do not contain or derive from user-provided snapshots.
    input/output budgets before any scored run. If task requirements change,
    update the Issue and obtain approval; all affected candidates must receive
    the same revision.
-4. Prepare an isolated checkout for each run from the same base commit. Give
-   Coding a neutral candidate ID, unique run ID, and branch name:
+4. Prepare a separate worktree or clean checkout for each run from the same
+   base commit, with its own SQLite database and `data/uploads/` folder seeded
+   from the same approved fixtures. Do not use the working database or uploads.
+   Give Coding a neutral candidate ID, unique run ID, and branch name:
    `benchmark/<TASK-ID>/<candidate-id>/<run-id>` (for example,
    `benchmark/TASK-0001/candidate-a/run-01`).
 5. Coding verifies the checkout is clean and at the recorded base commit,
@@ -303,41 +318,19 @@ records or review materials.
 
 ### Local data and candidate runs
 
-Git worktrees do not automatically isolate external resources or ignored files.
-For this project, each candidate needs its own SQLite database and
-`data/uploads/` directory, with equivalent test fixtures. Do not point candidate
-worktrees at the working database or upload directory. Set up dependencies,
-environment variables, and fixtures equivalently without copying credentials
-or committing local environment files.
+Use separate Git worktrees or clean copies for the five candidates. Initialize
+each workspace's SQLite database and `data/uploads/` from the same approved,
+non-sensitive seed and fixtures. Keep these paths distinct from the working
+database/uploads and from every other active candidate. Keep dependencies,
+permissions, tools, and instructions equivalent, and do not copy credentials
+or commit local environment files.
 
-#### Local Docker preparation
-
-On November 18, 2026, five independent local checkouts were prepared from commit
-`e5b88dc6f65ceecbe1845e02dd3c848af209e3f5`, each with its own copied
-dependencies, SQLite database, and demo uploads. Their seeded databases had
-identical hashes and contained 20 example users and projects. The database and
-uploads are demo fixtures, not copies of the working application data.
-
-The following opens a disposable, network-disabled container for one checkout.
-Replace the placeholder with that candidate's absolute checkout path:
-
-```bash
-docker run --rm -it --network none \
-  --mount "type=bind,src=/absolute/path/to/candidate-a,dst=/workspace" \
-  --workdir /workspace --env DATABASE_URL=file:./dev.db \
-  node:24.22.0-bookworm@sha256:925de64a85319052d6971ae81ef2417da956e8a3a2c4a0fac732327970f017f5 \
-  bash
-```
-
-In this network-disabled configuration, each checkout was tested separately:
-the other candidate paths, working project path, and Docker socket were not
-visible, and a file created in candidate A did not appear in the others. Do not
-mount the host home, Docker socket, other candidates, or working application
-data into candidate containers.
-
-Before an actual task, recreate or refresh candidates from its approved base
-commit with equivalent fixtures; the commit above is only the preparation
-snapshot.
+Docker containers and credential brokers may be used, but are not required.
+No container, bind-mount, sentinel, or fixture-hash comparison proof is a
+readiness gate. Record a brief path/working-directory and fixture-presence
+sanity check. If network or OS-level isolation has not been verified, report
+that limitation without treating it as a pass or a launch blocker. Protect
+credentials regardless of the chosen workflow.
 
 ## Sonar analysis
 

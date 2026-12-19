@@ -12,14 +12,23 @@ For setup, workflow details, and current limitations, consult
 - Do not compare candidates unless they received the same approved task text,
   acceptance criteria, repository state, and equivalent tool permissions.
 - Record the exact base commit for every candidate and every task.
-- Each candidate must use an isolated Git worktree or isolated checkout.
+- Each candidate must use a separate Git worktree or clean checkout from the
+  same frozen base. Give each its own SQLite database and `data/uploads/`
+  folder initialized from the same approved seed and fixtures. Never access or
+  modify the working database or uploads, and do not share mutable candidate
+  state.
+- Docker containers and credential brokers are optional. No container,
+  mount/sentinel proof, or fixture-hash comparison is a readiness gate. Before
+  a run, perform a lightweight check of workspace path, working directory,
+  database/uploads locations, and non-sensitive fixture presence.
 - Never let coding candidates read another candidate's branch, diff, logs,
   review, or result.
-- For scored runs, network-isolation verification during an actual provider
-  call is not a launch gate. Record unverified boundaries and residual risks;
-  never report them as passed or claim full control on that dimension. This
-  does not permit exposing host credentials, mounting the host credential
-  store, or sharing candidate data.
+- For pilot and scored runs, network/OS-boundary verification during an actual
+  provider call is not a launch gate. Record unverified boundaries and residual
+  risks; never report them as passed or claim full control on that dimension.
+  Host may use existing authentication for local Host-invoked child sessions
+  when no broker is used. Do not copy or expose credentials, mount the host
+  credential store into optional containers, or share candidate data.
 - Do not use user-provided snapshots, including screenshots or data snapshots,
   at any benchmark stage. If snapshot provenance is unknown, do not use it;
   obtain independent evidence instead. Snapshots generated independently by
@@ -31,8 +40,13 @@ For setup, workflow details, and current limitations, consult
   prompt and a 30-minute wall-clock limit per run.
 - Before pilot and scored runs, verify account access and actual child-session
   model selection for each Coding model and the fixed Quality evaluator in
-  their respective workflows. Record the evidence; if verification fails,
-  mark the preflight blocked or unknown and do not start the affected runs.
+  separate Host-invoked child sessions. Explicitly configure each Coding
+  model and the fixed Quality model in its separate profile, then verify both
+  with `opencode debug agents`. Record parent/child session IDs, observed
+  models, and preflight evidence; if verification fails, mark the preflight
+  blocked or unknown and do not start the affected runs.
+- Keep credentials out of prompts, source, logs, and exports. Inspect and
+  redact transcripts and logs before retaining or sharing them.
 - Complete and record evaluation of all five candidates. Include verified
   failures as failures; record infrastructure-blocked or insufficiently
   evidenced outcomes as `blocked` or `unknown`.

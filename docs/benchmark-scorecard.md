@@ -27,6 +27,13 @@ record these limits before starting, as specified in
 Approval of this method does not itself approve the SRS baseline or individual
 tasks.
 
+Workspace and invocation readiness follow the
+[project protocol](benchmark-protocol.md#b-isolation-and-invocation-readiness):
+use separate workspaces, databases, and uploads; Docker and credential brokers
+are optional. No mount/sentinel proof or fixture-hash comparison is a scoring
+or launch gate. Keep candidate labels neutral and use
+`benchmark/<TASK-ID>/<candidate-id>/<run-id>` for run branches.
+
 ## One run: 100 points
 
 | Component | Maximum | Conversion |
@@ -197,7 +204,7 @@ score winner and user selection explicitly.
 | Task / SRS IDs / specification version | |
 | GitHub Issue number / URL | |
 | Candidate label / run ID / base commit | |
-| Candidate run branch / PR URL (if published) | |
+| Candidate run branch (`benchmark/<TASK-ID>/<candidate-id>/<run-id>`) / PR URL (if published) | |
 | Quality evaluator model / prompt / rubric version | |
 | Human Quality audit | Not required; record if independently performed |
 | AI Quality findings / evidence reference | |
