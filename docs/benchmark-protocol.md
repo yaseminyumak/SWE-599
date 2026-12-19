@@ -18,6 +18,11 @@ in any benchmark stage or as evidence. If a snapshot's provenance is unknown,
 do not use it; obtain independent evidence or record the affected result as
 unknown. Independently generated snapshots remain permitted when they do not
 contain or derive from user-provided snapshots.
+Candidate workspaces must also exclude all benchmark evidence from different
+tasks and historical pilots, including prompts, implementations, branches,
+diffs, logs, reviews, scores, diagnostics, and fixtures. Prior-task exposure is
+cross-task contamination and an infrastructure failure, not a candidate
+model failure.
 
 Candidates may run in parallel with isolation and equivalent resource
 allocations. Record the allocations and any observed contention; disclose
@@ -142,6 +147,20 @@ benchmark comparison, not to select a winner.
    Confirm each workspace is clean at the frozen commit and that its
    database, uploads, and other mutable application state are not shared with
    another active candidate.
+   Candidate workspaces must not contain or expose benchmark records, prompts,
+   diffs, reviews, scores, diagnostics, fixtures, or other task evidence from a
+   different task or historical pilot. In particular, `.benchmark/pilot/`,
+   prior `.benchmark/experiments/`, and any other task-specific benchmark
+   history must be excluded from every candidate copy. If the frozen base
+   commit contains such records, use clean copies and copy only the approved
+   application source, rather than a Git worktree that inherits those files.
+   Git worktrees are otherwise acceptable only when the frozen checkout has no
+   cross-task benchmark records or an equivalent verified exclusion prevents
+   candidate access. Record the exclusion method and verify that each candidate
+   workspace has no prior-task or other-candidate benchmark records before
+   launch. Seeing a different task's information is infrastructure
+   contamination; it is not evidence of, and must not be scored as, a Coding
+   candidate failure.
 2. Use a separate OpenCode state/configuration and session for each candidate;
    do not share mutable session state across active runs. Keep permissions,
    dependency versions, tool availability, instructions, and fixture contents
@@ -169,6 +188,10 @@ benchmark comparison, not to select a winner.
    or print secrets or working data. Keep a brief command/result note in the
    setup record. Lack of a verified network or OS boundary is recorded as a
    limitation, not represented as a successful isolation test or a hard stop.
+   Independently verify that `.benchmark/pilot/`, prior
+   `.benchmark/experiments/`, and any other different-task benchmark evidence
+   are absent. A candidate workspace that inherits such data must be rebuilt
+   as a clean copy before launch.
 6. In each candidate's private OpenCode configuration, set the `coding`
    subagent's model explicitly to its assigned provider/model ID, for example:
 

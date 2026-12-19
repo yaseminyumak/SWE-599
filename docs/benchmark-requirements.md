@@ -1,11 +1,12 @@
 # Benchmark Requirements and Protocol
 
-**Document Version:** 1.8<br>
+**Document Version:** 1.9<br>
 **Date:** December 20, 2026<br>
 **Revision:** Clarified the shared Issue as the task approval and scope gate;
-removed the separate approved-manifest requirement.<br>
-**Status:** Five benchmark task scopes selected. Shared task Issues, candidate
-runs, and Quality reviews are not recorded.
+removed the separate approved-manifest requirement; prohibited candidate
+exposure to benchmark evidence from different tasks or historical pilots.<br>
+**Status:** Revised for cross-task workspace isolation. TASK-0001 shared Issue
+and run records are outside this requirements revision's selection scope.
 
 ## 1. Purpose and Scope
 
@@ -92,6 +93,16 @@ product requirements.
   report references, counts for blocker/high/medium/low, and calculated
   Sonar deduction where available. Keep credentials and identifying review
   metadata out of shared evidence.
+- **BR-NFR-11 — Cross-Task Workspace Isolation:** Candidate workspaces shall
+  contain no benchmark prompts, diffs, logs, reviews, scores, diagnostics,
+  fixtures, or result records belonging to another task or historical pilot.
+  Exclude `.benchmark/pilot/`, prior `.benchmark/experiments/`, and any other
+  task-specific benchmark history before launch. If the frozen base commit
+  contains those records, use clean copies that exclude them rather than
+  ordinary Git worktrees. Verify the exclusion and record the method. Exposure
+  to different-task or historical benchmark information is contamination and
+  an infrastructure issue; it shall be recorded as `blocked` or `unknown`, not
+  as a model failure.
 
 ### 2.1 Pilot Task: Comment Character Counter
 

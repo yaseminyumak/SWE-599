@@ -153,6 +153,13 @@ contention; disclose conditions that compromise comparability.
 
 Candidate instructions must not include another candidate's implementation,
 branch, diff, logs, review, or score.
+Candidate workspaces must not contain different-task or historical benchmark
+records, including `.benchmark/pilot/`, prior `.benchmark/experiments/`, and
+other task-specific prompts, diffs, logs, reviews, scores, diagnostics, or
+fixtures. If the frozen base contains them, use clean copies that exclude the
+records rather than ordinary worktrees and verify the exclusion before launch.
+Cross-task exposure is contamination; stop and record the affected run as
+`blocked` or `unknown`, not as a model failure.
 
 After Coding runs finish, keep branches unpublished and continue to
 deterministic evaluation and blind review in section 5.

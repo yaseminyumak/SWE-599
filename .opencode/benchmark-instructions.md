@@ -23,6 +23,13 @@ For setup, workflow details, and current limitations, consult
   database/uploads locations, and non-sensitive fixture presence.
 - Never let coding candidates read another candidate's branch, diff, logs,
   review, or result.
+- Never place different-task or historical benchmark evidence in a Coding
+  workspace. Exclude `.benchmark/pilot/`, prior `.benchmark/experiments/`, and
+  all other task-specific benchmark prompts, diffs, logs, reviews, scores,
+  diagnostics, and fixtures. If a frozen Git base contains these records, use
+  clean copies that exclude them instead of an inherited worktree; verify the
+  exclusion before launch. Cross-task exposure is infrastructure contamination,
+  not a model failure, and affected runs shall be `blocked` or `unknown`.
 - For pilot and scored runs, network/OS-boundary verification during an actual
   provider call is not a launch gate. Record unverified boundaries and residual
   risks; never report them as passed or claim full control on that dimension.
