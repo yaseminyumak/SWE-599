@@ -55,8 +55,9 @@ clarification instead of inventing an ID.
 
 For each ready-to-review task, prepare a proposed GitHub Issue title and
 complete Issue body containing the task specification, SRS IDs, scope, and
-acceptance criteria. After the user approves the task and exact Issue content,
-Host delegates Issue creation to PM. With shell
+acceptance criteria. Propose task-specific checks for the acceptance criteria
+in the readable task and Issue body. After the user approves the task, checks,
+and exact Issue content, Host delegates Issue creation to PM. With shell
 permission approved, create one shared Issue using `gh issue create`, then
 return its number and URL to Host. Do not create an Issue before approval or
 one per candidate. On failure report the error; do not silently retry or

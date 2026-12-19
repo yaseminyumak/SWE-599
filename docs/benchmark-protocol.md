@@ -8,6 +8,16 @@ permissions, tools, fixtures and checks. Follow the
 [benchmark requirements](benchmark-requirements.md) and
 [scorecard](benchmark-scorecard.md).
 
+Candidates may run in parallel with isolation and equivalent resource
+allocations. Record the allocations and any observed contention; disclose
+conditions that compromise comparability.
+
+Before pilot and scored runs, verify account access and actual child-session
+provider/model selection for each assigned Coding model and the fixed Quality
+evaluator in their respective isolated workflows. Use separate preflight
+sessions, record the evidence, and mark unavailable or inconsistent results
+as blocked or unknown; do not start the runs until verification succeeds.
+
 Plan one Coding run per model per task, with at most one corrective prompt.
 Each run has a 30-minute wall-clock limit, including permission waits and
 initial checks. Time scoring compares recorded Coding durations within each
@@ -74,9 +84,10 @@ benchmark comparison, not to select a winner.
 2. Before any model call, obtain explicit user approval for the calls.
 3. Host invokes PM to draft the task and one shared Issue, including applicable
    existing SRS IDs, explicit scope, observable acceptance criteria, and
-   task-specific independent verification. PM asks the user through Host about
-   material ambiguities; do not infer an answer. Preserve the existing
-   comment-submission behavior. PM does not implement the task.
+   task-specific checks. PM asks the user through Host about material
+   ambiguities; do not infer an answer.
+   Preserve the existing comment-submission behavior. PM does not implement
+   the task.
 4. The user approves the final task, checks, and Issue title and body. Only
    then does PM, with shell permission approved, create the single Issue using
    `gh issue create` and return its number and URL to Host. On failure, record
@@ -137,18 +148,16 @@ benchmark comparison, not to select a winner.
    The `quality` subagent is configured separately. Launch through Host as
    child sessions, not `opencode run --agent coding` as a new primary session.
    A corrective prompt may resume the verified existing Coding child session
-   directly; verify its parent, agent, model and preserved message history
+   directly; verify its parent, agent and preserved message history
    before treating it as the same run. See
    the OpenCode [agent model documentation](https://opencode.ai/docs/agents/#model).
-6. During the pilot, record the parent and child session IDs and inspect actual
-   child-session message metadata for provider and model ID. Use
-   `opencode session export <session-id>` where supported and inspect the
-   relevant child session separately if the parent export does not contain its
-   messages. Treat configuration, an agent's self-report, and model listings as
-   insufficient proof of actual model use. If metadata is absent, inconsistent,
-   or exposes sensitive content that cannot be safely retained, stop and record
-   `unknown`. Do not substitute a model. Exported transcripts may contain
-   sensitive data: restrict access and sanitize before sharing.
+6. In separate preflight sessions, verify account access and inspect actual
+   child-session provider/model metadata for each assigned Coding model and
+   the fixed Quality evaluator in their respective isolated workflows. Record
+   parent and child session IDs and evidence before candidate runs. If access
+   or actual selection cannot be verified, mark the preflight blocked or
+   unknown and do not start the runs. Restrict access to exported transcripts
+   and sanitize them before sharing.
 
 ### C. Execute each candidate
 
@@ -170,8 +179,8 @@ After all preconditions pass, Host runs the candidates:
    implementation.
 3. When time expires, stop the specific active session/process using the
    available supported control, preserve partial output, and record a timeout.
-   Verify it has stopped before another candidate runs. If cancellation cannot
-   be verified, stop the entire pilot. Do not restart or automatically retry.
+   Verify it has stopped. If cancellation cannot be verified, stop the entire
+   pilot. Do not restart or automatically retry.
 4. Coding commits its result locally on its assigned neutral branch. Host
    records the commit and verifies there are no uncommitted changes. A missing
    commit or dirty checkout is a failed run, not a reason to discard evidence.
@@ -210,15 +219,14 @@ Use `start`, optionally `correct`, then `finalize` when the decision to request
 no further correction is made. For a new task, finalization stops the candidate,
 then automatically runs the baseline checks and task-scope check against an
 archive of its committed result, in separate offline containers. These checks
-are outside the Coding timer. The next candidate is blocked until the previous
-checks have records and every check container is confirmed stopped. Preserve
-the private prompt, output and lifecycle records. A timeout stops the affected
-container; if that stop cannot be verified, halt the experiment.
+are outside the Coding timer. Record each check and confirm its container has
+stopped. Preserve the private prompt, output and lifecycle records. A timeout
+stops the affected container; if that stop cannot be verified, halt the
+experiment.
 
 ### D. Checks, review, and evidence
 
-Run the same independent checks against each frozen candidate result,
-immediately after its Coding run and before the next candidate starts. Initial
+Run the same independent checks against each frozen candidate result. Initial
 checks may also run during the timed candidate session to inform the one
 permitted correction; the final independent checks are outside the Coding
 timer and scorecard elapsed time. Capture command, start/end time, exit
@@ -252,9 +260,8 @@ without changing relevant evidence, mark the review compromised and stop.
 Use a separate review environment containing only the current neutral bundle,
 approved task, instructions and evidence, not any live candidate checkout,
 Git metadata, or Host-only records. Use a fresh Quality child session for each
-bundle with the same prompt and rubric, and verify its actual model from
-child-session metadata. Freeze all five reviews. Record each review's findings
-and reported severities, including an explicit empty list when appropriate.
+bundle with the same prompt and rubric. Freeze all five reviews. Record each
+review's findings and reported severities, including an explicit empty list when appropriate.
 No human finding audit is required; do not describe the findings as verified.
 
 Host then applies the frozen scorecard to each pilot run, using the Quality
@@ -387,23 +394,22 @@ saved. Do not put pilot-generated records in candidate checkouts.
 
 ### E. Outcome and failure handling
 
-The pilot passes only if all five assigned models and the fixed evaluator were
-actually verified in their respective child sessions; isolation remained
-verified with network access; all five candidate runs, applicable checks,
-blind reviews and evaluations were completed and recorded; and
+The pilot passes only if the required Coding and Quality model preflight
+verification succeeded; isolation remained verified with network access; all
+five candidate runs, applicable checks, blind reviews and evaluations were
+completed and recorded; and
 the required records are complete and traceable. A verified task or check
 failure is a failed candidate result, not by itself a failed evaluation; apply
 the scorecard's mandatory-failure rule. Record deviations explicitly.
-Do not treat a model self-report, a configuration file, or an unrun check as
-evidence of success.
+Do not treat an unrun check as evidence of success.
 
-If infrastructure, billing, authentication, model identity, isolation, or
+If infrastructure, billing, authentication, isolation, or
 evidence is unavailable, stop and record the pilot as `blocked` or `unknown`
 with the reason; do not attribute an infrastructure failure to a model.
 Record a verified task/check failure or timeout as a failed pilot run and
 retain its evidence. Continue evaluation when the environment and evidence
 remain safe and sufficient; otherwise stop for user review. Do not retry,
-replace a model, alter the task or extend limits without user approval and a
-documented plan. The final report lists each gate and its evidence and states
+alter the task or extend limits without user approval and a documented plan.
+The final report lists each gate and its evidence and states
 `passed`, `failed`, or `blocked/unknown`. Keep pilot-only scores out of final
 benchmark results. Afterward, ask the user what to do with the Issue and outputs.

@@ -72,9 +72,9 @@ The pilot is separate from the scored tasks. Use it to exercise isolation,
 checks, and the fixed Quality review workflow. The
 [project protocol](benchmark-protocol.md) records the execution procedure,
 checks, pass criteria, and failure handling.
-PM drafts the detailed task and its acceptance checks during the pilot for
-user approval. The protocol is a plan, not evidence that prerequisites or the
-pilot have passed.
+PM drafts the detailed task and acceptance criteria during the pilot for user
+approval. The protocol is a plan, not evidence that prerequisites or the pilot
+have passed.
 
 ### 2.2 Planned Benchmark Task: Follower and Following Lists
 

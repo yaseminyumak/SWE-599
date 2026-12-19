@@ -50,11 +50,12 @@ Delegate task design to `pm`. Give PM the user request and relevant repository
 context. PM must return:
 - a human-readable task specification;
 - a machine-readable JSON task record;
-- a proposed GitHub Issue title and complete body;
+- a proposed GitHub Issue title and complete body, with task-specific
+  acceptance checks.
 
 If PM identifies material ambiguity, ask the user and return the answers to PM.
-Do not proceed until the user approves the task, acceptance criteria, and
-proposed Issue content. Then delegate creation of one shared task Issue to PM
+Do not proceed until the user approves the task, acceptance criteria, checks,
+and proposed Issue content. Then delegate creation of one shared task Issue to PM
 and record the returned number and URL. Do not create a separate Issue for
 each candidate; stop if PM cannot create the approved Issue.
 
@@ -95,15 +96,23 @@ Before launching candidates, record:
 - timeout, token/output budget, and other limits;
 - test, lint, build, and Sonar commands.
 
-If any of these differ between candidates, disclose the difference and mark the
-comparison as not fully controlled. Never silently normalize the results.
+The assigned Coding model is the intended difference between candidates.
+Disclose differences in the other comparison conditions and mark the comparison
+as not fully controlled. Never silently normalize the results.
+
+Before pilot and scored runs, verify account access to each assigned Coding
+model and the fixed Quality evaluator. Use separate preflight child sessions in
+the corresponding isolated workflows and record actual provider/model metadata.
+If access or actual model selection cannot be verified, record the affected
+preflight as blocked or unknown and do not start the runs.
 
 ### 4. Launch isolated coding candidates
 The same `coding` instructions and approved task must be used for each model.
 Only the Coding model varies. Host and PM procedures remain fixed, and Quality
 uses the same fixed evaluator model, prompt, and rubric for every candidate.
 Use the configured `github-copilot/kimi-k3.1-pro` Quality evaluator for every
-candidate review. It is outside the Coding candidate set and uses a different
+scored candidate review; the historical pilot retains its recorded evaluator.
+The scored evaluator is outside the Coding candidate set and uses a different
 model family from the Anthropic, OpenAI, and Google candidates, avoiding direct
 self-review and potentially reducing within-family bias without eliminating
 reviewer judgment bias.
@@ -114,6 +123,10 @@ and assigned branch name in the form
 publication rule in the experiment manifest before scored runs. Coding verifies
 its checkout and creates/commits only its assigned branch. Do not push run
 branches or open PRs while any candidate run is in progress.
+
+Candidates may run in parallel if their isolation and equivalent resource
+allocations are maintained. Record the allocations and any observed resource
+contention; disclose conditions that compromise comparability.
 
 Candidate instructions must not include another candidate's implementation,
 branch, diff, logs, review, or score.

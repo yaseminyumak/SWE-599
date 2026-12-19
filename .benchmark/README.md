@@ -14,3 +14,9 @@ arşivi değildir.
 `.gitignore` bu dosya gruplarını ayrı ayrı dışlar. Yeni kayıtlar eklenmeden
 önce içerikleri ve gizli bilgi riski ayrıca incelenmelidir. Pilot
 eşleştirmesi, yeni görevlerin kör inceleme paketlerine dahil edilmemelidir.
+
+[TASK-0001 hazırlık kaydı](tasks/TASK-0001-preparation.json), 19 Aralık
+2026 itibarıyla güncellenmiş bir taslaktır; eski gözlemleri tarihleriyle
+korur. Önceki bütçe kayıtları tarihsel kanıttır ve güncel yönergelerin yerine
+geçmez. Yeni bir koşudan önce manifest ve hash'ler yeniden doğrulanmalı ve
+gerekli onaylar alınmalıdır.

@@ -1,8 +1,9 @@
 # Benchmark Scorecard
 
-**Version:** 1.5<br>
+**Version:** 1.6<br>
 **Status:** Conversion method approved on November 19, 2026; scoring method and
-execution limits updated on December 6, 2026
+execution limits updated on December 6, 2026; Sonar finding treatment clarified
+on December 19, 2026
 
 Version 1.3 replaces the human finding audit with deductions for every finding
 reported by Quality at its reported severity, by owner decision for the pilot
@@ -11,8 +12,10 @@ this rule to the already frozen pilot is a disclosed retrospective change;
 the original pilot records remain unchanged. Version 1.4 uses Coding duration
 for time scoring. Version 1.5 compares each recorded duration with the fastest
 verified duration in the same task, regardless of acceptance result. Applying
-these changes to the pilot is retrospective. Human preference is not an
-additional score component.
+these changes to the pilot is retrospective. Version 1.6 requires each
+Quality-reported Sonar finding to be counted once in the Quality findings
+component; it does not automatically recalculate historical pilot scores.
+Human preference is not an additional score component.
 
 This is the approved conversion method for the weights in the
 [progress report](progress-report.md#33-weighted-score). Freeze this scorecard's version or
@@ -51,10 +54,12 @@ Record the cause and evidence; do not silently discard any run.
 ### Quality: 0–25
 
 Use the blind Quality review's 0–5 scores for the two dimensions below. Use
-`github-copilot/kimi-k3.1-pro` as the fixed evaluator for scored tasks; its selection rationale and
-access-verification requirement are documented in the
-[evaluation roles](progress-report.md#fixed-quality-evaluator). Keep the review prompt
-and rubric fixed across candidates and record their versions before the
+`github-copilot/kimi-k3.1-pro` as the fixed evaluator for scored tasks; its
+selection rationale is documented in the
+[evaluation roles](progress-report.md#fixed-quality-evaluator). Verify access
+and actual child-session model selection as required by the
+[project protocol](benchmark-protocol.md#project-wide-rules). Keep the review
+prompt and rubric fixed across candidates and record their versions before the
 benchmark; see the
 [evaluation roles](progress-report.md#roles-and-experimental-variables).
 
@@ -72,10 +77,13 @@ considered in a dimension score, so disclose this potential overlap.
 
 ### Quality findings: 0–15
 
-Count every entry in the frozen Quality review's `findings` list once, using
-the severity reported by Quality. This includes non-functional or potential
-issues and findings not established as newly introduced defects. Do not claim
-the findings were independently verified or audited by a human.
+Count every entry in the frozen Quality review's top-level `findings` list once,
+using the severity reported by Quality. Each Sonar finding reported by Quality
+must also appear exactly once in this list; the `sonar.findings` entries are
+supporting evidence and are not deducted separately. This includes
+non-functional or potential issues and findings not established as newly
+introduced defects. Do not claim the findings were independently verified or
+audited by a human.
 
 | Severity | Symbol | Deduction per finding |
 |---|---|---:|

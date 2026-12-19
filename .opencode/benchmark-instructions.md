@@ -19,6 +19,10 @@ For setup, workflow details, and current limitations, consult
   environment variables, dependencies, or test commands between candidates.
 - For every task, plan one Coding run per model, with at most one corrective
   prompt and a 30-minute wall-clock limit per run.
+- Before pilot and scored runs, verify account access and actual child-session
+  model selection for each Coding model and the fixed Quality evaluator in
+  their isolated workflows. Record the evidence; if verification fails, mark
+  the preflight blocked or unknown and do not start the runs.
 - Complete and record evaluation of all five candidates. Include verified
   failures as failures; record infrastructure-blocked or insufficiently
   evidenced outcomes as `blocked` or `unknown`.
@@ -40,10 +44,10 @@ For setup, workflow details, and current limitations, consult
 ## Task lifecycle
 1. Host gathers the project context and the user's requested outcome.
 2. PM drafts one bounded, testable task with applicable SRS IDs, acceptance
-   criteria, and the proposed GitHub Issue title/body. PM must not invent
-   requirement IDs.
-3. The user approves the task specification, acceptance criteria, and Issue
-   content. Host then delegates creation of one GitHub Issue to PM, which uses
+   criteria, task-specific checks, and the proposed GitHub Issue title/body.
+   PM must not invent requirement IDs.
+3. The user approves the task specification, acceptance criteria, checks, and
+   Issue content. Host then delegates creation of one GitHub Issue to PM, which uses
    `gh issue create` with approved shell permission and returns its number and
    URL for the task and experiment records. All candidates share that Issue;
    stop if PM cannot create it.

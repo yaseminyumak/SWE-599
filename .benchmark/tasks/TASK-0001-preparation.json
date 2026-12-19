@@ -2,6 +2,7 @@
   "task_id": "TASK-0001",
   "status": "reset_to_preparation_draft",
   "recorded_at": "2026-12-18",
+  "updated_at": "2026-12-19",
   "owner_execution_request": "On 2026-12-18 the owner requested starting the first candidate. The request does not establish that the isolated runtime, credential broker or experiment manifest is ready.",
   "repository": "yaseminyumak/SWE-599",
   "proposed_base_commit": "df600458d2f9dc45cc468d8d5d4b2807b0d84389",
@@ -21,6 +22,7 @@
   ],
   "quality_evaluator": "github-copilot/kimi-k3.1-pro",
   "model_listing": {
+    "observed_at": "2026-12-18",
     "coding_models": "All five appeared in the local OpenCode model list; listing does not prove access or actual child-session selection.",
     "quality_evaluator": "The original github-copilot/kimi-k3 returned provider.no-route. The owner approved kimi-k3.1-pro on 2026-12-18; a standalone probe returned OK and exported assistant metadata identified github-copilot/kimi-k3.1-pro. The effective local Quality agent configuration also selects it. Neither proves isolated Quality child-session invocation."
   },
@@ -28,28 +30,35 @@
     "runs_per_model": 1,
     "coding_wall_clock_minutes": 30,
     "corrective_prompts_max": 1,
-    "additional_charges_usd": 0,
-    "cost_when_not_attributable": "unknown"
+    "cost_when_not_attributable": "unknown",
+    "execution_mode": "Parallel runs are permitted when isolation and equivalent resource allocations are maintained; record allocations and observed contention."
   },
   "scoring": {
     "scorecard": "docs/benchmark-scorecard.md",
-    "scorecard_version": "1.5",
-    "scorecard_sha256": "91cf11761b60c05c0b09fb346de1cabae0abc7fd1d85dd619b22a44f26cf55ca",
+    "scorecard_version": "1.6",
+    "scorecard_sha256": "240a28d764b3c0589c1e31ec3c7fe20a21d026fe75e1010b5752a0c6ecc1e731",
     "time": "15 times the fastest verified Coding duration divided by the candidate Coding duration, including verified durations regardless of acceptance result; independent checks and UAT are excluded.",
-    "quality_findings": "Deduct every AI-reported finding by its reported severity without a required human audit; findings are not presented as verified defects.",
+    "quality_findings": "Deduct every AI-reported finding by its reported severity without a required human audit. Each Quality-reported Sonar finding appears once in the top-level findings list and is deducted once; findings are not presented as verified defects.",
     "human_selection": "Record separately from the weighted score."
   },
   "current_workspace_input_sha256": {
     "package-lock.json": "04b86b9246f41dbf27d63c5c023cb66890ada927c974f94961a52ed67cbf3b06",
     ".opencode/package-lock.json": "dd1e35615f2b13af2136e177470495dd52d8eecd6ba52be3fa46a457938e5413",
-    ".opencode/agents/host.md": "291dcd0a8352265c7865f5dd2f1b299dc372098831841a38cd4569167abaa689",
+    "opencode.jsonc": "4a199a89adc89ea514588d1729c63f4329c1f2accf2d79d42785bf50bd981633",
+    ".opencode/README.md": "2f13dc60388ee59289e1663e7225499197c8396f2af7697f5fa4f389c16c0339",
+    ".opencode/agents/host.md": "e1b96ed98f24de7523d96a7880054d51be4ab86511e3c01a73094fc06a351697",
+    ".opencode/agents/pm.md": "1db780f91ec6e83ea18b8a27a5e1d7e2b0f645409a6d7489fed2283d7a5ece14",
     ".opencode/agents/coding.md": "879e3eb4847b056f8ddde9255ee6769b7895224facf57129a7e92fc30f2f4c56",
-    ".opencode/agents/quality.md": "06cef70a93bddd2c9b5ae68adf3e81d2f4aaccb706823381160b9357eca8fbff",
-    ".opencode/benchmark-instructions.md": "8d367a1e0e6555009196179610319cc76306406d1f8c223a7a97bc881159cc95",
-    "docs/benchmark-protocol.md": "349d5914c0010e5ade80875a75099f7fe20c057d771bac7e14696f11d9e1e680"
+    ".opencode/agents/quality.md": "990622339ec9a3bc39bf6fbea059b48e55f5337b3706af892ce7864ec727870d",
+    ".opencode/skills/sonar-review/SKILL.md": "b508f2fb698ac11c65600c01fd9c9c7dfdec25b52cb369c98aca4c130abeef43",
+    ".opencode/benchmark-instructions.md": "cd33b71e9d41256ddaf5ecdfa0ee6e42aa0cdea2b029fa0a4c18bfca3520535f",
+    "docs/benchmark-protocol.md": "72bbb2274c3defaf20a9314b7f59fc3ae49af48f48e93b13efe272b90dd5f0df",
+    "docs/benchmark-requirements.md": "ce3e7cd060e5cbc5e7d562c15f444a2320bc6780aceef9998b53f6e96a12ff5b",
+    "docs/benchmark-scorecard.md": "240a28d764b3c0589c1e31ec3c7fe20a21d026fe75e1010b5752a0c6ecc1e731"
   },
-  "input_note": "These hashes describe the current workspace, including uncommitted evaluator changes. Candidate checkouts remain at the base with base-derived scored instruction overlays; the active reset manifest is a draft.",
+  "input_note": "These hashes describe the workspace as of 2026-12-19, including uncommitted instruction and scorecard changes; they are not frozen or approved. The proposed candidate base and existing runtime overlays predate these changes. The manifest has been updated as a draft; confirm the base, regenerate and review the overlays, and recheck all hashes before approval.",
   "environment_observed": {
+    "observed_at": "2026-12-18",
     "os_architecture": "Darwin arm64",
     "node": "v24.22.0",
     "npm": "11.19.1",
@@ -64,8 +73,6 @@
     "npm run lint",
     "node --test tests/*.test.mjs"
   ],
-  "budget_attestation": ".benchmark/setup/budget-owner-attestation-20261218.json",
-  "budget_handling": "The owner reaffirmed the project-wide zero-additional-charge block and requested no repeated questions or progress block on that basis. Accept the owner confirmation unless contrary evidence arises; this is not an independent live verification or a per-run cost measurement.",
   "reset_note": "The owner requested removal of candidate A's previous results and a return to preparation. A Coding invocation had already occurred; the reset does not make the next invocation the first ever or remove the deviation from the one-run plan.",
   "credential_provisioning": {
     "status": "candidate_a_awaiting_owner_volume",
@@ -95,7 +102,7 @@
   "candidate_checkouts": {
     "root": "/Users/yaseminyumak/Projects/SWE-599-benchmark-task-0001",
     "labels": ["candidate-a", "candidate-b", "candidate-c", "candidate-d", "candidate-e"],
-    "status": "Five clean detached clones at the proposed base, each with separate Git metadata and no object alternates. Each has a separate copy of the documented synthetic pilot database, demo uploads and dependencies.",
+    "status": "On 2026-12-18, five clean detached clones were observed at the proposed base, each with separate Git metadata and no object alternates. Each had a separate copy of the documented synthetic pilot database, demo uploads and dependencies. Current state has not been reverified.",
     "fixture_source": ".benchmark/pilot/comment-counter/20261206-135851Z/setup/fixture-run-03.json",
     "database_sha256": "e1049a752351f6dd6bd3fd67c7d04fe2d3732d35e9f3afca3ec0a344bc0d472a",
     "fixture_verification": "All five database hashes match the documented synthetic fixture and have distinct inodes. Recursive content comparisons of dependencies and demo uploads matched the synthetic source. Schema and dependency declarations are unchanged from the pilot base.",
@@ -108,7 +115,7 @@
     "overlay_generator_sha256": "a488d7e14f43a4247fad281ff46b14d7ee2e2a857e206abc199bf69050883c65",
     "safety_tests_sha256": "a7d1326ed5af91bad2d41194324c98aaa03bcfc025a241fc380b7c0943483d55",
     "result": "The timer revision passed focused tests and a synthetic offline provider test; the latest watchdog safety changes received focused independent review.",
-    "limitation": "The revised runner does not establish a numeric Coding duration under the scorecard; the current manifest is unapproved and a new review and approval are required before launch."
+    "limitation": "These results predate the current instruction and scorecard changes. The revised runner does not establish a numeric Coding duration under the scorecard; the current manifest is unapproved and a new review and approval are required before launch."
   },
   "runtime_configuration": {
     "status": "prepared_not_frozen",
@@ -141,7 +148,7 @@
     "directory": ".benchmark/experiments/TASK-0001/runtime/review-draft",
     "input": ".benchmark/experiments/TASK-0001/task/review-input-draft.json",
     "scope_sha256": "d39b9de77ef947f890fb2cfead590fff5ba9824dd96d0d8c3c0ae7852d791790",
-    "note": "The 57-file snapshot passed the builder's model-assignment and secret-pattern scan. An independent preliminary review returned NO-GO: broker limit validation, long-token reflection scanning, a blind-review scan bypass, and no verified pre-call spending control. Local fixes to the first three findings invalidate this snapshot; a new snapshot and independent review are required. No run is approved or launched."
+    "note": "The 57-file snapshot passed the builder's model-assignment and secret-pattern scan. An independent preliminary review returned NO-GO: broker limit validation, long-token reflection scanning, a blind-review scan bypass, and no verified pre-call spending control. The spending-control item is a historical finding, not a current requirement. Local fixes to the first three findings invalidate this snapshot; a new snapshot and independent review are required. No new run is approved by this record."
   },
   "replacement_review_snapshot": {
     "status": "reviewed_no_go_superseded",
@@ -153,15 +160,15 @@
     "status": "independently_reviewed_no_new_regression",
     "directory": ".benchmark/experiments/TASK-0001/runtime/review-draft-4",
     "scope_sha256": "a12201617b24e13dac2d6ca73cb6bc4ed8b4a97edded4d76d4678a6d1e0ece08",
-    "note": "The independent reviewer checked all 64 hashes and found no consequential regression in the mountpoint fix. The real invocation and Quality child-session risks remain open and are not represented as passed. The owner separately reaffirmed the project-wide spending block."
+    "note": "The independent reviewer checked all 64 hashes and found no consequential regression in the mountpoint fix. This review predates the 2026-12-19 updates and does not approve the current draft. The real invocation and Quality child-session risks remain open and are not represented as passed."
   },
   "retry_manifest": {
     "path": ".benchmark/experiments/TASK-0001/manifest.json",
-    "sha256": null,
+    "sha256": "f359418b550390e179b670ccf468e22e6cff085e8b5e426fdc38ae29d3bcf9d1",
     "status": "draft_not_frozen_not_approved",
     "candidate": "candidate-a",
     "run_id": "run-01",
-    "note": "The same candidate-model assignments and task are retained; old candidate results were removed at the owner's request."
+    "note": "The same candidate-model assignments and task are retained; old candidate results were removed at the owner's request. The manifest was updated for scorecard 1.6 and the current rules. Its hash identifies the present local draft, not a frozen or approved manifest. Its runtime overlays remain outdated, and the ignored manifest is not tracked by Git."
   },
   "baseline_check": {
     "command": "node --test tests/*.test.mjs",
@@ -170,6 +177,12 @@
     "limitation": "This is a base-only test, not a candidate run or a task-specific acceptance check."
   },
   "remaining_before_freeze_or_run": [
+    "Confirm the proposed base and regenerate and review candidate and Quality instruction overlays against the current workspace.",
+    "Review the updated draft manifest, recheck all hashes and obtain approval before freezing.",
+    "For parallel execution, verify isolation and equivalent resource allocations, and record allocations and observed contention.",
+    "The existing runner requires candidates to run sequentially; if parallel execution is chosen, update and verify the runner and runtime before using it.",
+    "Verify account access and actual child-session model selection for every assigned Coding model and the fixed Quality evaluator in separate isolated preflight sessions.",
+    "Have PM propose task-specific acceptance checks and obtain user approval before candidate runs.",
     "Obtain an owner-provisioned single-use credential volume for candidate a, run-01.",
     "Resolve the numeric Coding timing limitation, then review and freeze the updated runtime and manifest.",
     "Verify the approved replacement in the actual isolated Quality child session; the standalone probe alone is insufficient.",
@@ -179,5 +192,6 @@
     "Verify actual model selection and invocation evidence as required by the protocol; a model listing is not proof of access."
   ],
   "pilot_exception_note": "Pilot-only isolation and review exceptions do not automatically apply to this scored task.",
-  "current_reset_run_started": false
+  "current_reset_run_started": null,
+  "current_reset_run_status_note": "No new run was recorded at the 2026-12-18 reset; its current status was not reverified during this update."
 }

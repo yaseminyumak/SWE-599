@@ -62,7 +62,10 @@ Sonar configuration. If analysis cannot run, record the reason. For each
 finding, record its type, severity, location, task relevance, code-verification
 status, and whether it is new, pre-existing, or of unknown baseline status.
 Without a baseline comparison, do not label findings as new. Sonar findings
-are evidence, not an automatic accept/reject decision.
+are evidence, not an automatic accept/reject decision. Include each Sonar
+finding you report exactly once in the top-level `findings` list, assigning
+its severity using the Quality severity rubric; do not count the corresponding
+`sonar.findings` entry separately.
 
 ## Deterministic evidence
 The Host/runner's raw test and build results are authoritative for whether a

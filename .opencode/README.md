@@ -108,7 +108,10 @@ Before the pilot:
       most one corrective prompt and a 30-minute wall-clock limit per run.
       Finalize the task-specific run parameters after the pilot and freeze
       them before scored runs.
-- [ ] Record the selected model IDs.
+- [ ] Record the selected model IDs. Before pilot and scored runs, verify
+      account access and actual child-session selection for each Coding model
+      and the fixed Quality evaluator in their isolated workflows; record the
+      preflight evidence.
 - [ ] Prepare equivalent isolated candidate workspaces, databases, uploads,
       fixtures, permissions, and dependencies from the same recorded base.
       Worktrees alone do not prevent access to other candidates' files; prepare
@@ -131,9 +134,9 @@ are fixed; complete the approved benchmark and report before submission.
 ## Benchmark workflow
 
 1. Ask Host to inspect the project and have PM draft one bounded task with
-   valid SRS requirement IDs and testable acceptance criteria. PM also prepares
-   the GitHub Issue title and body.
-2. The user reviews and approves the task and Issue content. Host delegates
+   valid SRS requirement IDs, testable acceptance criteria, and task-specific
+   checks. PM also prepares the GitHub Issue title and body.
+2. The user reviews and approves the task, checks, and Issue content. Host delegates
    creation of one GitHub Issue to PM, which uses `gh issue create` with
    approved shell permission and returns its URL and number. That same Issue
    describes the task shared by all model candidates; do not create a separate
