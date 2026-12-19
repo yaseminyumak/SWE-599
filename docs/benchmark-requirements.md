@@ -1,13 +1,11 @@
 # Benchmark Requirements and Protocol
 
-**Document Version:** 1.6<br>
+**Document Version:** 1.7<br>
 **Date:** December 20, 2026<br>
-**Revision:** Stale task approval and run-status statements removed after
-benchmark task and run records were cleared; product requirements are
-unchanged.<br>
-**Status:** Benchmark-process baseline and scorecard retained; benchmark task
-and run records cleared. This document does not record a currently approved
-task, candidate run, or Quality review.
+**Revision:** Replaced the cleared task backlog with five user-selected
+benchmark task scopes; product requirements are unchanged.<br>
+**Status:** Five benchmark task scopes selected. Detailed shared Issues,
+frozen manifests, candidate runs, and Quality reviews are not recorded.
 
 ## 1. Purpose and Scope
 
@@ -109,79 +107,98 @@ PM drafts the detailed task and acceptance criteria during the pilot for user
 approval. The protocol is a plan, not evidence that prerequisites or the pilot
 have passed.
 
-### 2.2 Planned Benchmark Task: Follower and Following Lists
+### 2.2 TASK-0001: Open Commenter's Profile
 
-Make the follower and following counts on a person's profile clickable so
-signed-in users can view the corresponding read-only lists, including when a
-count is zero. Guests receive a sign-in or registration prompt and no list
-contents.
+On a project detail page, make each comment author's name link to that
+author's existing public profile. Do not change comment content, order, or
+visibility.
 
-Related current SRS requirements are FR-03 (public profile), FR-07 (follow
-system), FR-25 (authentication prompt), NFR-06 (authorization), NFR-08
-(input validation), NFR-09 (data exposure), NFR-11, NFR-12, NFR-01, UI-03,
-UI-04, and UI-06. Preserve existing follow relationships, counts, and
-follow/unfollow functionality.
+Acceptance criteria:
 
-This topic is a draft only. It has no currently approved task-specific
-specification, shared Issue, or frozen experiment manifest. Obtain explicit
-user approval before using it in a benchmark run.
+- **AC-1:** Each rendered comment author's name links to the profile identified
+  by that comment's author ID.
+- **AC-2:** Following the link opens the correct profile; the comment text and
+  displayed date remain unchanged.
 
-### 2.3 Planned Benchmark Task: Discovery Sorting
+Related SRS requirements: FR-03 (public user profile), FR-21 (comments).
 
-Allow users to sort published projects on the discovery page by newest, most
-liked, or most commented. Sorting should work together with the existing
-keyword search and category filter. Preserve the existing newest-first default.
+### 2.3 TASK-0002: Delete Own Comment
 
-Related current SRS requirements are FR-16 (category filtering), FR-17
-(keyword search), and FR-18 (discovery sorting). Preserve existing projects,
-likes, comments, and access restrictions.
+Allow an authenticated user to delete their own comment from a project detail
+page. Comment moderation and deleting comments owned by other users are out of
+scope.
 
-### 2.4 Planned Benchmark Task: Craft Interest Selection
+Acceptance criteria:
 
-Implement a way for authenticated users to select and update multiple
-preferred craft categories and display those selections on their profiles.
+- **AC-1:** An authenticated user sees a delete control only for their own
+  comments.
+- **AC-2:** The server permits deletion only when the authenticated user owns
+  the comment; unauthenticated and non-owner requests are rejected.
+- **AC-3:** After successful deletion, the comment disappears and the displayed
+  comment count is updated. Other comments remain unchanged.
 
-The existing profile can already display stored interests; selecting and
-updating them is not yet implemented. Related current SRS requirements are
-FR-03 (public profile display), NFR-06 (authorization), and NFR-08 (input
-validation). The task should preserve existing users and interest records.
+Related SRS requirements: FR-21 (comments), FR-26 (comment ownership),
+NFR-06 (authorization).
 
-The detailed task specification, acceptance criteria, and
-shared GitHub Issue require user review and approval before any benchmark run.
-Task-specific behavior not defined above remains to be decided; this entry
-does not freeze the experiment or approve a particular implementation.
+### 2.4 TASK-0003: Sort Discovery by Most Commented
 
-### 2.5 Planned Benchmark Task: Profile Activity History
+Add a "most commented" option to the existing published-project discovery
+sorting. Preserve the existing newest-first default and other sort options.
 
-Provide a profile activity section with separate "Liked Projects" and
-"Comments" tabs. Show the profile owner's liked published projects with links
-to the projects. Show the owner's comments with their text, date, and links
-to the related projects. Sort each tab from newest to oldest.
+Acceptance criteria:
 
-The activity history is accessible only to the authenticated profile owner.
-Existing comment visibility on project pages remains unchanged. Preserve
-existing projects, likes, comments, and project access restrictions. Related
-current SRS requirements are FR-03 (public profile), FR-20 (likes), and
-FR-21 (comments).
+- **AC-1:** Selecting "most commented" orders projects by descending comment
+  count; ties are ordered newest first.
+- **AC-2:** The selected order works together with the existing keyword search
+  and category filter.
+- **AC-3:** The default newest-first order and existing sort options continue
+  to work.
 
-### 2.6 Planned Benchmark Task: Draft Creation
+Related SRS requirements: FR-16 (category filtering), FR-17 (keyword search),
+FR-18 (discovery sorting).
 
-Implement saving projects as drafts, with only a title required initially,
-and allow owners to edit and publish them. Drafts must be accessible only to
-their owner; publication must meet the cover and material requirements in
-FR-09.
+### 2.5 TASK-0004: Update Profile Craft Interests
 
-Related current SRS requirements are FR-09 (project creation), FR-10
-(editing), FR-15 (ownership), and NFR-06 (authorization). The task should
-preserve existing projects and their data.
+Allow an authenticated profile owner to add and remove preferred craft
+categories using the existing category choices. Continue displaying saved
+interests on the profile.
+
+Acceptance criteria:
+
+- **AC-1:** The profile owner can add and remove category interests on their
+  own profile.
+- **AC-2:** Changes persist after reload and are reflected in the profile's
+  displayed interests; the same category cannot be added twice.
+- **AC-3:** Users cannot change another user's interests, and invalid category
+  values are rejected by the server.
+
+Related SRS requirements: FR-03 (public profile), NFR-06 (authorization),
+NFR-08 (input validation).
+
+### 2.6 TASK-0005: Show Difficulty on Project Cards
+
+Show each published project's difficulty on its discovery card when a
+difficulty is available.
+
+Acceptance criteria:
+
+- **AC-1:** Cards show the Turkish labels "Kolay", "Orta", or "Zor" for
+  `easy`, `medium`, or `hard`, respectively.
+- **AC-2:** Cards omit the difficulty label when difficulty is absent or
+  unsupported.
+- **AC-3:** The card remains navigable to the same project detail page.
+
+Related SRS requirements: FR-09 (optional project difficulty), FR-18
+(published-project listing).
 
 ### 2.7 Task Preparation
 
-The five topics above are unapproved proposals, not an approved benchmark set.
-No task-specific approval, shared Issue, frozen manifest, or candidate-run
-record for these topics is currently recorded here. Before any topic is run,
-approve its detailed specification and acceptance criteria, create its shared
-GitHub Issue, and freeze its experiment inputs.
+The owner selected the five task scopes above as the benchmark task set on
+December 20, 2026. The acceptance criteria below are proposed baselines and
+must be confirmed in each task's shared GitHub Issue before runs begin. Freeze
+each task's complete experiment inputs, including the confirmed criteria. No
+shared task Issues, frozen manifests, candidate runs, or Quality reviews are
+recorded yet.
 
 For each approved task, all candidates must start from the same frozen base
 commit and equivalent isolated fixtures. Do not make a candidate's unreviewed
@@ -191,8 +208,8 @@ for workspace setup and invocation preflights. Pilot runs receive pilot-only
 scores but are excluded from final benchmark comparisons, model averages,
 rankings, and winner selection.
 The limits and completion requirements in BR-NFR-06 through BR-NFR-08 apply
-to every newly approved task. Record task-specific run parameters, outcomes,
-and verification limitations in that task's approved records.
+to all five tasks. Record task-specific run parameters, outcomes, and
+verification limitations in each task's approved records.
 
 ## 3. Evaluation Methodology Baseline
 

@@ -301,7 +301,7 @@ Sonar service once, then run the same scan for each candidate from a separate
 analysis directory containing that candidate's exact committed source:
 
 ```bash
-sonar-scanner -Dsonar.projectKey=swe599-TASK-0001-candidate-a-run-01
+sonar-scanner -Dsonar.projectKey=swe599-TASK-000X-candidate-X-run-X
 ```
 
 Replace the example key with a unique, neutral key for each task, candidate,
@@ -336,9 +336,8 @@ bundles. Inspect and redact scanner output before retaining or sharing it.
 If the scanner, service, access, or analysis is unavailable or fails, record
 the applicable `sonar_status`: `failed_to_start`, `unreachable`, `timed_out`,
 or `not_run`, with the reason and raw error evidence. Do not invent a score
-or treat missing evidence as a pass or an automatic model failure. The
-candidate-a original run and its recorded checks remain historical; any later
-scan is separate, retrospective evidence under this rule.
+or treat missing evidence as a pass or an automatic model failure. Any scan performed after a run's result commit
+is frozen is separate, retrospective evidence under this rule.
 
 Use `ran_clean` only for a completed analysis with zero open issues and
 `ran_with_findings` when open issues exist. Use `not_run` if the stage was not

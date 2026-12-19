@@ -36,13 +36,11 @@ software-development tasks under documented, equivalent conditions.
 | Dec 21, 2026, 19:00 (fixed) | Presentation and demo | Present the poster and demonstrate the project in person. |
 
 The compressed target dates are historical planning targets, not claims of
-completion. TASK-0001 is the only task in the
-[Benchmark Requirements and Protocol](benchmark-requirements.md) with an
-approved detailed specification and shared Issue. The other four topics remain
-drafts; the full task backlog is not an approved scored task set. For TASK-0001,
-the host-local manifest records the scope and candidate-a outcome; candidates
-b-e and blind Quality reviews have not started. Do not silently omit required
-runs or evidence.
+completion. The owner selected five benchmark task scopes, described in the
+[Benchmark Requirements and Protocol](benchmark-requirements.md). Their
+shared Issues and frozen manifests are not yet recorded, and no candidate
+runs or blind Quality reviews are currently recorded. Do not silently omit
+required runs or evidence.
 The benchmark-preparation and pilot wording above reflects the December 19
 readiness revision: separate workspaces, databases, and uploads are required;
 Docker, credential brokers, mount/sentinel proof, and fixture-hash comparisons

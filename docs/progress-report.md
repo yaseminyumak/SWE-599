@@ -50,11 +50,10 @@ capabilities are outside the current MVP.
 The [Benchmark Requirements and Protocol](benchmark-requirements.md) records
 the separate experimental process: common task requirements and baseline,
 traceable interactions and checks, isolated candidate runs, blind Quality
-review, and documented human selection. These process requirements
-are not ELCE product functionality. The detailed specification and acceptance
-criteria for TASK-0001 were confirmed approved by the owner on December 19,
-2026, and recorded in shared GitHub Issue #4. Other proposed benchmark tasks
-remain drafts and still require review and approval.
+review, and documented human selection. These process requirements are not
+ELCE product functionality. The owner selected five benchmark task scopes on
+December 20, 2026; their shared Issues and frozen experiment manifests are not
+yet recorded, and no candidate runs or Quality reviews are currently recorded.
 
 ### 2.3 System Design
 
@@ -82,22 +81,20 @@ of these files and features is not a claim that every SRS requirement has
 passed acceptance testing; test, lint, and build results must be reported only
 when independently run and recorded.
 
-The repository also contains benchmark task topics, an approved scorecard,
-agent instructions, and a pilot protocol. Craft-interest selection, saved
-projects, and complete draft access restrictions are not implemented as
-described in the README. Pilot task details and acceptance criteria will be
-prepared by PM for user approval during the pilot.
+The repository also contains the five selected benchmark task scopes, an
+approved scorecard, agent instructions, and a pilot protocol. Craft-interest
+selection, saved projects, and complete draft access restrictions are not
+implemented as described in the README. Task-specific shared Issues and
+experiment manifests remain to be prepared before scored runs.
 
 The pilot and final benchmark had not been run as of this report's November
 21, 2026 submission, and no model scores or comparison results are claimed
 here. A December 19 protocol update uses separate host-local workspaces;
 Docker and credential brokers are optional. Network and OS-level boundaries
-remain unverified limitations, not launch prerequisites. Six account/model
-preflights passed for TASK-0001, and candidate-a run-01 completed with build
-and test environment blockers; the remaining candidate runs and Quality
-reviews have not started. Pilot scores are excluded from the final benchmark
-comparison. See the [project protocol](benchmark-protocol.md) for current
-rules and status.
+remain unverified limitations, not launch prerequisites. Previous task/run
+records were cleared; no candidate runs or Quality reviews are currently
+recorded for the five selected tasks. The pilot is separate from the scored
+task set. See the [project protocol](benchmark-protocol.md) for current rules.
 
 ## 3. Agentic Performance Evaluation Framework
 
@@ -195,11 +192,10 @@ integration. Earlier work is context, not a
 controlled comparison unless equivalent conditions and evidence can be
 established.
 
-The pilot exercised isolation, checks, and record collection separately from
-scored runs. For TASK-0001, one run per model, the time-measurement method, and
-other experiment inputs are frozen in its manifest. Each later task requires
-its own approved repetition count and measurement procedure before runs.
-See the [preparation checklist and record template](../.opencode/README.md#preparation)
+The pilot, when run, is separate from scored runs. For each of the five
+selected tasks, the run count, time-measurement method, and other experiment
+inputs must be frozen before runs. See the
+[preparation checklist and record template](../.opencode/README.md#preparation)
 in the OpenCode benchmark guide and the [project protocol](benchmark-protocol.md).
 
 ### 3.2 Evaluation Criteria

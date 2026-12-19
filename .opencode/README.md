@@ -177,7 +177,7 @@ they do not contain or derive from user-provided snapshots.
    from the same approved fixtures. Do not use the working database or uploads.
    Give Coding a neutral candidate ID, unique run ID, and branch name:
    `benchmark/<TASK-ID>/<candidate-id>/<run-id>` (for example,
-   `benchmark/TASK-0001/candidate-a/run-01`).
+   `benchmark/TASK-000X/candidate-X/run-XX`).
 5. Coding verifies the checkout is clean and at the recorded base commit,
    creates only its assigned branch, implements the task, runs the agreed
    checks, and commits its result on that branch. It must not push, merge, or
@@ -396,7 +396,7 @@ invalid. From that directory, use an isolated scanner cache:
 
 ```bash
 export SONAR_USER_HOME="$PWD/.sonar-user-home"
-sonar-scanner -Dsonar.projectKey=swe599-TASK-0001-candidate-a-run-01
+sonar-scanner -Dsonar.projectKey=swe599-TASK-000X-candidate-X-run-XX
 ```
 
 The project key above is an example; change it for every task/candidate/run.
