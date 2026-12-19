@@ -51,8 +51,6 @@ context. PM must return:
 - a human-readable task specification;
 - a machine-readable JSON task record;
 - a proposed GitHub Issue title and complete body;
-- explicit assumptions and unresolved questions;
-- a verification plan, including suggested independent tests.
 
 If PM identifies material ambiguity, ask the user and return the answers to PM.
 Do not proceed until the user approves the task, acceptance criteria, and

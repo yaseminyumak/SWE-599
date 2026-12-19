@@ -39,8 +39,8 @@ benchmark comparison, not to select a winner.
 
 - The topic is the comment character counter described in
   [Benchmark Requirements and Protocol](benchmark-requirements.md#21-pilot-task-comment-character-counter).
-  During the pilot, PM drafts the detailed task, acceptance criteria,
-  verification plan, and shared Issue; their content is not predefined here.
+  During the pilot, PM drafts the detailed task, acceptance criteria, and
+  shared Issue; their content is not predefined here.
 - Run the five Coding models listed in the [progress report](progress-report.md#31-opencode-workflow-and-candidates)
   once each from the same frozen base. Review every completed
   output separately with the fixed Quality evaluator
@@ -324,8 +324,8 @@ Host writes and maintains these records:
   prompt and rubric references; scorecard version/hash, timing rule, and limits.
   Freeze it before the first Coding call.
 - `task/task.json` and `task/issue.md`: the approved PM task and exact approved
-  Issue title and body, SRS IDs, acceptance criteria, verification plan,
-  version/hash, Issue number and URL. Do not write unapproved drafts as if
+  Issue title and body, SRS IDs, acceptance criteria, version/hash, Issue
+  number and URL. Do not write unapproved drafts as if
   approved. `task/approvals.json` records the approval decision, time and
   evidence reference for the task, Issue content and model calls.
 - `setup/environment.json` and `isolation.json`: respectively, versions and

@@ -86,7 +86,7 @@ Related current SRS requirements are FR-03 (public profile counts) and FR-07
 relationships, counts, and follow/unfollow functionality.
 
 List visibility and other task-specific behavior remain to be decided. The
-detailed task specification, acceptance criteria, verification plan, and
+detailed task specification, acceptance criteria, and
 shared GitHub Issue require user review and approval before any benchmark run.
 This entry does not freeze the experiment or approve a particular implementation.
 
@@ -110,7 +110,7 @@ updating them is not yet implemented. Related current SRS requirements are
 FR-03 (public profile display), NFR-06 (authorization), and NFR-08 (input
 validation). The task should preserve existing users and interest records.
 
-The detailed task specification, acceptance criteria, verification plan, and
+The detailed task specification, acceptance criteria, and
 shared GitHub Issue require user review and approval before any benchmark run.
 Task-specific behavior not defined above remains to be decided; this entry
 does not freeze the experiment or approve a particular implementation.
@@ -139,11 +139,11 @@ Related current SRS requirements are FR-09 (project creation), FR-10
 (editing), FR-15 (ownership), and NFR-06 (authorization). The task should
 preserve existing projects and their data.
 
-### 2.7 Task Preparation and Dependencies
+### 2.7 Task Preparation
 
 The five topics above are task drafts, not approved detailed specifications.
-For each task, the specification, acceptance criteria, verification plan,
-and one shared GitHub Issue require user review and approval before any
+For each task, the specification, acceptance criteria, and one shared
+GitHub Issue require user review and approval before any
 benchmark run. Undefined task-specific behavior remains to be decided.
 
 For each task, all candidates must start from the same frozen base commit and
