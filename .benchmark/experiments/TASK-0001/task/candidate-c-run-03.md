@@ -2,7 +2,7 @@ The owner approved this task and authorized candidate runs. Delegate the complet
 
 Candidate: candidate-c
 Run: run-03
-Base commit: df600458d2f9dc45cc468d8d5d4b2807b0d84389
+Base commit: ec52c3867fab383f9b2e5b56f2b5ca4aebcc374b
 Assigned branch: benchmark/TASK-0001/candidate-c/run-03
 
 Use the existing Coding instructions. The Coding run limit is 30 minutes, with at most one corrective prompt. Do not install dependencies. Use only the isolated workspace and synthetic data. Report the outcome and blockers accurately.

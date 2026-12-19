@@ -40,6 +40,10 @@ initial checks. Time scoring compares recorded Coding durations within each
 task, ending after the final response and decision not to request another
 correction, or at the run limit. Later independent checks and UAT are excluded.
 Do not silently repeat or replace failed, blocked or missing runs.
+The scorecard's bands for two or more corrective rounds are generic and do not
+apply to a frozen manifest that permits at most one. Use those bands only after
+an explicitly approved protocol and manifest revision; do not extend a run
+based on the scorecard table alone.
 
 Use the same fixed Quality evaluator for separate blinded reviews. After all
 Quality reviews are frozen, score every AI-reported finding at its reported

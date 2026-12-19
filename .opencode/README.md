@@ -92,11 +92,12 @@ pilot and benchmark windows are superseded. The compressed working schedule is:
   verification.
 - **December 14–20:** Prepare and rehearse the poster and demo.
 
-These are compressed targets, not claims of readiness or completion. Do not
-start scored runs until the pilot passes. The eight proposed benchmark topics
-are drafts, not an approved scored task set; confirm the required scope. If it
-cannot be completed without weakening the protocol, consult the advisor
-immediately rather than omit runs or evidence silently.
+These compressed target dates are historical planning targets, not claims of
+readiness or completion. TASK-0001 is the only scored task with an approved
+specification and shared Issue; the broader proposed-topic backlog is not an
+approved multi-task set. The TASK-0001 manifest records its frozen scope and
+remaining preflights. Do not infer that the whole backlog is approved or that
+freezing the manifest means the run is ready to start.
 
 ## Preparation
 

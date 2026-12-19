@@ -79,16 +79,19 @@ have passed.
 ### 2.2 Planned Benchmark Task: Follower and Following Lists
 
 Make the follower and following counts on a person's profile clickable so
-that users can view the corresponding lists of people.
+signed-in users can view the corresponding read-only lists, including when a
+count is zero. Guests receive a sign-in or registration prompt and no list
+contents.
 
-Related current SRS requirements are FR-03 (public profile counts) and FR-07
-(following and unfollowing). The task should preserve existing follow
-relationships, counts, and follow/unfollow functionality.
+The approved Issue #4 lists FR-03, FR-07, FR-25, NFR-06, NFR-08, NFR-09,
+NFR-11, NFR-12, NFR-01, UI-03, UI-04, and UI-06. Preserve existing follow
+relationships, counts, and follow/unfollow functionality. Issue #4 contains
+the complete scope, behavior, and acceptance criteria.
 
-List visibility and other task-specific behavior remain to be decided. The
-detailed task specification, acceptance criteria, and
-shared GitHub Issue require user review and approval before any benchmark run.
-This entry does not freeze the experiment or approve a particular implementation.
+The detailed task specification and acceptance criteria are recorded in shared
+GitHub Issue #4 and were confirmed approved by the owner on December 19, 2026.
+Issue #4 is the task-level source of truth; the frozen TASK-0001 manifest
+records the experiment inputs and remaining preflight limitations.
 
 ### 2.3 Planned Benchmark Task: Discovery Sorting
 
@@ -141,18 +144,20 @@ preserve existing projects and their data.
 
 ### 2.7 Task Preparation
 
-The five topics above are task drafts, not approved detailed specifications.
-For each task, the specification, acceptance criteria, and one shared
-GitHub Issue require user review and approval before any
-benchmark run. Undefined task-specific behavior remains to be decided.
+The five topics above are a task backlog, not a fully approved benchmark set.
+TASK-0001 (Follower and Following Lists) is the only topic in this list with
+an approved detailed specification and shared Issue (#4). The other four
+topics remain drafts; each needs its own user-approved specification,
+acceptance criteria, and shared GitHub Issue before it can be run.
 
-For each task, all candidates must start from the same frozen base commit and
+For each approved task, all candidates must start from the same frozen base commit and
 equivalent isolated fixtures. Do not make a candidate's unreviewed output
 another candidate's starting point. Pilot runs receive pilot-only scores but
 are excluded from final benchmark comparisons, model averages, rankings, and
 winner selection.
 The limits and completion requirements in BR-NFR-06 through BR-NFR-08 apply
-to every task.
+to every task. For TASK-0001, use the frozen experiment manifest as the
+source for the task-specific run parameters and recorded preflight status.
 
 ## 3. Evaluation Methodology Baseline
 

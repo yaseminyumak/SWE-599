@@ -51,8 +51,10 @@ The [Benchmark Requirements and Protocol](benchmark-requirements.md) records
 the separate experimental process: common task requirements and baseline,
 traceable interactions and checks, isolated candidate runs, blind Quality
 review, and documented human selection. These process requirements
-are not ELCE product functionality. Detailed specifications and acceptance
-criteria for proposed benchmark tasks still require review and approval.
+are not ELCE product functionality. The detailed specification and acceptance
+criteria for TASK-0001 were confirmed approved by the owner on December 19,
+2026, and recorded in shared GitHub Issue #4. Other proposed benchmark tasks
+remain drafts and still require review and approval.
 
 ### 2.3 System Design
 
@@ -86,13 +88,15 @@ projects, and complete draft access restrictions are not implemented as
 described in the README. Pilot task details and acceptance criteria will be
 prepared by PM for user approval during the pilot.
 
-The pilot and final benchmark have not been run as part of this report
-preparation, and no model scores or comparison results are claimed.
-Network-enabled isolation and credential handling remain to be verified. The
-pilot has its own scores, but they will not be included in the final benchmark
-comparison. See the
-[project protocol](benchmark-protocol.md) for the planned gates and failure
-handling.
+The pilot and final benchmark had not been run as of this report's November
+21, 2026 submission, and no model scores or comparison results are claimed
+here. The later-approved TASK-0001 manifest records the current run status:
+network isolation during an actual provider call remains unverified but is
+not a launch prerequisite; credential handling and other listed preflights
+remain pending. Pilot scores are excluded from the final benchmark comparison.
+See the [project protocol](benchmark-protocol.md) and
+[TASK-0001 preparation record](../.benchmark/tasks/TASK-0001-preparation.json)
+for current rules and status.
 
 ## 3. Agentic Performance Evaluation Framework
 
@@ -178,10 +182,10 @@ integration. Earlier work is context, not a
 controlled comparison unless equivalent conditions and evidence can be
 established.
 
-The pilot exercises isolation, checks, and record collection before scored
-runs.
-The number of repetitions and the measurement collection procedure must be
-decided and documented before benchmark runs.
+The pilot exercised isolation, checks, and record collection separately from
+scored runs. For TASK-0001, one run per model, the time-measurement method, and
+other experiment inputs are frozen in its manifest. Each later task requires
+its own approved repetition count and measurement procedure before runs.
 See the [preparation checklist and record template](../.opencode/README.md#preparation)
 in the OpenCode benchmark guide and the [project protocol](benchmark-protocol.md).
 

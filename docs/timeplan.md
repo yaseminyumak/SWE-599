@@ -35,12 +35,13 @@ software-development tasks under documented, equivalent conditions.
 | Dec 20, 2026, 23:59 (fixed) | Final project due | Submit the final project report and associated required materials. |
 | Dec 21, 2026, 19:00 (fixed) | Presentation and demo | Present the poster and demonstrate the project in person. |
 
-The compressed target dates are not claims of completion. Pilot and scored
-benchmark dates depend on passing their required gates. The five topics in
-[Benchmark Requirements and Protocol](benchmark-requirements.md) are task
-drafts, not an approved scored task set; confirm the scope before freezing it.
-If the approved scope cannot be completed without weakening the protocol,
-consult the advisor immediately rather than omit runs or evidence silently.
+The compressed target dates are historical planning targets, not claims of
+completion. TASK-0001 is the only task in the
+[Benchmark Requirements and Protocol](benchmark-requirements.md) with an
+approved detailed specification and shared Issue. The other four topics remain
+drafts; the full task backlog is not an approved scored task set. For TASK-0001,
+the frozen manifest records its scope and remaining readiness gates. Do not
+silently omit required runs or evidence.
 Fixed dates are course deadlines; target dates are internal planning
 milestones. See the [progress report](progress-report.md) and
 [reporting rules](reporting-rules.md) for details.

@@ -1,17 +1,22 @@
 {
   "task_id": "TASK-0001",
-  "status": "reset_to_preparation_draft",
+  "status": "frozen_preflight_pending",
   "recorded_at": "2026-12-18",
   "updated_at": "2026-12-19",
   "owner_execution_request": "On 2026-12-18 the owner requested starting the first candidate. The request does not establish that the isolated runtime, credential broker or experiment manifest is ready.",
   "repository": "yaseminyumak/SWE-599",
-  "proposed_base_commit": "df600458d2f9dc45cc468d8d5d4b2807b0d84389",
+  "proposed_base_commit": "ec52c3867fab383f9b2e5b56f2b5ca4aebcc374b",
   "issue": {
     "number": 4,
     "url": "https://github.com/yaseminyumak/SWE-599/issues/4",
-    "snapshot": ".benchmark/tasks/TASK-0001-issue-snapshot.json",
+    "source": "GitHub Issue #4, retrieved directly and matched against the recorded body hash on 2026-12-19; the local issue snapshot is excluded.",
     "body_sha256_utf8": "707c00f7e75927e7c766fef27b330311cb395895c61a5f22574f8d736d6e00c1",
     "title_change": "Owner approved replacing TASK-TBD with TASK-0001 after creating the Issue; body unchanged."
+  },
+  "task_approval": {
+    "status": "owner_confirmed_approved",
+    "confirmed_at": "2026-12-19",
+    "confirmation": "The owner confirmed that TASK-0001 acceptance criteria were approved and the task was opened as GitHub Issue #4."
   },
   "coding_models": [
     "github-copilot/claude-sonnet-5.5",
@@ -24,14 +29,14 @@
   "model_listing": {
     "observed_at": "2026-12-18",
     "coding_models": "All five appeared in the local OpenCode model list; listing does not prove access or actual child-session selection.",
-    "quality_evaluator": "The original github-copilot/kimi-k3 returned provider.no-route. The owner approved kimi-k3.1-pro on 2026-12-18; a standalone probe returned OK and exported assistant metadata identified github-copilot/kimi-k3.1-pro. The effective local Quality agent configuration also selects it. Neither proves isolated Quality child-session invocation."
+    "quality_evaluator": "The original github-copilot/kimi-k3 returned provider.no-route. The owner approved kimi-k3.1-pro on 2026-12-18; a standalone probe returned OK and exported assistant metadata identified github-copilot/kimi-k3.1-pro. The effective local Quality agent configuration also selects it. Neither proves actual Quality child-session invocation."
   },
   "limits": {
     "runs_per_model": 1,
     "coding_wall_clock_minutes": 30,
     "corrective_prompts_max": 1,
     "cost_when_not_attributable": "unknown",
-    "execution_mode": "Parallel runs are permitted when isolation and equivalent resource allocations are maintained; record allocations and observed contention."
+    "execution_mode": "Sequential runs; the frozen manifest disables parallel execution because the current runner is sequential."
   },
   "scoring": {
     "scorecard": "docs/benchmark-scorecard.md",
@@ -41,22 +46,22 @@
     "quality_findings": "Deduct every AI-reported finding by its reported severity without a required human audit. Each Quality-reported Sonar finding appears once in the top-level findings list and is deducted once; findings are not presented as verified defects.",
     "human_selection": "Record separately from the weighted score."
   },
-  "current_workspace_input_sha256": {
+  "frozen_base_input_sha256": {
     "package-lock.json": "04b86b9246f41dbf27d63c5c023cb66890ada927c974f94961a52ed67cbf3b06",
     ".opencode/package-lock.json": "dd1e35615f2b13af2136e177470495dd52d8eecd6ba52be3fa46a457938e5413",
     "opencode.jsonc": "4a199a89adc89ea514588d1729c63f4329c1f2accf2d79d42785bf50bd981633",
-    ".opencode/README.md": "2f13dc60388ee59289e1663e7225499197c8396f2af7697f5fa4f389c16c0339",
-    ".opencode/agents/host.md": "e1b96ed98f24de7523d96a7880054d51be4ab86511e3c01a73094fc06a351697",
+    ".opencode/README.md": "c52ddcfe6627ed686790f387b4ff426d37ed68242acc7df0fd0b4297f354f5fa",
+    ".opencode/agents/host.md": "322c0ee67f65b9005a8c6c0797475b64258e6a4f92a37991ea7050262b76a86d",
     ".opencode/agents/pm.md": "1db780f91ec6e83ea18b8a27a5e1d7e2b0f645409a6d7489fed2283d7a5ece14",
     ".opencode/agents/coding.md": "879e3eb4847b056f8ddde9255ee6769b7895224facf57129a7e92fc30f2f4c56",
-    ".opencode/agents/quality.md": "990622339ec9a3bc39bf6fbea059b48e55f5337b3706af892ce7864ec727870d",
+    ".opencode/agents/quality.md": "60727cd30b8a6fada1a4ff72c6b97919baafc8860609ff94e2ceda5682a0d68b",
     ".opencode/skills/sonar-review/SKILL.md": "b508f2fb698ac11c65600c01fd9c9c7dfdec25b52cb369c98aca4c130abeef43",
-    ".opencode/benchmark-instructions.md": "cd33b71e9d41256ddaf5ecdfa0ee6e42aa0cdea2b029fa0a4c18bfca3520535f",
-    "docs/benchmark-protocol.md": "72bbb2274c3defaf20a9314b7f59fc3ae49af48f48e93b13efe272b90dd5f0df",
-    "docs/benchmark-requirements.md": "ce3e7cd060e5cbc5e7d562c15f444a2320bc6780aceef9998b53f6e96a12ff5b",
+    ".opencode/benchmark-instructions.md": "b50f68b7cba093f43d88b4c066c61d5f6ff9463e29e181627eb3a4521721638e",
+    "docs/benchmark-protocol.md": "5f897f8a6cd6266d3019429827ed3a8be680aae285be78881888c55c93d87049",
+    "docs/benchmark-requirements.md": "2e48286bcb7bd7f7d9dbd2244bc65fbc59f8e5043182069714016419f0625987",
     "docs/benchmark-scorecard.md": "240a28d764b3c0589c1e31ec3c7fe20a21d026fe75e1010b5752a0c6ecc1e731"
   },
-  "input_note": "These hashes describe the workspace as of 2026-12-19, including uncommitted instruction and scorecard changes; they are not frozen or approved. The proposed candidate base and existing runtime overlays predate these changes. The manifest has been updated as a draft; confirm the base, regenerate and review the overlays, and recheck all hashes before approval.",
+  "input_note": "These hashes identify the approved benchmark input snapshot from base ec52c3867fab383f9b2e5b56f2b5ca4aebcc374b, not later explanatory documentation edits in the working tree. The manifest and base-derived runtime overlays were frozen on 2026-12-19. Remaining runtime preflights and independent review are explicitly pending and are not represented as passed.",
   "environment_observed": {
     "observed_at": "2026-12-18",
     "os_architecture": "Darwin arm64",
@@ -73,7 +78,7 @@
     "npm run lint",
     "node --test tests/*.test.mjs"
   ],
-  "reset_note": "The owner requested removal of candidate A's previous results and a return to preparation. A Coding invocation had already occurred; the reset does not make the next invocation the first ever or remove the deviation from the one-run plan.",
+  "reset_note": "At the owner's direction, the prior candidate-A invocation is excluded from the frozen scored cohort. Preserve its audit record; do not report that it never occurred. The current run-01 is the first run in this frozen cohort.",
   "credential_provisioning": {
     "status": "candidate_a_awaiting_owner_volume",
     "method": "Owner-only token provisioning into a single-use broker volume after the task runtime is prepared; the Host must not read or provision the real credential.",
@@ -83,26 +88,26 @@
   "candidate_assignment": {
     "path": ".benchmark/experiments/TASK-0001/private/candidate-model-map.json",
     "sha256": "dca3880156916fe4eaf16ecd6ced89c5fe4d6761d19ce644e75ee9706dad23b1",
-    "status": "draft_same_models",
+    "status": "frozen_same_models",
     "method": "Randomly assign the five approved models to neutral candidate labels, each with a distinct run ID and neutral branch name.",
     "privacy": "Host-only mapping; exclude it from candidate and Quality review inputs."
   },
   "candidate_prompts": {
     "directory": ".benchmark/experiments/TASK-0001/task",
-    "status": "prepared_not_frozen",
+    "status": "frozen_with_manifest",
     "content": "The approved Issue body is identical for all candidates; only neutral candidate, run and branch identifiers differ.",
     "sha256": {
-      "candidate-a-run-01.md": "e4ff9f7964058cd995d0476488c0533547c1fdb04791870347e10681967df644",
-      "candidate-b-run-02.md": "7dad9de922cc09dd5017dd5e8edfee2bdecfda7956a489e59a9f2a00b68d785d",
-      "candidate-c-run-03.md": "3d35cdd22c6fb4fd4cda8c61ccbadfc21f79659ede49caacd3bc222dd3e3e47f",
-      "candidate-d-run-04.md": "0914da2ea61d99864c50196fff48ad95327457c169e473e4939b4d492ac9a712",
-      "candidate-e-run-05.md": "b0719c9ca496198ec7fdd05637420e5f3b6032a03e384ff18136af13d2663999"
+      "candidate-a-run-01.md": "f7bd9d84bbdea8b1d7b5f44345d18237d3145781f9364e6f85bd1c73b00b72ed",
+      "candidate-b-run-02.md": "1572b397d16c21926640c4cf7e03f206aef4b747770a2301fc2aa48840b9d009",
+      "candidate-c-run-03.md": "0ff52188a3c81b4e1881e4699be958d89ef17cf2a0cfbd9c5e51eea15698e808",
+      "candidate-d-run-04.md": "21992db1496bf1b1aa2a9adeca2ea696adec62b929e777d45c428e161fd085f5",
+      "candidate-e-run-05.md": "86418c947df839a02aacdc1c6d6f43133cf50d9ccc7e2e9820c378dce4869e51"
     }
   },
   "candidate_checkouts": {
     "root": "/Users/yaseminyumak/Projects/SWE-599-benchmark-task-0001",
     "labels": ["candidate-a", "candidate-b", "candidate-c", "candidate-d", "candidate-e"],
-    "status": "On 2026-12-18, five clean detached clones were observed at the proposed base, each with separate Git metadata and no object alternates. Each had a separate copy of the documented synthetic pilot database, demo uploads and dependencies. Current state has not been reverified.",
+    "status": "On 2026-12-19, all five detached candidate checkouts were moved to base ec52c3867fab383f9b2e5b56f2b5ca4aebcc374b and verified clean with separate Git metadata. Their fixture hashes were established earlier; refresh those checks before execution if any fixture content changes.",
     "fixture_source": ".benchmark/pilot/comment-counter/20261206-135851Z/setup/fixture-run-03.json",
     "database_sha256": "e1049a752351f6dd6bd3fd67c7d04fe2d3732d35e9f3afca3ec0a344bc0d472a",
     "fixture_verification": "All five database hashes match the documented synthetic fixture and have distinct inodes. Recursive content comparisons of dependencies and demo uploads matched the synthetic source. Schema and dependency declarations are unchanged from the pilot base.",
@@ -115,15 +120,15 @@
     "overlay_generator_sha256": "a488d7e14f43a4247fad281ff46b14d7ee2e2a857e206abc199bf69050883c65",
     "safety_tests_sha256": "a7d1326ed5af91bad2d41194324c98aaa03bcfc025a241fc380b7c0943483d55",
     "result": "The timer revision passed focused tests and a synthetic offline provider test; the latest watchdog safety changes received focused independent review.",
-    "limitation": "These results predate the current instruction and scorecard changes. The revised runner does not establish a numeric Coding duration under the scorecard; the current manifest is unapproved and a new review and approval are required before launch."
+    "limitation": "The runner's base-derived scored-instruction check passed against candidate-a. The full runner preflight for the frozen manifest has not been rerun, and verified numeric Coding duration under the scorecard remains unresolved. Manifest freeze does not approve the runtime or independent review."
   },
   "runtime_configuration": {
-    "status": "prepared_not_frozen",
-    "details": "Six model configurations and task-specific agent overlays were prepared; all configurations use the same permission policy. The Quality model was confirmed in a network-disabled container.",
+    "status": "frozen_preflight_pending",
+    "details": "On 2026-12-19, candidate, Quality and shared instruction overlays were regenerated from candidate-a at the frozen base and their hashes recorded in the manifest. Actual Quality child-session selection and remaining runtime preflights are pending.",
     "limitations": [
       "The broad permission policy was inherited from the pilot and is recorded as a deviation under the owner's direction to proceed with risks noted.",
-      "The base checkout still contains earlier global instructions referencing the pilot Quality model. Base-derived scored instruction overrides were frozen and tested offline without modifying candidate code; the revised runner snapshot was independently reviewed.",
-      "The isolated Quality child session and the network-enabled credential broker have not been verified."
+      "The actual Quality child session and network-enabled credential broker have not been verified.",
+      "Network-isolation verification during the actual scored provider call is waived as a launch prerequisite; retain it as an unverified limitation and do not claim it passed."
     ]
   },
   "network_preflight": {
@@ -134,21 +139,21 @@
     "probe_sha256": "cabd182ee1e26fe3f5f939f4d58a53c1022d88e61894587a42f5a39256bd4e6b",
     "recorded_at": "2026-12-18T19:21:49+03:00",
     "details": "A network-enabled topology with synthetic credentials and uniquely named resources passed a limited filesystem, TCP and gate firewall probe. The probe resources were removed; no provider request or model invocation occurred.",
-    "limitation": "This does not verify the actual scored invocation, real credential isolation or approval of the runtime configuration."
+    "limitation": "This synthetic probe made no provider request and does not verify an actual scored invocation or real credential isolation. Actual-call isolation is waived as a launch prerequisite by the owner; do not claim it passed."
   },
   "independent_check_support": {
     "status": "prepared_not_approved_or_frozen",
     "archive": ".benchmark/experiments/TASK-0001/runtime/support.tar",
     "sha256": "9a3abcd4f49f6e14b7b316ae35d155e66bdd7bfc9e33691c07bbbaa25290dead",
     "contents": "A copy of candidate-a node_modules and the pilot offline font mirror assets. No fixture files are included.",
-    "verification": "The independent-check environment validator accepted the archive structure and SHA-256 and verified the base package-lock SHA-256. A placeholder scope was used only for validation; no scope is approved. This does not constitute a completed build, lint or candidate check."
+    "verification": "The independent-check environment validator accepted the archive structure and SHA-256 and verified the base package-lock SHA-256. A placeholder scope was used only for validation; no scope is approved. This does not constitute a completed build, lint or candidate check. Its provenance has not been verified against the current snapshot policy; do not use it unless it is compliant."
   },
   "preliminary_review_snapshot": {
     "status": "reviewed_preliminary_no_go_superseded_by_local_fixes",
     "directory": ".benchmark/experiments/TASK-0001/runtime/review-draft",
     "input": ".benchmark/experiments/TASK-0001/task/review-input-draft.json",
     "scope_sha256": "d39b9de77ef947f890fb2cfead590fff5ba9824dd96d0d8c3c0ae7852d791790",
-    "note": "The 57-file snapshot passed the builder's model-assignment and secret-pattern scan. An independent preliminary review returned NO-GO: broker limit validation, long-token reflection scanning, a blind-review scan bypass, and no verified pre-call spending control. The spending-control item is a historical finding, not a current requirement. Local fixes to the first three findings invalidate this snapshot; a new snapshot and independent review are required. No new run is approved by this record."
+    "note": "The 57-file snapshot passed the builder's model-assignment and secret-pattern scan. An independent preliminary review returned NO-GO, including broker limit validation, long-token reflection scanning and a blind-review scan bypass. Local fixes to these three findings invalidate this snapshot; a new snapshot and independent review are required. No new run is approved by this record."
   },
   "replacement_review_snapshot": {
     "status": "reviewed_no_go_superseded",
@@ -160,38 +165,33 @@
     "status": "independently_reviewed_no_new_regression",
     "directory": ".benchmark/experiments/TASK-0001/runtime/review-draft-4",
     "scope_sha256": "a12201617b24e13dac2d6ca73cb6bc4ed8b4a97edded4d76d4678a6d1e0ece08",
-    "note": "The independent reviewer checked all 64 hashes and found no consequential regression in the mountpoint fix. This review predates the 2026-12-19 updates and does not approve the current draft. The real invocation and Quality child-session risks remain open and are not represented as passed."
+    "note": "The independent reviewer checked all 64 hashes and found no consequential regression in the mountpoint fix. This historical review predates the current frozen inputs and does not approve them; a new independent review with compliant inputs is required. Credential handling and Quality child-session risks remain open. Actual-call network-isolation verification is waived as a launch prerequisite and is not represented as passed."
   },
-  "retry_manifest": {
+  "frozen_manifest": {
     "path": ".benchmark/experiments/TASK-0001/manifest.json",
-    "sha256": "f359418b550390e179b670ccf468e22e6cff085e8b5e426fdc38ae29d3bcf9d1",
-    "status": "draft_not_frozen_not_approved",
+    "sha256": "09784d9dae907863765ef201c965e53be1da92a3c32ce754e419aa8fbba17410",
+    "status": "frozen_preflight_pending",
     "candidate": "candidate-a",
     "run_id": "run-01",
-    "note": "The same candidate-model assignments and task are retained; old candidate results were removed at the owner's request. The manifest was updated for scorecard 1.6 and the current rules. Its hash identifies the present local draft, not a frozen or approved manifest. Its runtime overlays remain outdated, and the ignored manifest is not tracked by Git."
+    "note": "The manifest was re-frozen after correcting all five prompt base references and synchronizing their hashes; scorecard 1.6, current rules, Issue #4 approval, and base ec52c3867fab383f9b2e5b56f2b5ca4aebcc374b remain unchanged. Execution remains pending model, credential, timing, check-scope, and independent-review preflights."
   },
   "baseline_check": {
     "command": "node --test tests/*.test.mjs",
     "environment": "Read-only candidate-a checkout in a network-disabled container using the pinned Node image and a disposable /tmp.",
-    "result": "21 passed, 0 failed; exit code 0.",
+    "result": "21 passed, 0 failed; exit code 0 on 2026-12-19 in the pinned node:24.22.0-bookworm container with networking disabled.",
     "limitation": "This is a base-only test, not a candidate run or a task-specific acceptance check."
   },
-  "remaining_before_freeze_or_run": [
-    "Confirm the proposed base and regenerate and review candidate and Quality instruction overlays against the current workspace.",
-    "Review the updated draft manifest, recheck all hashes and obtain approval before freezing.",
-    "For parallel execution, verify isolation and equivalent resource allocations, and record allocations and observed contention.",
-    "The existing runner requires candidates to run sequentially; if parallel execution is chosen, update and verify the runner and runtime before using it.",
-    "Verify account access and actual child-session model selection for every assigned Coding model and the fixed Quality evaluator in separate isolated preflight sessions.",
-    "Have PM propose task-specific acceptance checks and obtain user approval before candidate runs.",
+  "remaining_before_run": [
+    "Establish that the support archive and any independently generated snapshot do not contain or derive from user-provided snapshots; replace them if provenance cannot be established. Conduct a new independent review using compliant inputs.",
+    "Verify account access and actual child-session model selection for every assigned Coding model and the fixed Quality evaluator in separate preflight sessions.",
     "Obtain an owner-provisioned single-use credential volume for candidate a, run-01.",
-    "Resolve the numeric Coding timing limitation, then review and freeze the updated runtime and manifest.",
-    "Verify the approved replacement in the actual isolated Quality child session; the standalone probe alone is insufficient.",
-    "Define, approve and verify a network and authentication design that does not expose credentials, other candidates, working data or Host state.",
-    "Verify container and network isolation with evidence, including the actual network-enabled invocation.",
-    "Complete task-specific acceptance checks and determine Sonar disposition; do not present missing evidence as a pass.",
+    "Resolve the numeric Coding timing limitation and rerun the runner checks against the frozen base and overlays.",
+    "Verify the approved replacement in the actual Quality child session; the standalone probe alone is insufficient.",
+    "Complete the independent-check scope and determine Sonar disposition; do not present missing evidence as a pass.",
     "Verify actual model selection and invocation evidence as required by the protocol; a model listing is not proof of access."
   ],
-  "pilot_exception_note": "Pilot-only isolation and review exceptions do not automatically apply to this scored task.",
+  "pilot_exception_note": "This scored-run network-isolation verification waiver does not alter historical pilot records or requirements.",
+  "snapshot_policy": "User-provided snapshots and snapshots of unknown provenance are excluded from every benchmark stage. Independently generated snapshots must not contain or derive from user-provided snapshots. The regenerated base-derived overlays contain this policy; actual instruction loading remains unverified.",
   "current_reset_run_started": null,
-  "current_reset_run_status_note": "No new run was recorded at the 2026-12-18 reset; its current status was not reverified during this update."
+  "current_reset_run_status_note": "No new run was recorded at the 2026-12-18 reset. The earlier candidate-A invocation is excluded from the frozen cohort by owner direction and remains an audit-history item."
 }
