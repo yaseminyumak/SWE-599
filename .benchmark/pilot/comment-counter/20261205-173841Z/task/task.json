@@ -8,11 +8,13 @@
     "title_path": "task/issue-title.txt",
     "title_sha256": "3920dd93db5cc091b3564f65979c0929dff95173c68838d910564b8f1c03251f",
     "body_path": "task/issue-base-0753acc.md",
-    "body_sha256": "a305f8497364da02b75a28ab0ba18ebf072bda45d336edbdc7be4fa69ea12cc4"
+    "body_sha256": "a305f8497364da02b75a28ab0ba18ebf072bda45d336edbdc7be4fa69ea12cc4",
+    "body_copy_note": "The stored copy was redacted after the pilot; this hash identifies the original, not the current copy."
   },
   "task_specification": {
     "path": "task/issue-base-0753acc.md",
     "sha256": "a305f8497364da02b75a28ab0ba18ebf072bda45d336edbdc7be4fa69ea12cc4",
+    "copy_note": "The stored copy was redacted after the pilot; this hash identifies the original, not the current copy.",
     "acceptance_criteria": "See Acceptance criteria section; criteria 1-10 are mandatory, 11-12 are not mandatory.",
     "verification_plan": "See Verification section and the separate manual checklist.",
     "requirements": {

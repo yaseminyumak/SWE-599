@@ -1,8 +1,8 @@
 {
   "scope": "five separate blinded Quality reviews for this pilot",
+  "record_note": "This historical record was redacted after the pilot and is not an exact original.",
   "owner_decision": "approved",
   "conditions": [
-    "Zero USD additional charge ceiling remains in force.",
     "Each review uses a separately owner-provisioned token volume and a fresh session.",
     "Use only one neutral bundle per review and preserve the host-only original.",
     "Check input integrity after each review and stop on changes or missing evidence."

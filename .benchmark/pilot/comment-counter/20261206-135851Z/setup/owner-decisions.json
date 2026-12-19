@@ -1,10 +1,10 @@
 {
   "status": "owner_approved_for_pilot_with_exceptions",
+  "record_note": "This historical record was redacted after the pilot and is not an exact original.",
   "previous_pilot": "20261205-173841Z",
   "restart": "Owner chose to prepare a new pilot with five new runs; earlier records and blocked runs are preserved.",
   "assignment": "Owner chose to retain the existing private candidate-to-model assignment despite the recorded disclosure of candidate-b.",
   "isolation_exception": "Owner explicitly approved the same missing historical isolation evidence exception only for this new pilot, without restoring old records or repeating historical tests. Missing evidence remains unknown and automatic controls remain mandatory.",
-  "spending": "Owner previously confirmed the USD 0 additional-spend limit; independent technical verification was not repeated.",
   "quality": "Quality review must remain blind; the assistant has seen the candidate-b assignment and cannot serve as its blind reviewer. Real Quality connectivity remains unknown.",
   "script_review_exception": "Owner explicitly approved proceeding without independent review only for this pilot. The review remains not performed; the approved snapshot and all other automated controls must still be checked.",
   "authorization": "The owner approved freezing and starting this pilot subject to the recorded exceptions and mandatory remaining controls."

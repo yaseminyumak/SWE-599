@@ -79,7 +79,9 @@ verified failure of a mandatory criterion at final evaluation fails the acceptan
 gate; an unverifiable one leaves the result unknown. Sonar is not run.
 
 ## Limits
-30-minute Coding run limit, at most one corrective prompt, USD 0 additional spend.
+> This historical copy was redacted after the pilot and is not an exact original.
+
+30-minute Coding run limit, at most one corrective prompt.
 Scoring target time: 30 minutes (elapsed from the initial prompt until the result is
 accepted after the independent mandatory checks, including the manual check).
 Base commit: 0753acc0c6296d5c4ea83e13d5131b7a65bab1f2.

@@ -8,7 +8,8 @@
     "title_path": "task/issue-title.txt",
     "title_sha256": "3920dd93db5cc091b3564f65979c0929dff95173c68838d910564b8f1c03251f",
     "body_path": "task/issue-base-0753acc.md",
-    "body_sha256": "a305f8497364da02b75a28ab0ba18ebf072bda45d336edbdc7be4fa69ea12cc4"
+    "body_sha256": "a305f8497364da02b75a28ab0ba18ebf072bda45d336edbdc7be4fa69ea12cc4",
+    "body_copy_note": "The stored copy was redacted after the pilot; this hash identifies the original, not the current copy."
   },
   "manual_checklist": {
     "path": "task/manual-checklist-base-0753acc.md",

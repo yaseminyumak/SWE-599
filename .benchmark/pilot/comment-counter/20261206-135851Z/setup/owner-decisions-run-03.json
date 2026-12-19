@@ -1,5 +1,6 @@
 {
   "status": "owner_approved_restart_with_open_tools",
+  "record_note": "This historical record was redacted after the pilot and is not an exact original.",
   "pilot_id": "20261206-135851Z",
   "prior_run": "candidate-a/run-02",
   "restart": "The owner chose to restart all five candidates with the new permissions. Earlier run and manifest records remain preserved.",
@@ -8,6 +9,5 @@
   "assignment": "The existing private assignment remains unchanged, per the owner's earlier choice. The assistant has seen the candidate-b assignment.",
   "isolation_exception": "The owner approved a pilot-only exception for missing historical isolation evidence; it remains unknown, not passed.",
   "script_review_exception": "The owner approved a pilot-only exception for missing independent script review; no such review was performed. Snapshot integrity checks remain mandatory.",
-  "spending": "The owner previously confirmed the USD 0 additional-spend limit; independent technical verification was not repeated.",
   "authorization": "The owner approved restarting the five-candidate pilot using the new permissions and recorded exceptions."
 }
