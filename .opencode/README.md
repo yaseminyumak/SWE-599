@@ -94,13 +94,11 @@ pilot and benchmark windows are superseded. The compressed working schedule is:
 - **December 14–20:** Prepare and rehearse the poster and demo.
 
 These compressed target dates are historical planning targets, not claims of
-readiness or completion. TASK-0001 is the only scored task with an approved
-specification and shared Issue; the broader proposed-topic backlog is not an
-approved multi-task set. The TASK-0001 manifest records its frozen scope and
-recorded run status. Candidate-a completed with verification blockers; the
-remaining candidate runs and Quality reviews have not started. Do not infer
-that the whole backlog is approved or that freezing a manifest means a run is
-ready to start.
+readiness or completion. The owner selected five benchmark task scopes, listed
+in the [Benchmark Requirements and Protocol](../docs/benchmark-requirements.md).
+Their acceptance criteria must be confirmed in shared Issues. No task Issues,
+candidate runs, or Quality reviews are currently recorded. Issue approval does
+not by itself mean run preflights are complete.
 
 ## Preparation
 
@@ -324,10 +322,10 @@ in the corresponding task and experiment files.
 }
 ```
 
-Record the experiment's final human selection outside individual run records
-in `manifest.json` or the final report: selected candidate/model, highest
-weighted-score candidate/model, whether they match, the selected implementation
-`run_id`, decision rationale, and explicit integration approval. Human review
+Record the experiment's final human selection in the final report, not in
+individual run records: selected candidate/model, highest weighted-score
+candidate/model, whether they match, the selected implementation `run_id`,
+decision rationale, and explicit integration approval. Human review
 dispositions and the final selection are required reported outcomes, not
 additional points in the weighted score.
 

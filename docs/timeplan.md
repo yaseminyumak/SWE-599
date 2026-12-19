@@ -38,9 +38,9 @@ software-development tasks under documented, equivalent conditions.
 The compressed target dates are historical planning targets, not claims of
 completion. The owner selected five benchmark task scopes, described in the
 [Benchmark Requirements and Protocol](benchmark-requirements.md). Their
-shared Issues and frozen manifests are not yet recorded, and no candidate
-runs or blind Quality reviews are currently recorded. Do not silently omit
-required runs or evidence.
+shared Issues and run-specific configuration are not yet recorded, and no
+candidate runs or blind Quality reviews are currently recorded. Do not silently
+omit required runs or evidence.
 The benchmark-preparation and pilot wording above reflects the December 19
 readiness revision: separate workspaces, databases, and uploads are required;
 Docker, credential brokers, mount/sentinel proof, and fixture-hash comparisons

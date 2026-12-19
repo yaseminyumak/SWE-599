@@ -51,9 +51,9 @@ task, ending after the final response and decision not to request another
 correction, or at the run limit. Later independent checks and UAT are excluded.
 Do not silently repeat or replace failed, blocked or missing runs.
 The scorecard's bands for two or more corrective rounds are generic and do not
-apply to a frozen manifest that permits at most one. Use those bands only after
-an explicitly approved protocol and manifest revision; do not extend a run
-based on the scorecard table alone.
+apply when the approved task Issue permits at most one. Change a run limit only
+after an explicitly approved protocol and task Issue revision; do not extend a
+run based on the scorecard table alone.
 
 Use the same fixed Quality evaluator for separate blinded reviews. After all
 Quality reviews are frozen, score every AI-reported finding at its reported
@@ -127,8 +127,8 @@ benchmark comparison, not to select a winner.
    base commit, lockfile hash, model IDs, neutral labels, run IDs, prompt and
    rubric hashes, scorecard version/hash, permissions, environment, commands,
    fixture recipe, timing comparison rule, 30-minute run limit, and correction
-   limit in a pilot manifest. Freeze these before the first Coding call.
-   Configuration changes after freezing require user
+   limit in the approved task Issue and run records before the first Coding
+   call. Configuration changes after the first Coding call require user
    approval and a documented restart or exclusion of affected runs.
 
 ### B. Isolation and invocation readiness
@@ -231,16 +231,17 @@ After all preconditions pass, Host runs the candidates:
 If the draft runner is used, it stores each new task's runtime under its record root:
 `runtime/configs/<candidate-or-quality>/opencode.json`,
 `runtime/agent-overrides/{candidate,quality}`, `runtime/quality-workspace`, and
-`runtime/runs`. Its approved manifest must include the absolute
-`candidate_root`, the full `base_commit`, `run_ids`, the SHA-256 of
-`private/candidate-model-map.json` as `candidate_map_sha256`, the approved
-`quality_evaluator` model ID, and the 30-minute and one-correction limits.
-For other host workflows, record the equivalent per-candidate configuration and
-state paths and their hashes. The historical pilot retains its original model.
-Build and independently review a new snapshot against that task's draft
-manifest before freezing and approving it; the pilot-only review exception
-does not apply. An owner may approve a named scored-task risk exception only
-after the task manifest and scope are updated, unresolved independent-review
+`runtime/runs`. Supply the runner's required operational inputs, including
+`candidate_root`, `base_commit`, `run_ids`, `candidate_map_sha256`, the
+`quality_evaluator` model ID, and the run limits, through its runtime
+configuration. Record the effective configuration and relevant hashes with
+the run evidence; it does not require separate manifest approval. For other
+host workflows, record the equivalent per-candidate configuration and state
+paths and their hashes. The historical pilot retains its original model.
+Build and independently review a new snapshot against the approved task Issue
+and runtime configuration before launch; the pilot-only review exception does
+not apply. An owner may approve a named scored-task risk exception only after
+the task Issue and run evidence are updated, unresolved independent-review
 findings are recorded, and the launch approval explicitly names the exception.
 Such an exception cannot bypass account-access or child-session model
 preflights. It applies only to that task and run record; it must not be reused
@@ -306,9 +307,9 @@ sonar-scanner -Dsonar.projectKey=swe599-TASK-000X-candidate-X-run-X
 
 Replace the example key with a unique, neutral key for each task, candidate,
 and run. Keep the scanner version, service, quality profile, gate, and analysis
-settings consistent. Freeze the shared properties file's SHA-256 in the
-manifest as `sonar_config_sha256`; if it is missing or differs, record
-`failed_to_start` rather than scan with changed settings. Use an isolated
+settings consistent. Record the shared properties file's SHA-256 as
+`sonar_config_sha256` with each scan result; if it is missing or differs,
+record `failed_to_start` rather than scan with changed settings. Use an isolated
 scanner cache for each analysis directory. The configured local service and scanner startup instructions are
 in the [OpenCode guide](../.opencode/README.md#local-macos-setup). Record the
 commit-to-key mapping privately, along with
@@ -381,16 +382,15 @@ Host stores pilot records locally in the working repository under
 `.benchmark/pilot/comment-counter/<pilot-id>/`, separate from candidate
 checkouts and scored experiments. Use a unique UTC-based ID such as
 `20261123-120000Z`; if it already exists, choose another unique ID without
-overwriting anything. The following is the required layout, not a claim that
-the files already exist:
+overwriting anything. The following is a suggested layout, not a claim that
+the files already exist. The shared Issue is the approval and scope record;
+no separate manifest or approval file is required.
 
 ```text
 .benchmark/pilot/comment-counter/<pilot-id>/
-  manifest.json
   task/
     task.json
     issue.md
-    approvals.json
   setup/
     environment.json
     isolation.json
@@ -416,24 +416,18 @@ the files already exist:
   report.md
 ```
 
-Use neutral IDs such as `candidate-a` and `run-01`, not model names. The
+Use neutral IDs such as `candidate-01` and `run-01`, not model names. The
 pre-existing model-named directories under `comment-counter/` are not this
 record layout and must not be used as review inputs. Create a run directory
 only when preparing that run; a directory or placeholder is not evidence that
 it ran. Record `not_run` in the final report for planned runs not started.
 
-Host writes and maintains these records:
+Host saves and maintains these records:
 
-- `manifest.json`: pilot ID; approved task and Issue references and hashes;
-  base commit and lockfile hash; five model IDs without their candidate
-  assignments; neutral run IDs; environment, fixture, permission, check,
-  prompt and rubric references; scorecard version/hash, timing rule, and limits.
-  Freeze it before the first Coding call.
-- `task/task.json` and `task/issue.md`: the approved PM task and exact approved
-  Issue title and body, SRS IDs, acceptance criteria, version/hash, Issue
-  number and URL. Do not write unapproved drafts as if
-  approved. `task/approvals.json` records the approval decision, time and
-  evidence reference for the task, Issue content and model calls.
+- `task/task.json` and `task/issue.md`: a copy of the approved PM task and
+  exact shared Issue title and body, SRS IDs, acceptance criteria, version/hash,
+  Issue number and URL. The Issue records approval; do not treat an unapproved
+  draft as approved or require a separate approval file.
 - `setup/environment.json` and `isolation.json`: respectively, versions and
   fixture provenance; and workspace, database, uploads, OpenCode state/session
   separation, sanity-check commands and outcomes, optional container details
@@ -542,8 +536,8 @@ Never record secrets. Inspect transcripts and logs before retaining them; if
 secrets cannot be safely removed without compromising necessary evidence, stop
 and mark the affected evidence `unknown`. Restrict access to raw transcripts
 and identity mappings. Append interaction events chronologically; after a
-manifest, result, score, check output, review or report is finalized, do not overwrite
-it. For a correction to a finalized record, add a new dated, uniquely named
+task Issue snapshot, result, score, check output, review or report is finalized,
+do not overwrite it. For a correction to a finalized record, add a new dated, uniquely named
 file and cross-reference it; retain the original. If the record location is
 unavailable, stop and report the problem rather than claiming evidence was
 saved. Do not put pilot-generated records in candidate checkouts.

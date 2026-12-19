@@ -68,13 +68,13 @@ create a duplicate.
 Return both readable Markdown and valid JSON with these fields:
 
 {
-  "task_id": "TASK-0001",
+  "task_id": "TASK-0000",
   "title": "...",
   "motivation": "...",
   "difficulty": "easy | medium | hard",
   "requirement_ids": ["FR-01"],
   "github_issue": {
-    "title": "[Benchmark] TASK-0001 — ...",
+    "title": "[Benchmark] TASK-0000 — ...",
     "body": "...",
     "number": null,
     "url": null

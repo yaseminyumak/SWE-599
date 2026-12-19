@@ -1,11 +1,11 @@
 # Benchmark Requirements and Protocol
 
-**Document Version:** 1.7<br>
+**Document Version:** 1.8<br>
 **Date:** December 20, 2026<br>
-**Revision:** Replaced the cleared task backlog with five user-selected
-benchmark task scopes; product requirements are unchanged.<br>
-**Status:** Five benchmark task scopes selected. Detailed shared Issues,
-frozen manifests, candidate runs, and Quality reviews are not recorded.
+**Revision:** Clarified the shared Issue as the task approval and scope gate;
+removed the separate approved-manifest requirement.<br>
+**Status:** Five benchmark task scopes selected. Shared task Issues, candidate
+runs, and Quality reviews are not recorded.
 
 ## 1. Purpose and Scope
 
@@ -13,7 +13,8 @@ This document separates the AI coding-model comparison methodology from the
 ELCE product requirements in the [ELCE SRS](srs.md). The
 [project protocol](benchmark-protocol.md) specifies the pilot and scored-run
 workflow. Task-specific criteria and execution inputs are approved and frozen
-in the corresponding task Issue and experiment manifest.
+in the corresponding shared task Issue. Record run-specific configuration and
+evidence with the candidate run; a separate approved manifest is not required.
 
 The ELCE SRS remains the source of product requirements. A benchmark task may
 reference relevant ELCE requirement IDs, but the benchmark's models, runner,
@@ -197,8 +198,7 @@ The owner selected the five task scopes above as the benchmark task set on
 December 20, 2026. The acceptance criteria below are proposed baselines and
 must be confirmed in each task's shared GitHub Issue before runs begin. Freeze
 each task's complete experiment inputs, including the confirmed criteria. No
-shared task Issues, frozen manifests, candidate runs, or Quality reviews are
-recorded yet.
+shared task Issues, candidate runs, or Quality reviews are recorded yet.
 
 For each approved task, all candidates must start from the same frozen base
 commit and equivalent isolated fixtures. Do not make a candidate's unreviewed
@@ -272,8 +272,10 @@ task-specific inputs before scored runs.
 
 ## 4. Run Records and Traceability
 
-Each implementation run should have an immutable record. Store shared task
-and experiment configuration once in the experiment manifest. Record:
+Each implementation run should have an immutable record. The shared task
+scope and acceptance criteria belong in the approved GitHub Issue. Record
+run-specific configuration and evidence with each candidate run; a separate
+experiment manifest is not required. Record:
 
 - Task identifier and title
 - Candidate label and unique run ID
@@ -296,7 +298,8 @@ and experiment configuration once in the experiment manifest. Record:
 ## 5. Execution Records
 
 The [project protocol](benchmark-protocol.md) defines the pilot and scored-run
-procedure. Task-specific approvals, run parameters, outcomes, and verification
-evidence must be recorded in the approved task Issue and experiment manifest.
+procedure. The approved task Issue is the task scope and acceptance record.
+Record run parameters, outcomes, and verification evidence with each
+candidate run.
 The backlog entries in this document do not indicate task approval or run
 completion.

@@ -52,8 +52,8 @@ the separate experimental process: common task requirements and baseline,
 traceable interactions and checks, isolated candidate runs, blind Quality
 review, and documented human selection. These process requirements are not
 ELCE product functionality. The owner selected five benchmark task scopes on
-December 20, 2026; their shared Issues and frozen experiment manifests are not
-yet recorded, and no candidate runs or Quality reviews are currently recorded.
+December 20, 2026; their shared Issues are not yet recorded, and no candidate
+runs or Quality reviews are currently recorded.
 
 ### 2.3 System Design
 
@@ -85,7 +85,7 @@ The repository also contains the five selected benchmark task scopes, an
 approved scorecard, agent instructions, and a pilot protocol. Craft-interest
 selection, saved projects, and complete draft access restrictions are not
 implemented as described in the README. Task-specific shared Issues and
-experiment manifests remain to be prepared before scored runs.
+run-specific configuration remain to be prepared before scored runs.
 
 The pilot and final benchmark had not been run as of this report's November
 21, 2026 submission, and no model scores or comparison results are claimed
@@ -254,12 +254,12 @@ The comparison score is out of 100 points:
   or renormalize missing components.
 
 ### 3.4 Data Collection
-- Save the approved task, SRS requirement IDs and acceptance criteria, one
-  immutable record per candidate run, and an experiment-level manifest under
-  `.benchmark/` or a user-approved storage location. Include chronological
-  prompts, response summaries, corrective iterations, base commit, model/tool
-  details, environment, timings, available telemetry, outcomes and supporting
-  evidence. Do not record secrets.
+- Save the approved task and acceptance criteria in the shared Issue, plus one
+  immutable record per candidate run under `.benchmark/` or a user-approved
+  storage location. Include chronological prompts, response summaries,
+  corrective iterations, base commit, model/tool details, environment,
+  timings, available telemetry, outcomes and supporting evidence. Do not
+  record secrets.
 - Record checks and anonymized Quality reviews separately; distinguish missing
   evidence from failed checks. Aggregate comparable results in the final report.
 - Preserve frozen AI findings and severities, final selected

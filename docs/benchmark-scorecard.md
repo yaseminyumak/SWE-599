@@ -332,7 +332,7 @@ score winner and user selection explicitly.
 
 | Field | Record |
 |---|---|
-| Experiment / task / frozen manifest version | |
+| Experiment / task / shared Issue and scope version | |
 | Weighted-score winner (candidate/model and aggregate score) | |
 | User-selected candidate/model | |
 | Selected implementation `run_id` | |

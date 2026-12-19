@@ -32,7 +32,7 @@ available deterministic test evidence.
   or snapshots of unknown provenance. If one is supplied, stop and request a
   clean review bundle; mark conclusions without independent evidence unknown.
 - Review each candidate independently using the same rubric and task context,
-  identified only by a neutral label such as candidate-A; do not compare
+  identified only by a neutral label such as candidate-01; do not compare
   candidates.
 - Do not ask for, infer, or access model/provider identities, other candidates'
   code or results, or the identity mapping until all reviews are finalized.
@@ -116,7 +116,7 @@ or the nature of a required correction.
 Return valid JSON followed by a concise human-readable summary. JSON shape:
 
 {
-  "candidate_id": "candidate-A",
+  "candidate_id": "candidate-01",
   "blind_review_compromised": false,
   "acceptance_criteria": [
     {
