@@ -36,11 +36,15 @@ software-development tasks under documented, equivalent conditions.
 | Dec 21, 2026, 19:00 (fixed) | Presentation and demo | Present the poster and demonstrate the project in person. |
 
 The compressed target dates are historical planning targets, not claims of
-completion. The owner selected five benchmark task scopes, described in the
-[Benchmark Requirements and Protocol](benchmark-requirements.md). Their
-shared Issues and run-specific configuration are not yet recorded, and no
-candidate runs or blind Quality reviews are currently recorded. Do not silently
-omit required runs or evidence.
+completion. The five approved benchmark tasks (TASK-0001 through TASK-0005,
+Issues #5 and #7–#10), described in the
+[Benchmark Requirements and Protocol](benchmark-requirements.md), have been
+executed across all five models (25 runs total), independently checked,
+blind-reviewed by Quality, scored (v1.10 and retrospective v1.11), and
+integrated on `main` after owner selection; see
+[benchmark results](../.benchmark/results.md) and
+[Coding token usage](../.benchmark/coding-tokens.md). Do not silently omit
+required runs or evidence.
 The benchmark-preparation and pilot wording above reflects the December 19
 readiness revision: separate workspaces, databases, and uploads are required;
 Docker, credential brokers, mount/sentinel proof, and fixture-hash comparisons

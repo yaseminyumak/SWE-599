@@ -51,9 +51,10 @@ The [Benchmark Requirements and Protocol](benchmark-requirements.md) records
 the separate experimental process: common task requirements and baseline,
 traceable interactions and checks, isolated candidate runs, blind Quality
 review, and documented human selection. These process requirements are not
-ELCE product functionality. The owner selected five benchmark task scopes on
-December 20, 2026; their shared Issues are not yet recorded, and no candidate
-runs or Quality reviews are currently recorded.
+ELCE product functionality. The five selected benchmark tasks (TASK-0001 through TASK-0005, Issues #5 and
+#7–#10) were executed across all five models (25 runs total), blind-reviewed by
+Quality, scored, and integrated on `main` on December 20, 2026; see
+[benchmark results](../.benchmark/results.md).
 
 ### 2.3 System Design
 
@@ -74,27 +75,31 @@ follow the documented benchmark procedure.
 ### 2.4 Current Progress and Limitations
 
 The repository contains the Phase 1 application, its SRS, Prisma schema and
-migrations, and tests for registration, sessions, public profiles, and
-project creation. The README documents authentication, public profiles,
-project management, following, discovery, likes, and comments. The existence
-of these files and features is not a claim that every SRS requirement has
-passed acceptance testing; test, lint, and build results must be reported only
-when independently run and recorded.
+migrations, and tests covering registration, sessions, public profiles,
+project creation, comment profile links, comment deletion, difficulty
+filtering, saved projects, and drafts. The README documents authentication,
+public profiles, project management, drafts, saved projects, following,
+discovery, likes, and comments. The existence of these files and features is
+not a claim that every SRS requirement has passed acceptance testing; test,
+lint, and build results must be reported only when independently run and
+recorded.
 
 The repository also contains the five selected benchmark task scopes, an
-approved scorecard, agent instructions, and a pilot protocol. Craft-interest
-selection, saved projects, and complete draft access restrictions are not
-implemented as described in the README. Task-specific shared Issues and
-run-specific configuration remain to be prepared before scored runs.
+approved scorecard, agent instructions, a pilot protocol, and the completed
+scored-benchmark records. Selecting craft interests remains unimplemented as
+described in the README.
 
 The pilot and final benchmark had not been run as of this report's November
-21, 2026 submission, and no model scores or comparison results are claimed
-here. A December 19 protocol update uses separate host-local workspaces;
-Docker and credential brokers are optional. Network and OS-level boundaries
-remain unverified limitations, not launch prerequisites. Previous task/run
-records were cleared; no candidate runs or Quality reviews are currently
-recorded for the five selected tasks. The pilot is separate from the scored
-task set. See the [project protocol](benchmark-protocol.md) for current rules.
+21, 2026 submission, and no model scores or comparison results were claimed
+at submission time. A December 19 protocol update uses separate host-local
+workspaces; Docker and credential brokers are optional. Network and OS-level
+boundaries remain unverified limitations, not launch prerequisites. On
+December 20, 2026, all five scored tasks (25 candidate runs) were completed,
+blind-reviewed by Quality, scored (v1.10 and retrospective v1.11), and
+integrated on `main`; see [benchmark results](../.benchmark/results.md) and
+[Coding token usage](../.benchmark/coding-tokens.md). The pilot remains
+separate from the scored task set. See the [project protocol](benchmark-protocol.md)
+for current rules.
 
 ## 3. Agentic Performance Evaluation Framework
 

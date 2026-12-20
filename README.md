@@ -60,22 +60,21 @@ Social platform for craft enthusiasts, makers, and creative businesses.
 - `npm run start` - start production
 - `npm run lint` - lint
 - `npm run seed:demo` - add example profiles and projects without replacing existing records
-- `node --test tests/register-schema.test.mjs` - registration validation tests (Node.js 24)
-- `node --test tests/auth-session.test.mjs` - session revocation tests (Node.js 24)
-- `node --test tests/public-profile.test.mjs` - public profile tests using an isolated temporary database (Node.js 24)
-- `node --test tests/project-creation.test.mjs` - project creation and validation tests using an isolated temporary database (Node.js 24)
+- `node --test tests/*.test.mjs` - run all Node.js 24 tests (auth, profiles, project creation, comment links, comment deletion, difficulty filtering, saved projects, and drafts)
 
 ## Features (Phase 1 MVP)
 
 - User authentication & profiles with owner-editable biographies and profile images
 - Public profiles showing available craft interests, follow counts, and published projects
 - Following and unfollowing makers
-- Craft project publishing with category & media
+- Craft project publishing with category, difficulty, & media
+- Saving drafts, publishing, and unpublishing projects with owner-only draft visibility
 - Owner-only project editing and deletion with confirmation
+- Saving/bookmarking published projects and viewing them on the owner's private profile
 - Structured material & tool lists
 - Ordered step-by-step instructions
-- Likes & comments
-- Search by project title, description, or material name and category filtering
+- Likes & comments (with commenter profile links and owner-only comment deletion)
+- Search by project title, description, or material name, category filtering, and difficulty filtering
 
 ## Categories and localization
 
@@ -104,10 +103,10 @@ supported. Uploads are converted to WebP and stored
 in the gitignored `data/uploads/` directory; back up this directory alongside
 the database. Local storage requires a persistent, writable filesystem and is
 not suitable for serverless deployments. Uploaded files are not automatically
-deleted when a profile image is replaced or a project is edited or deleted. Saved projects
-are not implemented. Selecting craft interests is not yet implemented. Public
-profiles and the project listing exclude drafts, but draft access restrictions
-across other project APIs are not yet implemented.
+deleted when a profile image is replaced or a project is edited or deleted.
+Published projects can be saved and viewed in the owner's private saved-projects
+list, and draft projects are restricted to their owner and can be published or
+unpublished. Selecting craft interests is not yet implemented.
 
 Publishing a project requires at least one image and one material with a
 quantity. The first image is the cover. Material units, step titles, duration
