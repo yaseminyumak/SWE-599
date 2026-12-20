@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>SWE 599 Poster — Performance Evaluation of Agentic Software Development</title>
+<style>
+  @page {
+    size: 1189mm 841mm;
+    margin: 0;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  html, body {
+    width: 1189mm;
+    height: 841mm;
+    background: #ffffff;
+    font-family: 'Helvetica Neue', 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+    color: #1B2A38;
+    overflow: hidden;
+  }
+
+  .poster {
+    width: 1189mm;
+    height: 841mm;
+    display: flex;
+    flex-direction: column;
+    background: #EDF3F5;
+  }
+
+  /* ================= HEADER BANNER (Playable Lab dark navy style) ================= */
+  .header {
+    height: 118mm;
+    background: linear-gradient(135deg, #10263B 0%, #16344B 55%, #124052 100%);
+    color: #FFFFFF;
+    padding: 0 22mm;
+    display: grid;
+    grid-template-columns: 205mm 1fr 270mm;
+    align-items: center;
+    gap: 12mm;
+    border-bottom: 4mm solid #0D6A68;
+    flex-shrink: 0;
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 12mm;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 11mm;
+  }
+
+  .boun-logo {
+    width: 84mm;
+    height: 84mm;
+    border-radius: 50%;
+    background: #FFFFFF;
+    padding: 1.5mm;
+    box-shadow: 0 2mm 6mm rgba(0, 0, 0, 0.28);
+    flex-shrink: 0;
+  }
+
+  .meta-block {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5mm;
+    line-height: 1.22;
+  }
+
+  .meta-label {
+    font-size: 17pt;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: #8CD3CF;
+    border-bottom: 0.8mm solid rgba(140, 211, 207, 0.5);
+    padding-bottom: 1mm;
+    width: fit-content;
+  }
+
+  .meta-name {
+    font-size: 24pt;
+    font-weight: 700;
+    color: #FFFFFF;
+    white-space: nowrap;
+  }
+
+  .meta-sub {
+    font-size: 17pt;
+    color: #CBD9E6;
+    white-space: nowrap;
+  }
+
+  .header-center {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4mm;
+  }
+
+  .poster-title {
+    font-size: 58pt;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    line-height: 1.1;
+    color: #FFFFFF;
+  }
+
+  .poster-subtitle {
+    font-size: 22pt;
+    font-weight: 400;
+    color: #D2E8E7;
+    letter-spacing: 0.2px;
+  }
+
+  .qr-card {
+    background: #FFFFFF;
+    border-radius: 4mm;
+    padding: 3.5mm 3.5mm 2.2mm 3.5mm;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5mm;
+    box-shadow: 0 2mm 6mm rgba(0, 0, 0, 0.28);
+    flex-shrink: 0;
+  }
+
+  .qr-card img {
+    width: 50mm;
+    height: 50mm;
+    display: block;
+  }
+
+  .qr-label {
+    font-size: 12pt;
+    font-weight: 800;
+    color: #16344B;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+  }
+
+  /* ================= MAIN 3-COLUMN BODY ================= */
+  .body-grid {
+    flex: 1;
+    padding: 10mm 14mm 10mm 14mm;
+    display: grid;
+    grid-template-columns: 294mm 553mm 294mm;
+    gap: 10mm;
+    min-height: 0;
+  }
+
+  .col {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 6.5mm;
+    min-height: 0;
+  }
+
+  /* ================= SECTION HEADINGS & CARDS ================= */
+  .section {
+    display: flex;
+    flex-direction: column;
+    gap: 3mm;
+  }
+
+  .section-grow {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 3mm;
+  }
+
+  .sec-title {
+    font-size: 27pt;
+    font-weight: 800;
+    color: #0D6A68;
+    text-align: center;
+    padding-bottom: 1.8mm;
+    border-bottom: 1.4mm solid #0D6A68;
+    letter-spacing: 0.1px;
+  }
+
+  .sec-title-navy {
+    color: #16344B;
+    border-bottom-color: #16344B;
+  }
+
+  .card {
+    background: #FFFFFF;
+    border: 0.6mm solid #C5D9DD;
+    border-radius: 3.5mm;
+    padding: 5mm 6mm;
+  }
+
+  .card-white {
+    background: #FFFFFF;
+    border: 0.6mm solid #C5D9DD;
+    border-radius: 3.5mm;
+    padding: 5mm 6mm;
+  }
+
+  .card-highlight {
+    background: linear-gradient(180deg, #EBF5F5 0%, #FFFFFF 100%);
+    border: 0.8mm solid #0D6A68;
+    border-radius: 3.5mm;
+    padding: 5mm 6mm;
+  }
+
+  .sub-heading {
+    font-size: 20pt;
+    font-weight: 800;
+    color: #16344B;
+    margin-bottom: 1.5mm;
+  }
+
+  .sub-caption {
+    font-size: 14.5pt;
+    color: #506678;
+    margin-bottom: 2.5mm;
+    line-height: 1.28;
+  }
+
+  p, li {
+    font-size: 18.5pt;
+    line-height: 1.38;
+    color: #223240;
+  }
+
+  ul.clean {
+    padding-left: 7mm;
+    display: flex;
+    flex-direction: column;
+    gap: 2.8mm;
+  }
+
+  ul.clean li::marker {
+    color: #0D6A68;
+    font-weight: 800;
+  }
+
+  strong {
+    color: #102436;
+    font-weight: 700;
+  }
+
+  /* ================= KPI STRIP ================= */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5mm;
+  }
+
+  .kpi-box {
+    background: #EFF6F6;
+    border: 0.6mm solid #C0D8DA;
+    border-top: 2mm solid #0D6A68;
+    border-radius: 3.5mm;
+    padding: 6mm 4mm;
+    text-align: center;
+  }
+
+  .kpi-box.navy {
+    border-top-color: #16344B;
+    background: #F0F4F8;
+  }
+
+  .kpi-val {
+    font-size: 34pt;
+    font-weight: 800;
+    color: #16344B;
+    line-height: 1.08;
+  }
+
+  .kpi-val.teal {
+    color: #0D6A68;
+  }
+
+  .kpi-lbl {
+    font-size: 15pt;
+    font-weight: 600;
+    color: #42596B;
+    margin-top: 2mm;
+    line-height: 1.24;
+  }
+
+  /* ================= RQ LIST ================= */
+  .rq-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 2.6mm;
+    margin-top: 2mm;
+  }
+
+  .rq-item {
+    display: grid;
+    grid-template-columns: 20mm 1fr;
+    gap: 3mm;
+    align-items: start;
+    font-size: 16pt;
+    line-height: 1.3;
+  }
+
+  .rq-badge {
+    background: #16344B;
+    color: #FFFFFF;
+    font-size: 13.5pt;
+    font-weight: 800;
+    text-align: center;
+    padding: 1.2mm 1.5mm;
+    border-radius: 2mm;
+    margin-top: 0.5mm;
+  }
+
+  /* ================= TABLES ================= */
+  table.compact {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15.5pt;
+  }
+
+  table.compact th {
+    background: #16344B;
+    color: #FFFFFF;
+    font-weight: 700;
+    text-align: left;
+    padding: 2.6mm 3mm;
+    font-size: 15pt;
+  }
+
+  table.compact td {
+    padding: 2.4mm 3mm;
+    border-bottom: 0.4mm solid #D4E2E4;
+    vertical-align: middle;
+    line-height: 1.22;
+  }
+
+  table.compact tr:nth-child(even) td {
+    background: #F4F9F9;
+  }
+
+  .size-pill {
+    display: inline-block;
+    background: #DCEEEE;
+    color: #0D6A68;
+    font-weight: 800;
+    font-size: 13pt;
+    padding: 0.7mm 2.2mm;
+    border-radius: 2mm;
+    text-align: center;
+    min-width: 13mm;
+  }
+
+  .pick-pill {
+    display: inline-block;
+    background: #E5EEF5;
+    color: #16344B;
+    font-weight: 700;
+    font-size: 13.5pt;
+    padding: 0.7mm 2.4mm;
+    border-radius: 2mm;
+  }
+
+  /* ================= APP SCREENSHOT ================= */
+  .app-shot-wrap {
+    border: 0.6mm solid #C0D3D8;
+    border-radius: 3mm;
+    overflow: hidden;
+    background: #FAF5F2;
+  }
+
+  .app-shot-wrap img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .app-shot-wrap img.fit-contain {
+    width: 100%;
+    max-height: 152mm;
+    object-fit: contain;
+    background: #F6EFEA;
+  }
+
+  .app-shot-caption {
+    font-size: 13.5pt;
+    color: #364B5B;
+    background: #F2F7F8;
+    padding: 2mm 3.2mm;
+    border-top: 0.4mm solid #D4E2E4;
+    line-height: 1.26;
+  }
+
+  /* ================= RUBRIC STACKED BAR ================= */
+  .rubric-bar {
+    display: flex;
+    height: 14mm;
+    border-radius: 2.8mm;
+    overflow: hidden;
+    font-size: 15pt;
+    font-weight: 800;
+    color: #FFFFFF;
+    margin: 2.5mm 0 3.5mm 0;
+  }
+
+  .rubric-seg {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+  }
+
+  .rubric-legend {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2.2mm 4mm;
+    font-size: 14.8pt;
+    line-height: 1.25;
+  }
+
+  .rubric-leg-item {
+    display: flex;
+    align-items: center;
+    gap: 2.4mm;
+  }
+
+  .dot {
+    width: 4.2mm;
+    height: 4.2mm;
+    border-radius: 1mm;
+    flex-shrink: 0;
+  }
+
+  /* ================= TECH STACK ================= */
+  .tech-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2.6mm;
+  }
+
+  .tech-pill {
+    background: #FFFFFF;
+    border: 0.55mm solid #B8D0D4;
+    color: #16344B;
+    font-size: 14.2pt;
+    font-weight: 700;
+    padding: 1.8mm 3.6mm;
+    border-radius: 2.8mm;
+  }
+
+  /* ================= CENTER TWO-UP PANELS ================= */
+  .two-col-42-58 {
+    display: grid;
+    grid-template-columns: 222mm 1fr;
+    gap: 8mm;
+    align-items: stretch;
+  }
+
+  .two-col-52-48 {
+    display: grid;
+    grid-template-columns: 274mm 1fr;
+    gap: 8mm;
+    align-items: stretch;
+  }
+
+  /* ================= HEATMAP TABLE ================= */
+  table.heatmap {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 2.2mm;
+    font-size: 16pt;
+  }
+
+  table.heatmap th {
+    font-size: 14.5pt;
+    font-weight: 800;
+    color: #16344B;
+    text-align: center;
+    padding-bottom: 1.5mm;
+    line-height: 1.15;
+  }
+
+  table.heatmap th.row-hdr {
+    text-align: left;
+    padding-right: 2mm;
+    white-space: nowrap;
+    font-size: 15pt;
+  }
+
+  table.heatmap td.cell {
+    text-align: center;
+    font-weight: 800;
+    font-size: 17pt;
+    padding: 5.8mm 1.5mm;
+    border-radius: 2.4mm;
+  }
+
+  table.heatmap td.owner-pick {
+    outline: 1.4mm solid #102436;
+    outline-offset: -0.7mm;
+    box-shadow: 0 1mm 2.8mm rgba(16, 36, 54, 0.28);
+  }
+
+  .hm-legend {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13.8pt;
+    color: #42596B;
+    margin-top: 2mm;
+    padding: 0 1.5mm;
+  }
+
+  .hm-key {
+    display: inline-flex;
+    align-items: center;
+    gap: 2.2mm;
+  }
+
+  .hm-outline-swatch {
+    width: 6mm;
+    height: 4mm;
+    border: 1.1mm solid #102436;
+    border-radius: 1mm;
+    display: inline-block;
+  }
+
+  .hm-fail-swatch {
+    width: 6mm;
+    height: 4mm;
+    background: #F5D5D0;
+    border: 0.5mm solid #C77C73;
+    border-radius: 1mm;
+    display: inline-block;
+  }
+
+  /* ================= NOTE BANNER ================= */
+  .note-strip {
+    font-size: 14.5pt;
+    color: #2E4455;
+    background: #EEF6F6;
+    border-left: 1.4mm solid #0D6A68;
+    padding: 2.6mm 3.6mm;
+    border-radius: 0 2.5mm 2.5mm 0;
+    line-height: 1.3;
+  }
+
+  /* ================= INSIGHT CARDS ================= */
+  .insight-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4mm;
+    flex: 1;
+  }
+
+  .insight-box {
+    background: #FFFFFF;
+    border-left: 2.2mm solid #0D6A68;
+    border-top: 0.4mm solid #D2E1E4;
+    border-right: 0.4mm solid #D2E1E4;
+    border-bottom: 0.4mm solid #D2E1E4;
+    border-radius: 0 3mm 3mm 0;
+    padding: 5mm 5.8mm;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .insight-box.warn {
+    border-left-color: #B84A39;
+    background: #FFF9F8;
+  }
+
+  .insight-box.navy {
+    border-left-color: #16344B;
+  }
+
+  .insight-title {
+    font-size: 18.5pt;
+    font-weight: 800;
+    color: #16344B;
+    margin-bottom: 1.5mm;
+  }
+
+  .insight-box.warn .insight-title {
+    color: #8E2C1F;
+  }
+
+  .insight-text {
+    font-size: 17pt;
+    line-height: 1.38;
+    color: #243544;
+  }
+
+  /* ================= REFERENCES ================= */
+  .refs {
+    display: flex;
+    flex-direction: column;
+    gap: 2.6mm;
+    font-size: 14.2pt;
+    line-height: 1.3;
+    color: #2E4252;
+  }
+
+  .refs strong {
+    color: #0D6A68;
+  }
+
+  /* ================= SVG HELPERS ================= */
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+</style>
+</head>
+<body>
+<div class="poster">
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="header">
+    <div class="header-left">
+      <img class="boun-logo" src="assets/boun-logo.png" alt="Boğaziçi University Logo" />
+      <div class="meta-block">
+        <div class="meta-label">Student</div>
+        <div class="meta-name">Yasemin Yumak</div>
+        <div class="meta-sub">ID: 2024719177</div>
+      </div>
+    </div>
+
+    <div class="header-center">
+      <div class="poster-title">Performance Evaluation of Agentic Software Development</div>
+      <div class="poster-subtitle">A Controlled 5×5 Coding-Model Benchmark on ELCE &nbsp;•&nbsp; SWE 599 Master’s Capstone Project &nbsp;•&nbsp; Boğaziçi University, Fall 2026</div>
+    </div>
+
+    <div class="header-right">
+      <div class="meta-block" style="text-align: right; align-items: flex-end;">
+        <div class="meta-label">Advisor</div>
+        <div class="meta-name">Assoc. Prof. Atay Özgövde</div>
+        <div class="meta-sub">Software Engineering (SWE)</div>
+      </div>
+      <div class="qr-card">
+        <img src="assets/github-qr.svg" alt="GitHub Repository QR Code" />
+        <div class="qr-label">GitHub Repo</div>
+      </div>
+      <img class="boun-logo" src="assets/boun-logo.png" alt="Boğaziçi University Logo" />
+    </div>
+  </header>
+
+  <!-- ==================== 3-COLUMN BODY ==================== -->
+  <main class="body-grid">
+
+    <!-- ==================== LEFT COLUMN ==================== -->
+    <div class="col">
+
+      <!-- INTRODUCTION & RQs -->
+      <section class="section">
+        <h2 class="sec-title">Introduction &amp; Research Questions</h2>
+        <div class="card">
+          <p style="margin-bottom: 3mm;">
+            Coding agents can edit full-stack applications in minutes, yet functional checks alone rarely capture <strong>maintainability, resource cost, or interface usability</strong>. We evaluated five GitHub Copilot models under a controlled protocol on <strong>ELCE</strong>, a Turkish handmade craft-sharing web application.
+          </p>
+          <div class="rq-grid">
+            <div class="rq-item">
+              <span class="rq-badge">RQ1</span>
+              <span><strong>Delivery:</strong> How often does each model satisfy all acceptance criteria without manual fixes?</span>
+            </div>
+            <div class="rq-item">
+              <span class="rq-badge">RQ2</span>
+              <span><strong>Quality:</strong> How do anonymized outputs compare on maintainability, architectural fit, and review findings?</span>
+            </div>
+            <div class="rq-item">
+              <span class="rq-badge">RQ3</span>
+              <span><strong>Efficiency:</strong> How do elapsed time, token use, and estimated USD cost vary across models?</span>
+            </div>
+            <div class="rq-item">
+              <span class="rq-badge">RQ4</span>
+              <span><strong>Preference:</strong> How often does the product owner select the highest-scoring candidate?</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ELCE & 5 TASKS -->
+      <section class="section">
+        <h2 class="sec-title">ELCE System &amp; Five Benchmark Tasks</h2>
+        <div class="card-white" style="padding: 4.5mm 5mm; display: flex; flex-direction: column; gap: 3.5mm;">
+          <table class="compact">
+            <thead>
+              <tr>
+                <th style="width: 14%;">Task</th>
+                <th style="width: 14%;">Size</th>
+                <th>Feature Scope (Acceptance Criteria)</th>
+                <th style="width: 22%;">Owner Pick</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>T1</strong></td>
+                <td><span class="size-pill">XS</span></td>
+                <td>Link comment author to public profile <em>(2 criteria)</em></td>
+                <td><span class="pick-pill">Codex</span></td>
+              </tr>
+              <tr>
+                <td><strong>T2</strong></td>
+                <td><span class="size-pill">S</span></td>
+                <td>Author-only comment deletion &amp; count sync <em>(3 criteria)</em></td>
+                <td><span class="pick-pill">Codex</span></td>
+              </tr>
+              <tr>
+                <td><strong>T3</strong></td>
+                <td><span class="size-pill">M</span></td>
+                <td>Localized difficulty labels &amp; combined filters <em>(4 criteria)</em></td>
+                <td><span class="pick-pill">Sonnet</span></td>
+              </tr>
+              <tr>
+                <td><strong>T4</strong></td>
+                <td><span class="size-pill">M+</span></td>
+                <td>Private saved-projects list with sync <em>(5 criteria)</em></td>
+                <td><span class="pick-pill">Gemini</span></td>
+              </tr>
+              <tr>
+                <td><strong>T5</strong></td>
+                <td><span class="size-pill">L</span></td>
+                <td>Private drafts, validation, publish &amp; withdraw <em>(6 criteria)</em></td>
+                <td><span class="pick-pill">Terra</span></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="app-shot-wrap">
+            <img src="assets/elce-home.png" alt="ELCE Homepage and Discovery View" />
+            <div class="app-shot-caption">
+              <strong>ELCE Homepage (T3 — Selected Sonnet 5.5):</strong> Full discovery screen with category chips, search, localized difficulty filters (<em>Kolay / Orta / Zor</em>), and craft project cards.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCORING RUBRIC -->
+      <section class="section">
+        <h2 class="sec-title">100-Point Evaluation Rubric</h2>
+        <div class="card">
+          <p style="font-size: 15.8pt; margin-bottom: 1.5mm;">
+            <strong>75 pts</strong> reward delivered software; <strong>25 pts</strong> reward efficiency. A verified acceptance failure sets the task score to <strong>0</strong>.
+          </p>
+          <div class="rubric-bar">
+            <div class="rubric-seg" style="width: 35%; background: #16344B;">35</div>
+            <div class="rubric-seg" style="width: 25%; background: #0D6A68;">25</div>
+            <div class="rubric-seg" style="width: 15%; background: #2D8A86;">15</div>
+            <div class="rubric-seg" style="width: 10%; background: #4F7D9E;">10</div>
+            <div class="rubric-seg" style="width: 10%; background: #7399B5;">10</div>
+            <div class="rubric-seg" style="width: 5%;  background: #9BB4C7; color: #16344B;">5</div>
+          </div>
+          <div class="rubric-legend">
+            <div class="rubric-leg-item"><span class="dot" style="background:#16344B;"></span><span><strong>Acceptance (35):</strong> All criteria pass</span></div>
+            <div class="rubric-leg-item"><span class="dot" style="background:#0D6A68;"></span><span><strong>Quality (25):</strong> Maint. + Arch. fit</span></div>
+            <div class="rubric-leg-item"><span class="dot" style="background:#2D8A86;"></span><span><strong>Findings (15):</strong> −15/8/3/1 per issue</span></div>
+            <div class="rubric-leg-item"><span class="dot" style="background:#4F7D9E;"></span><span><strong>Time (10):</strong> 10 × best / own</span></div>
+            <div class="rubric-leg-item"><span class="dot" style="background:#7399B5;"></span><span><strong>Cost (10):</strong> 10 × lowest / own</span></div>
+            <div class="rubric-leg-item"><span class="dot" style="background:#9BB4C7;"></span><span><strong>Corrections (5):</strong> 5 (0) / 3.5 (1 retry)</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TECH STACK -->
+      <section class="section">
+        <h2 class="sec-title">Tech Stack &amp; Environment</h2>
+        <div class="card-white" style="padding: 4mm 5mm;">
+          <div class="tech-pills">
+            <span class="tech-pill">Next.js 16</span>
+            <span class="tech-pill">TypeScript</span>
+            <span class="tech-pill">Prisma 6 + SQLite</span>
+            <span class="tech-pill">Tailwind CSS</span>
+            <span class="tech-pill">OpenCode 2.3.2</span>
+            <span class="tech-pill">GitHub Copilot</span>
+            <span class="tech-pill">SonarQube</span>
+            <span class="tech-pill">Kimi-K3.1-Pro (Blind Reviewer)</span>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- ==================== CENTER COLUMN ==================== -->
+    <div class="col">
+
+      <!-- EXPERIMENTAL WORKFLOW -->
+      <section class="section">
+        <h2 class="sec-title sec-title-navy">Controlled Experimental Protocol (5 Tasks × 5 Models = 25 Runs)</h2>
+        <div class="card-white" style="padding: 6mm 6.5mm;">
+          <!-- Crisp Vector Workflow SVG -->
+          <svg viewBox="0 0 1120 256" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica Neue, Arial, sans-serif">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#4A6B7C" />
+              </marker>
+              <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0D6A68" />
+              </marker>
+            </defs>
+
+            <!-- Step 1: Shared Issue -->
+            <rect x="4" y="34" width="160" height="162" rx="10" fill="#16344B" />
+            <text x="84" y="64" text-anchor="middle" fill="#8CD3CF" font-size="14" font-weight="800" letter-spacing="1">STEP 1</text>
+            <text x="84" y="92" text-anchor="middle" fill="#FFFFFF" font-size="18" font-weight="800">Shared Issue</text>
+            <text x="84" y="114" text-anchor="middle" fill="#FFFFFF" font-size="18" font-weight="800">&amp; Baseline</text>
+            <text x="84" y="142" text-anchor="middle" fill="#D2E4EE" font-size="13.5">Identical prompt,</text>
+            <text x="84" y="160" text-anchor="middle" fill="#D2E4EE" font-size="13.5">acceptance criteria,</text>
+            <text x="84" y="178" text-anchor="middle" fill="#D2E4EE" font-size="13.5">&amp; starting commit</text>
+
+            <line x1="164" y1="115" x2="195" y2="115" stroke="#4A6B7C" stroke-width="2.8" marker-end="url(#arrow)" />
+
+            <!-- Step 2: 5 Isolated Workspaces -->
+            <rect x="200" y="6" width="224" height="218" rx="10" fill="#F2F8F8" stroke="#0D6A68" stroke-width="2.2" />
+            <text x="312" y="29" text-anchor="middle" fill="#0D6A68" font-size="13.5" font-weight="800" letter-spacing="0.5">STEP 2 • 5 WORKSPACES</text>
+
+            <rect x="214" y="40" width="196" height="27" rx="5" fill="#FFFFFF" stroke="#B7D4D3" stroke-width="1.3" />
+            <text x="312" y="58.5" text-anchor="middle" fill="#16344B" font-size="14" font-weight="700">Claude Sonnet 5.5</text>
+
+            <rect x="214" y="72" width="196" height="27" rx="5" fill="#FFFFFF" stroke="#B7D4D3" stroke-width="1.3" />
+            <text x="312" y="90.5" text-anchor="middle" fill="#16344B" font-size="14" font-weight="700">GPT-6.1 Terra</text>
+
+            <rect x="214" y="104" width="196" height="27" rx="5" fill="#FFFFFF" stroke="#B7D4D3" stroke-width="1.3" />
+            <text x="312" y="122.5" text-anchor="middle" fill="#16344B" font-size="14" font-weight="700">Claude Opus 5.5</text>
+
+            <rect x="214" y="136" width="196" height="27" rx="5" fill="#FFFFFF" stroke="#B7D4D3" stroke-width="1.3" />
+            <text x="312" y="154.5" text-anchor="middle" fill="#16344B" font-size="14" font-weight="700">Gemini 4 Hydrogen</text>
+
+            <rect x="214" y="168" width="196" height="27" rx="5" fill="#FFFFFF" stroke="#B7D4D3" stroke-width="1.3" />
+            <text x="312" y="186.5" text-anchor="middle" fill="#16344B" font-size="14" font-weight="700">GPT-5.3 Codex</text>
+
+            <text x="312" y="213" text-anchor="middle" fill="#3B5566" font-size="11.5" font-weight="700">Isolated DB &amp; media • 30 min • ≤1 retry</text>
+
+            <line x1="424" y1="115" x2="454" y2="115" stroke="#4A6B7C" stroke-width="2.8" marker-end="url(#arrow)" />
+
+            <!-- Step 3: Independent Verification -->
+            <rect x="459" y="34" width="178" height="162" rx="10" fill="#F4F7FA" stroke="#7E9BB0" stroke-width="2" />
+            <text x="548" y="61" text-anchor="middle" fill="#4A6B7C" font-size="13.5" font-weight="800" letter-spacing="0.8">STEP 3</text>
+            <text x="548" y="86" text-anchor="middle" fill="#16344B" font-size="16.5" font-weight="800">Independent Checks</text>
+            <text x="548" y="114" text-anchor="middle" fill="#2A3E4E" font-size="13.5">• Live AC &amp; API tests</text>
+            <text x="548" y="134" text-anchor="middle" fill="#2A3E4E" font-size="13.5">• Build, lint &amp; unit suite</text>
+            <text x="548" y="154" text-anchor="middle" fill="#2A3E4E" font-size="13.5">• Shared SonarQube scan</text>
+            <text x="548" y="174" text-anchor="middle" fill="#2A3E4E" font-size="13.5">• Session time/cost logs</text>
+
+            <line x1="637" y1="115" x2="667" y2="115" stroke="#4A6B7C" stroke-width="2.8" marker-end="url(#arrow)" />
+
+            <!-- Step 4: Blind AI Review -->
+            <rect x="672" y="34" width="174" height="162" rx="10" fill="#EDF6F6" stroke="#0D6A68" stroke-width="2" />
+            <text x="759" y="61" text-anchor="middle" fill="#0D6A68" font-size="13.5" font-weight="800" letter-spacing="0.8">STEP 4</text>
+            <text x="759" y="86" text-anchor="middle" fill="#16344B" font-size="16.5" font-weight="800">Blind Code Review</text>
+            <text x="759" y="114" text-anchor="middle" fill="#2A3E4E" font-size="13.5">Fixed evaluator:</text>
+            <text x="759" y="135" text-anchor="middle" fill="#0D6A68" font-size="14.5" font-weight="800">Kimi-K3.1-Pro</text>
+            <text x="759" y="158" text-anchor="middle" fill="#2A3E4E" font-size="13">Anonymized diffs; no</text>
+            <text x="759" y="176" text-anchor="middle" fill="#2A3E4E" font-size="13">model, time, or cost data</text>
+
+            <!-- Split arrows to Step 5a & 5b -->
+            <path d="M 846 115 L 865 115 L 865 62 L 882 62" fill="none" stroke="#4A6B7C" stroke-width="2.6" marker-end="url(#arrow)" />
+            <path d="M 846 115 L 865 115 L 865 166 L 882 166" fill="none" stroke="#0D6A68" stroke-width="2.6" marker-end="url(#arrowTeal)" />
+
+            <!-- Step 5a: Engineering Score -->
+            <rect x="887" y="18" width="228" height="88" rx="9" fill="#E9F0F6" stroke="#16344B" stroke-width="2" />
+            <text x="1001" y="45" text-anchor="middle" fill="#16344B" font-size="16" font-weight="800">Engineering Score (0–100)</text>
+            <text x="1001" y="69" text-anchor="middle" fill="#32485B" font-size="13.5">Acceptance, quality, findings,</text>
+            <text x="1001" y="88" text-anchor="middle" fill="#32485B" font-size="13.5">time, cost &amp; corrections</text>
+
+            <!-- Step 5b: Product Owner Decision -->
+            <rect x="887" y="118" width="228" height="96" rx="9" fill="#0D6A68" />
+            <text x="1001" y="145" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="800">Product Owner Selection</text>
+            <text x="1001" y="168" text-anchor="middle" fill="#D9F0EF" font-size="13.5">Human inspects UX &amp; merges</text>
+            <text x="1001" y="186" text-anchor="middle" fill="#D9F0EF" font-size="13.5">1 candidate → Next baseline</text>
+            <text x="1001" y="204" text-anchor="middle" fill="#9EE0DC" font-size="11.5" font-weight="700">(Separate from rubric score)</text>
+
+            <!-- Feedback loop arrow back to Step 1 -->
+            <path d="M 1001 214 L 1001 242 L 84 242 L 84 202" fill="none" stroke="#0D6A68" stroke-width="2.4" stroke-dasharray="7,4" marker-end="url(#arrowTeal)" />
+            <rect x="406" y="232" width="308" height="20" fill="#FFFFFF" />
+            <text x="560" y="247" text-anchor="middle" fill="#0D6A68" font-size="13.5" font-weight="800">Selected commit becomes next task’s baseline</text>
+          </svg>
+        </div>
+      </section>
+
+      <!-- KPI HIGHLIGHTS -->
+      <div class="kpi-row">
+        <div class="kpi-box">
+          <div class="kpi-val teal">24 / 25</div>
+          <div class="kpi-lbl">Runs Passed All Criteria<br/>(4 models 5/5; Codex 4/5)</div>
+        </div>
+        <div class="kpi-box navy">
+          <div class="kpi-val">92.05</div>
+          <div class="kpi-lbl">Top Mean Score<br/>Claude Sonnet 5.5 (T1–T3)</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-val teal">23.0 / 25</div>
+          <div class="kpi-lbl">Top Quality &amp; State Tasks<br/>GPT-6.1 Terra (T4–T5)</div>
+        </div>
+        <div class="kpi-box navy">
+          <div class="kpi-val">2 / 5</div>
+          <div class="kpi-lbl">Owner Pick = Top Score<br/>(T3 Sonnet &amp; T5 Terra)</div>
+        </div>
+      </div>
+
+      <!-- OVERALL MEAN SCORE + TASK HEATMAP -->
+      <section class="section">
+        <h2 class="sec-title sec-title-navy">Benchmark Results: Overall Ranking &amp; Task-by-Task Outcomes</h2>
+        <div class="two-col-42-58">
+
+          <!-- Left: Mean Score Bar Chart (Vector SVG) -->
+          <div class="card-white" style="padding: 5mm 5.5mm; display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+              <div class="sub-heading" style="margin-bottom: 1mm;">Mean Score Across All 5 Tasks (0–100)</div>
+              <div class="sub-caption">Includes T5 failure (0.00) for Codex; 4-task mean = 84.93.</div>
+            </div>
+            <svg viewBox="0 0 430 225" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica Neue, Arial, sans-serif">
+              <!-- Gridlines -->
+              <line x1="126" y1="10" x2="126" y2="195" stroke="#B9CCD1" stroke-width="1.5" />
+              <line x1="196" y1="10" x2="196" y2="195" stroke="#E4EEF0" stroke-width="1" stroke-dasharray="4,3" />
+              <line x1="266" y1="10" x2="266" y2="195" stroke="#E4EEF0" stroke-width="1" stroke-dasharray="4,3" />
+              <line x1="336" y1="10" x2="336" y2="195" stroke="#E4EEF0" stroke-width="1" stroke-dasharray="4,3" />
+              <line x1="406" y1="10" x2="406" y2="195" stroke="#E4EEF0" stroke-width="1" stroke-dasharray="4,3" />
+
+              <!-- Scale labels (0..100 => width 280px, 2.8px per pt) -->
+              <text x="126" y="213" text-anchor="middle" fill="#5A7080" font-size="11.5">0</text>
+              <text x="196" y="213" text-anchor="middle" fill="#5A7080" font-size="11.5">25</text>
+              <text x="266" y="213" text-anchor="middle" fill="#5A7080" font-size="11.5">50</text>
+              <text x="336" y="213" text-anchor="middle" fill="#5A7080" font-size="11.5">75</text>
+              <text x="406" y="213" text-anchor="middle" fill="#5A7080" font-size="11.5">100</text>
+
+              <!-- Sonnet 5.5: 92.05 => 257.74 -->
+              <text x="118" y="34" text-anchor="end" fill="#16344B" font-size="13.5" font-weight="800">Sonnet 5.5</text>
+              <rect x="126" y="16" width="257.7" height="26" rx="4" fill="#0D6A68" />
+              <text x="377" y="34" text-anchor="end" fill="#FFFFFF" font-size="13" font-weight="800">92.05</text>
+
+              <!-- GPT-6.1 Terra: 89.20 => 249.76 -->
+              <text x="118" y="71" text-anchor="end" fill="#16344B" font-size="13.5" font-weight="800">GPT-6.1 Terra</text>
+              <rect x="126" y="53" width="249.8" height="26" rx="4" fill="#16344B" />
+              <text x="369" y="71" text-anchor="end" fill="#FFFFFF" font-size="13" font-weight="800">89.20</text>
+
+              <!-- Opus 5.5: 84.48 => 236.54 -->
+              <text x="118" y="108" text-anchor="end" fill="#16344B" font-size="13.5" font-weight="700">Opus 5.5</text>
+              <rect x="126" y="90" width="236.5" height="26" rx="4" fill="#3B7B80" />
+              <text x="356" y="108" text-anchor="end" fill="#FFFFFF" font-size="13" font-weight="700">84.48</text>
+
+              <!-- Gemini 4 Hydrogen: 81.51 => 228.23 -->
+              <text x="118" y="145" text-anchor="end" fill="#16344B" font-size="13.5" font-weight="700">Gemini 4 Hyd.</text>
+              <rect x="126" y="127" width="228.2" height="26" rx="4" fill="#63989C" />
+              <text x="347" y="145" text-anchor="end" fill="#FFFFFF" font-size="13" font-weight="700">81.51</text>
+
+              <!-- GPT-5.3 Codex: 67.94 => 190.23 -->
+              <text x="118" y="182" text-anchor="end" fill="#16344B" font-size="13.5" font-weight="700">GPT-5.3 Codex</text>
+              <rect x="126" y="164" width="190.2" height="26" rx="4" fill="#9BB6BA" />
+              <text x="309" y="182" text-anchor="end" fill="#16344B" font-size="13" font-weight="800">67.94</text>
+              <!-- 4-task marker -->
+              <line x1="363.8" y1="163" x2="363.8" y2="191" stroke="#8E2C1F" stroke-width="2" stroke-dasharray="3,2" />
+              <text x="368" y="181" fill="#8E2C1F" font-size="10.5" font-weight="700">84.93 (4/5)</text>
+            </svg>
+            <div class="note-strip" style="margin-top: 2mm;">
+              <strong>Scope Split:</strong> On T1–T3, Sonnet averaged <strong>97.88</strong> vs. Terra <strong>89.75</strong>. On private-state tasks (T4–T5), Terra led <strong>88.37</strong> vs. Sonnet <strong>83.30</strong>.
+            </div>
+          </div>
+
+          <!-- Right: Task-by-Task Heatmap Table -->
+          <div class="card-white" style="padding: 5mm 5.5mm; display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+              <div class="sub-heading" style="margin-bottom: 1mm;">Scores by Task &amp; Product Owner Selection</div>
+              <div class="sub-caption">Darker teal indicates higher score; thick outline marks the integrated candidate.</div>
+            </div>
+            <table class="heatmap">
+              <thead>
+                <tr>
+                  <th class="row-hdr">Model</th>
+                  <th>T1<br/><span style="font-weight:600;font-size:12.5pt;color:#546A7B;">Profile</span></th>
+                  <th>T2<br/><span style="font-weight:600;font-size:12.5pt;color:#546A7B;">Delete</span></th>
+                  <th>T3<br/><span style="font-weight:600;font-size:12.5pt;color:#546A7B;">Difficulty</span></th>
+                  <th>T4<br/><span style="font-weight:600;font-size:12.5pt;color:#546A7B;">Saved</span></th>
+                  <th>T5<br/><span style="font-weight:600;font-size:12.5pt;color:#546A7B;">Drafts</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th class="row-hdr">Sonnet 5.5</th>
+                  <td class="cell" style="background:#0F5E5C;color:#FFFFFF;">98.89</td>
+                  <td class="cell" style="background:#1F6E6C;color:#FFFFFF;">95.74</td>
+                  <td class="cell owner-pick" style="background:#0D5B59;color:#FFFFFF;">99.00</td>
+                  <td class="cell" style="background:#8EB3B2;color:#16344B;">82.00</td>
+                  <td class="cell" style="background:#74A1A0;color:#16344B;">84.60</td>
+                </tr>
+                <tr>
+                  <th class="row-hdr">GPT-6.1 Terra</th>
+                  <td class="cell" style="background:#5E9291;color:#FFFFFF;">87.00</td>
+                  <td class="cell" style="background:#387E7D;color:#FFFFFF;">91.93</td>
+                  <td class="cell" style="background:#468685;color:#FFFFFF;">90.32</td>
+                  <td class="cell" style="background:#7AA5A4;color:#16344B;">83.94</td>
+                  <td class="cell owner-pick" style="background:#327A79;color:#FFFFFF;">92.79</td>
+                </tr>
+                <tr>
+                  <th class="row-hdr">Opus 5.5</th>
+                  <td class="cell" style="background:#6E9C9B;color:#16344B;">85.34</td>
+                  <td class="cell" style="background:#508B8A;color:#FFFFFF;">88.99</td>
+                  <td class="cell" style="background:#448584;color:#FFFFFF;">90.47</td>
+                  <td class="cell" style="background:#AFC9C8;color:#16344B;">77.65</td>
+                  <td class="cell" style="background:#9DBDBC;color:#16344B;">79.93</td>
+                </tr>
+                <tr>
+                  <th class="row-hdr">Gemini 4 Hyd.</th>
+                  <td class="cell" style="background:#729F9E;color:#16344B;">84.87</td>
+                  <td class="cell" style="background:#7EA8A7;color:#16344B;">83.51</td>
+                  <td class="cell" style="background:#689897;color:#FFFFFF;">85.93</td>
+                  <td class="cell owner-pick" style="background:#B2CBCB;color:#16344B;">77.18</td>
+                  <td class="cell" style="background:#BAD1D0;color:#16344B;">76.08</td>
+                </tr>
+                <tr>
+                  <th class="row-hdr">GPT-5.3 Codex</th>
+                  <td class="cell owner-pick" style="background:#2E7877;color:#FFFFFF;">93.24</td>
+                  <td class="cell owner-pick" style="background:#5F9291;color:#FFFFFF;">86.99</td>
+                  <td class="cell" style="background:#528C8B;color:#FFFFFF;">88.66</td>
+                  <td class="cell" style="background:#D9E7E7;color:#16344B;">70.81</td>
+                  <td class="cell" style="background:#F5D5D0;color:#8E2C1F;">0.00</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="hm-legend">
+              <span class="hm-key"><span class="hm-outline-swatch"></span> Integrated by Product Owner (5 tasks)</span>
+              <span class="hm-key"><span class="hm-fail-swatch"></span> Failed criteria (0/6 passed)</span>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- CODE QUALITY + EMPIRICAL DIVERGENCE -->
+      <section class="section">
+        <h2 class="sec-title sec-title-navy">Code Quality vs. Empirical Divergence in Practice</h2>
+        <div class="two-col-52-48">
+
+          <!-- Left: Dual-panel Quality (25) & Findings (15) Vector SVG -->
+          <div class="card-white" style="padding: 5.5mm 6mm; display: flex; flex-direction: column; justify-content: space-between; gap: 3.5mm;">
+            <div>
+              <div class="sub-heading" style="margin-bottom: 1mm;">Blind Review: Quality (max 25) &amp; Findings Score (max 15)</div>
+              <div class="sub-caption">Mean over 5 runs per model. Higher findings score = fewer severity deductions.</div>
+            </div>
+            <svg viewBox="0 0 560 222" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica Neue, Arial, sans-serif">
+              <!-- Panel headers -->
+              <text x="230" y="16" text-anchor="middle" fill="#16344B" font-size="13" font-weight="800">Code Quality (max 25)</text>
+              <text x="448" y="16" text-anchor="middle" fill="#0D6A68" font-size="13" font-weight="800">Findings Score (max 15)</text>
+
+              <!-- Panel 1 axis: x=130..330 (width 200 => 8px per pt) -->
+              <line x1="130" y1="26" x2="130" y2="194" stroke="#B9CCD1" stroke-width="1.4" />
+              <line x1="210" y1="26" x2="210" y2="194" stroke="#E4EEF0" stroke-width="1" stroke-dasharray="3,3" />
+              <line x1="290" y1="26" x2="290" y2="194" stroke="#E4EEF0" stroke-width="1" stroke-dasharray="3,3" />
+              <line x1="330" y1="26" x2="330" y2="194" stroke="#D1E0E3" stroke-width="1" />
+              <text x="130" y="211" text-anchor="middle" fill="#5A7080" font-size="11">0</text>
+              <text x="210" y="211" text-anchor="middle" fill="#5A7080" font-size="11">10</text>
+              <text x="290" y="211" text-anchor="middle" fill="#5A7080" font-size="11">20</text>
+              <text x="330" y="211" text-anchor="middle" fill="#5A7080" font-size="11">25</text>
+
+              <!-- Panel 2 axis: x=362..542 (width 180 => 12px per pt) -->
+              <line x1="362" y1="26" x2="362" y2="194" stroke="#B9CCD1" stroke-width="1.4" />
+              <line x1="422" y1="26" x2="422" y2="194" stroke="#E4EEF0" stroke-width="1" stroke-dasharray="3,3" />
+              <line x1="482" y1="26" x2="482" y2="194" stroke="#E4EEF0" stroke-width="1" stroke-dasharray="3,3" />
+              <line x1="542" y1="26" x2="542" y2="194" stroke="#D1E0E3" stroke-width="1" />
+              <text x="362" y="211" text-anchor="middle" fill="#5A7080" font-size="11">0</text>
+              <text x="422" y="211" text-anchor="middle" fill="#5A7080" font-size="11">5</text>
+              <text x="482" y="211" text-anchor="middle" fill="#5A7080" font-size="11">10</text>
+              <text x="542" y="211" text-anchor="middle" fill="#5A7080" font-size="11">15</text>
+
+              <!-- Row 1: Terra (23.0 -> 184px; 14.4 -> 172.8px) -->
+              <text x="122" y="51" text-anchor="end" fill="#16344B" font-size="13" font-weight="800">GPT-6.1 Terra</text>
+              <rect x="130" y="34" width="184" height="23" rx="3.5" fill="#16344B" />
+              <text x="307" y="50" text-anchor="end" fill="#FFFFFF" font-size="12" font-weight="800">23.0</text>
+              <rect x="362" y="34" width="172.8" height="23" rx="3.5" fill="#0D6A68" />
+              <text x="528" y="50" text-anchor="end" fill="#FFFFFF" font-size="12" font-weight="800">14.4</text>
+
+              <!-- Row 2: Sonnet (22.5 -> 180px; 10.6 -> 127.2px) -->
+              <text x="122" y="84" text-anchor="end" fill="#16344B" font-size="13" font-weight="700">Sonnet 5.5</text>
+              <rect x="130" y="67" width="180" height="23" rx="3.5" fill="#2E5874" />
+              <text x="303" y="83" text-anchor="end" fill="#FFFFFF" font-size="12" font-weight="700">22.5</text>
+              <rect x="362" y="67" width="127.2" height="23" rx="3.5" fill="#3B8C89" />
+              <text x="482" y="83" text-anchor="end" fill="#FFFFFF" font-size="12" font-weight="700">10.6</text>
+
+              <!-- Row 3: Gemini (22.5 -> 180px; 12.2 -> 146.4px) -->
+              <text x="122" y="117" text-anchor="end" fill="#16344B" font-size="13" font-weight="700">Gemini 4 Hyd.</text>
+              <rect x="130" y="100" width="180" height="23" rx="3.5" fill="#4C7490" />
+              <text x="303" y="116" text-anchor="end" fill="#FFFFFF" font-size="12" font-weight="700">22.5</text>
+              <rect x="362" y="100" width="146.4" height="23" rx="3.5" fill="#2D807D" />
+              <text x="501" y="116" text-anchor="end" fill="#FFFFFF" font-size="12" font-weight="700">12.2</text>
+
+              <!-- Row 4: Opus (21.5 -> 172px; 12.4 -> 148.8px) -->
+              <text x="122" y="150" text-anchor="end" fill="#16344B" font-size="13" font-weight="700">Opus 5.5</text>
+              <rect x="130" y="133" width="172" height="23" rx="3.5" fill="#6D91AA" />
+              <text x="295" y="149" text-anchor="end" fill="#FFFFFF" font-size="12" font-weight="700">21.5</text>
+              <rect x="362" y="133" width="148.8" height="23" rx="3.5" fill="#267A77" />
+              <text x="504" y="149" text-anchor="end" fill="#FFFFFF" font-size="12" font-weight="700">12.4</text>
+
+              <!-- Row 5: Codex (16.5 -> 132px; 6.6 -> 79.2px) -->
+              <text x="122" y="183" text-anchor="end" fill="#16344B" font-size="13" font-weight="700">GPT-5.3 Codex</text>
+              <rect x="130" y="166" width="132" height="23" rx="3.5" fill="#9BB3C4" />
+              <text x="255" y="182" text-anchor="end" fill="#16344B" font-size="12" font-weight="800">16.5</text>
+              <rect x="362" y="166" width="79.2" height="23" rx="3.5" fill="#8FB8B7" />
+              <text x="435" y="182" text-anchor="end" fill="#16344B" font-size="12" font-weight="800">6.6</text>
+            </svg>
+            <div class="note-strip">
+              <strong>Review vs. Efficiency Trade-off:</strong> Terra led combined review (<strong>37.4/40</strong> vs. Sonnet <strong>33.1</strong>), while Sonnet led efficiency (<strong>18.95/20</strong> vs. Terra <strong>11.80</strong>).
+            </div>
+          </div>
+
+          <!-- Right: Key Empirical Insights -->
+          <div class="card-highlight" style="display: flex; flex-direction: column; gap: 3.5mm;">
+            <div class="sub-heading" style="color: #0D6A68; margin-bottom: 0;">Why Functional Correctness ≠ Product Preference</div>
+            <div class="insight-list">
+              <div class="insight-box">
+                <div class="insight-title">1. UX Details Overrode Top Score (T2 &amp; T4)</div>
+                <div class="insight-text">On T2, the top-scoring build had an oversized, off-palette delete button. On T4, the owner chose <strong>Gemini</strong> because removing the last saved item kept the heading visible with a clear empty-state link to discovery.</div>
+              </div>
+              <div class="insight-box warn">
+                <div class="insight-title">2. Green Regression Suite ≠ Delivered Feature (T5)</div>
+                <div class="insight-text">Codex’s T5 attempt passed all existing build, lint, and regression tests yet produced <strong>zero file changes</strong> and failed all 6 feature criteria — proving issue-specific executable checks are essential.</div>
+              </div>
+              <div class="insight-box navy">
+                <div class="insight-title">3. Multi-View State Exposed Sharp Drops (T4–T5)</div>
+                <div class="insight-text">Mean score across all models fell from <strong>90.06</strong> (T1–T3) to <strong>72.50</strong> (T4–T5). Terra dropped only 1.4 pts, whereas Sonnet fell 14.6 pts (T4 findings fell to 2/15).</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+    </div>
+
+    <!-- ==================== RIGHT COLUMN ==================== -->
+    <div class="col">
+
+      <!-- DURATION, COST & TOKEN EFFICIENCY -->
+      <section class="section">
+        <h2 class="sec-title">Duration, Cost &amp; Token Analysis</h2>
+        <div class="card-white" style="padding: 4.5mm 5mm; display: flex; flex-direction: column; gap: 3.5mm;">
+
+          <!-- Mean Duration & Total Cost Dual SVG -->
+          <svg viewBox="0 0 500 205" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica Neue, Arial, sans-serif">
+            <text x="195" y="15" text-anchor="middle" fill="#16344B" font-size="13" font-weight="800">Mean Time (s)</text>
+            <text x="398" y="15" text-anchor="middle" fill="#0D6A68" font-size="13" font-weight="800">5-Task Est. Cost (USD)</text>
+
+            <!-- Time panel: x=108..282 (width 174 => max 210s => 0.8286 px/s) -->
+            <line x1="108" y1="24" x2="108" y2="178" stroke="#B9CCD1" stroke-width="1.3" />
+            <line x1="191" y1="24" x2="191" y2="178" stroke="#E4EEF0" stroke-width="1" stroke-dasharray="3,3" />
+            <line x1="274" y1="24" x2="274" y2="178" stroke="#E4EEF0" stroke-width="1" stroke-dasharray="3,3" />
+            <text x="108" y="195" text-anchor="middle" fill="#5A7080" font-size="11">0s</text>
+            <text x="191" y="195" text-anchor="middle" fill="#5A7080" font-size="11">100s</text>
+            <text x="274" y="195" text-anchor="middle" fill="#5A7080" font-size="11">200s</text>
+
+            <!-- Cost panel: x=316..482 (width 166 => max $2.20 => 75.45 px/$) -->
+            <line x1="316" y1="24" x2="316" y2="178" stroke="#B9CCD1" stroke-width="1.3" />
+            <line x1="391" y1="24" x2="391" y2="178" stroke="#E4EEF0" stroke-width="1" stroke-dasharray="3,3" />
+            <line x1="467" y1="24" x2="467" y2="178" stroke="#E4EEF0" stroke-width="1" stroke-dasharray="3,3" />
+            <text x="316" y="195" text-anchor="middle" fill="#5A7080" font-size="11">$0</text>
+            <text x="391" y="195" text-anchor="middle" fill="#5A7080" font-size="11">$1.00</text>
+            <text x="467" y="195" text-anchor="middle" fill="#5A7080" font-size="11">$2.00</text>
+
+            <!-- Sonnet: 68.96s (57.1px) | $0.708 (53.4px) -->
+            <text x="101" y="46" text-anchor="end" fill="#16344B" font-size="12.5" font-weight="800">Sonnet 5.5</text>
+            <rect x="108" y="31" width="57.1" height="21" rx="3" fill="#0D6A68" />
+            <text x="171" y="46" fill="#16344B" font-size="11.5" font-weight="800">69.0s</text>
+            <rect x="316" y="31" width="53.4" height="21" rx="3" fill="#0D6A68" />
+            <text x="375" y="46" fill="#16344B" font-size="11.5" font-weight="800">$0.71</text>
+
+            <!-- Terra: 191.92s (159.0px) | $0.695 (52.4px) -->
+            <text x="101" y="77" text-anchor="end" fill="#16344B" font-size="12.5" font-weight="800">GPT-6.1 Terra</text>
+            <rect x="108" y="62" width="159.0" height="21" rx="3" fill="#16344B" />
+            <text x="261" y="77" text-anchor="end" fill="#FFFFFF" font-size="11.5" font-weight="800">191.9s</text>
+            <rect x="316" y="62" width="52.4" height="21" rx="3" fill="#0D6A68" />
+            <text x="374" y="77" fill="#0D6A68" font-size="11.5" font-weight="800">$0.70 ★</text>
+
+            <!-- Opus: 98.00s (81.2px) | $1.893 (142.8px) -->
+            <text x="101" y="108" text-anchor="end" fill="#16344B" font-size="12.5" font-weight="700">Opus 5.5</text>
+            <rect x="108" y="93" width="81.2" height="21" rx="3" fill="#467694" />
+            <text x="195" y="108" fill="#16344B" font-size="11.5" font-weight="700">98.0s</text>
+            <rect x="316" y="93" width="142.8" height="21" rx="3" fill="#4E8D8A" />
+            <text x="453" y="108" text-anchor="end" fill="#FFFFFF" font-size="11.5" font-weight="700">$1.89</text>
+
+            <!-- Gemini: 182.56s (151.3px) | $2.028 (153.0px) -->
+            <text x="101" y="139" text-anchor="end" fill="#16344B" font-size="12.5" font-weight="700">Gemini 4</text>
+            <rect x="108" y="124" width="151.3" height="21" rx="3" fill="#6D96B0" />
+            <text x="253" y="139" text-anchor="end" fill="#FFFFFF" font-size="11.5" font-weight="700">182.6s</text>
+            <rect x="316" y="124" width="153.0" height="21" rx="3" fill="#73A8A6" />
+            <text x="463" y="139" text-anchor="end" fill="#FFFFFF" font-size="11.5" font-weight="700">$2.03</text>
+
+            <!-- Codex: 56.35s (46.7px) | $0.602 (45.4px) -->
+            <text x="101" y="170" text-anchor="end" fill="#5A7080" font-size="12.5" font-weight="700">Codex (4/5)*</text>
+            <rect x="108" y="155" width="46.7" height="21" rx="3" fill="#A9BDC4" />
+            <text x="160" y="170" fill="#5A7080" font-size="11.5" font-weight="700">56.4s</text>
+            <rect x="316" y="155" width="45.4" height="21" rx="3" fill="#A9BDC4" />
+            <text x="367" y="170" fill="#5A7080" font-size="11.5" font-weight="700">$0.60</text>
+          </svg>
+
+          <!-- Token Cache Breakdown -->
+          <div style="border-top: 0.4mm solid #DCE8EA; padding-top: 3mm;">
+            <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:1.8mm;">
+              <span style="font-size:15.5pt; font-weight:800; color:#16344B;">Input Tokens (16.52M / 408 turns)</span>
+              <span style="font-size:13.5pt; font-weight:800; color:#0D6A68;">94% Cache Reads</span>
+            </div>
+            <svg viewBox="0 0 500 108" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica Neue, Arial, sans-serif">
+              <!-- Max 7.2M => width 320px (x=108..428) => 44.44 px per M -->
+              <!-- Gemini: 6.96M (0.49M raw + 6.48M cache read) -->
+              <text x="101" y="16" text-anchor="end" fill="#16344B" font-size="11.5" font-weight="700">Gemini 4</text>
+              <rect x="108" y="4" width="21.6" height="14" rx="2" fill="#16344B" />
+              <rect x="130" y="4" width="288.0" height="14" rx="2" fill="#4E9A97" />
+              <text x="424" y="15" fill="#16344B" font-size="11" font-weight="700">6.96M</text>
+
+              <!-- Terra: 4.31M (0.00M raw + 4.11M read + 0.21M write) -->
+              <text x="101" y="37" text-anchor="end" fill="#16344B" font-size="11.5" font-weight="700">GPT-6.1 Terra</text>
+              <rect x="108" y="25" width="182.4" height="14" rx="2" fill="#4E9A97" />
+              <rect x="291" y="25" width="9.2" height="14" rx="2" fill="#D98B48" />
+              <text x="307" y="36" fill="#16344B" font-size="11" font-weight="700">4.31M</text>
+
+              <!-- Opus: 2.29M (2.17M read + 0.12M write) -->
+              <text x="101" y="58" text-anchor="end" fill="#16344B" font-size="11.5" font-weight="700">Opus 5.5</text>
+              <rect x="108" y="46" width="96.2" height="14" rx="2" fill="#4E9A97" />
+              <rect x="205" y="46" width="5.5" height="14" rx="2" fill="#D98B48" />
+              <text x="217" y="57" fill="#16344B" font-size="11" font-weight="700">2.29M</text>
+
+              <!-- Codex: 1.50M (0.09M raw + 1.41M read) -->
+              <text x="101" y="79" text-anchor="end" fill="#16344B" font-size="11.5" font-weight="700">Codex*</text>
+              <rect x="108" y="67" width="4.0" height="14" rx="2" fill="#16344B" />
+              <rect x="112.5" y="67" width="62.6" height="14" rx="2" fill="#4E9A97" />
+              <text x="182" y="78" fill="#16344B" font-size="11" font-weight="700">1.50M</text>
+
+              <!-- Sonnet: 1.46M (1.35M read + 0.10M write) -->
+              <text x="101" y="100" text-anchor="end" fill="#16344B" font-size="11.5" font-weight="800">Sonnet 5.5</text>
+              <rect x="108" y="88" width="60.0" height="14" rx="2" fill="#4E9A97" />
+              <rect x="168.5" y="88" width="4.6" height="14" rx="2" fill="#D98B48" />
+              <text x="180" y="99" fill="#0D6A68" font-size="11" font-weight="800">1.46M (lowest)</text>
+            </svg>
+            <div style="display:flex; gap:4.5mm; font-size:12.5pt; color:#4A6070; margin-top:2mm;">
+              <span><span style="display:inline-block;width:3.2mm;height:3.2mm;background:#4E9A97;border-radius:0.6mm;vertical-align:middle;margin-right:1.2mm;"></span>Cache Read</span>
+              <span><span style="display:inline-block;width:3.2mm;height:3.2mm;background:#16344B;border-radius:0.6mm;vertical-align:middle;margin-right:1.2mm;"></span>Uncached Input</span>
+              <span><span style="display:inline-block;width:3.2mm;height:3.2mm;background:#D98B48;border-radius:0.6mm;vertical-align:middle;margin-right:1.2mm;"></span>Cache Write</span>
+            </div>
+            <p style="font-size: 14pt; color: #445A6B; margin-top: 2mm;">
+              ★ Terra achieved the lowest 5/5 cost (<strong>$0.695</strong>) despite 3× Sonnet’s token volume due to cache pricing. *Codex failed T5 (41.6s, $0.03).
+            </p>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- INTEGRATED FEATURE PREVIEW (T5 DRAFTS) -->
+      <section class="section">
+        <h2 class="sec-title">Integrated Task Preview (T5 — Drafts)</h2>
+        <div class="card-white" style="padding: 4mm 4.5mm;">
+          <div style="display: grid; grid-template-columns: 146mm 1fr; gap: 4.5mm; align-items: stretch;">
+            <div class="app-shot-wrap" style="display: flex; flex-direction: column;">
+              <img src="assets/elce-task-draft.png" alt="ELCE Draft Creation Form" style="width: 100%; height: auto; display: block;" />
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 3mm;">
+              <div style="font-size: 15.5pt; font-weight: 800; color: #16344B; border-bottom: 0.6mm solid #D2E3E5; padding-bottom: 1.5mm;">
+                Selected GPT-6.1 Terra<br/>
+                <span style="font-size: 13pt; font-weight: 600; color: #0D6A68;">Key Verified Behaviors</span>
+              </div>
+              <div style="flex: 1; display: flex; flex-direction: column; justify-content: center; background: #F3F8F8; border-left: 1.6mm solid #0D6A68; padding: 3.5mm 4mm; border-radius: 0 2.5mm 2.5mm 0; font-size: 14.8pt; line-height: 1.35;">
+                <strong>Private Drafts:</strong>
+                <span>Makers can save unfinished work privately; hidden from discovery &amp; direct links.</span>
+              </div>
+              <div style="flex: 1; display: flex; flex-direction: column; justify-content: center; background: #FFF8F7; border-left: 1.6mm solid #B84A39; padding: 3.5mm 4mm; border-radius: 0 2.5mm 2.5mm 0; font-size: 14.8pt; line-height: 1.35;">
+                <strong>Publish Validation:</strong>
+                <span>Requires a cover photo &amp; at least one material before going public; keeps drafts safe.</span>
+              </div>
+              <div style="flex: 1; display: flex; flex-direction: column; justify-content: center; background: #F2F6FA; border-left: 1.6mm solid #16344B; padding: 3.5mm 4mm; border-radius: 0 2.5mm 2.5mm 0; font-size: 14.8pt; line-height: 1.35;">
+                <strong>Withdraw &amp; Access Control:</strong>
+                <span>Owners can unpublish anytime; other accounts cannot view or edit private drafts.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CONCLUSION -->
+      <section class="section">
+        <h2 class="sec-title">Conclusion &amp; Contributions</h2>
+        <div class="card" style="padding: 4.2mm 5.5mm;">
+          <ul class="clean" style="font-size: 15.2pt; gap: 2mm;">
+            <li><strong>Working ELCE Extension:</strong> Five integrated features (identity, filters, bookmarks, drafts) selected from 25 runs across <strong>five coding models</strong>.</li>
+            <li><strong>Reproducible Protocol:</strong> Traceable baseline commits, isolated DB/media workspaces, independent checks, blind review, and deterministic rescoring.</li>
+            <li><strong>Evaluation Sequence:</strong> Verify issue-specific acceptance criteria first, compare quality and cost among working builds, then inspect UX before merging.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- FUTURE WORK -->
+      <section class="section">
+        <h2 class="sec-title">Future Work</h2>
+        <div class="card-white" style="padding: 4.2mm 5.5mm;">
+          <ul class="clean" style="font-size: 15.2pt; gap: 2mm;">
+            <li><strong>UI Guidance Study:</strong> Compare 3 prompt conditions (text-only brief vs. observable screen behavior vs. annotated mockups) with randomized, repeated runs.</li>
+            <li><strong>Multi-Reviewer Usability:</strong> Measure inter-reviewer agreement and user task errors alongside engineering scores.</li>
+            <li><strong>ELCE Hardening:</strong> Add automated privacy checks across all read paths and a media retention policy for replaced uploads.</li>
+          </ul>
+        </div>
+      </section>
+
+    </div>
+
+  </main>
+</div>
+</body>
+</html>
