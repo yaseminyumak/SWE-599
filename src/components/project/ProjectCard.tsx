@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Heart, MessageCircle } from "lucide-react";
 import { Avatar } from "@/components/ui/Avatar";
+import { getDifficultyLabel } from "@/lib/difficulty";
 import { formatDate, getCategoryLabel } from "@/lib/utils";
 
 export type ProjectCardData = {
@@ -11,6 +12,7 @@ export type ProjectCardData = {
   title: string;
   description: string;
   category: string;
+  difficulty?: string | null;
   mediaUrls: string;
   author: { id: string; name: string; avatarUrl?: string | null };
   _count: { likes: number; comments: number };
@@ -28,6 +30,8 @@ export function ProjectCard({ project }: { project: ProjectCardData }) {
     console.error("Invalid project media for project", project.id);
   }
 
+  const difficultyLabel = getDifficultyLabel(project.difficulty);
+
   return (
     <article className="group overflow-hidden border border-border bg-surface">
       <Link href={`/projects/${project.id}`} aria-label={`${project.title} projesini görüntüle`} className="block overflow-hidden bg-blush">
@@ -43,7 +47,10 @@ export function ProjectCard({ project }: { project: ProjectCardData }) {
       </Link>
       <div className="space-y-3 p-5">
         <div className="flex items-start justify-between gap-3 text-xs text-foreground/70">
-          <span>{getCategoryLabel(project.category)}</span>
+          <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+            <span>{getCategoryLabel(project.category)}</span>
+            {difficultyLabel && <span className="rounded-full border border-border bg-blush/60 px-2 py-0.5 font-medium" data-testid="difficulty-label">{difficultyLabel}</span>}
+          </span>
           <span className="shrink-0">{formatDate(project.createdAt)}</span>
         </div>
         <Link href={`/projects/${project.id}`} className="block hover:text-primary-hover">

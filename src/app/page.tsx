@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ArrowDown, ArrowRight, Search } from "lucide-react";
 import { ProjectCard, ProjectCardData } from "@/components/project/ProjectCard";
 import { CATEGORIES, getCategoryValue } from "@/lib/utils";
+import { DIFFICULTY_OPTIONS, filterByDifficulty } from "@/lib/difficulty";
 import { Button } from "@/components/ui/Button";
 import { useAuth } from "@/components/AuthProvider";
 
@@ -19,6 +20,7 @@ export default function HomePage() {
   const [projects, setProjects] = useState<ProjectCardData[]>([]);
   const [loading, setLoading] = useState(true);
   const [category, setCategory] = useState("");
+  const [difficulty, setDifficulty] = useState("");
   const [search, setSearch] = useState("");
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState("recent");
@@ -50,7 +52,7 @@ export default function HomePage() {
     return () => controller.abort();
   }, [query, retry]);
 
-  const visibleProjects = projects
+  const visibleProjects = filterByDifficulty(projects, difficulty)
     .filter((project) => !category || getCategoryValue(project.category) === category)
     .sort((a, b) => sort === "popular" ? b._count.likes - a._count.likes : 0);
 
@@ -107,6 +109,13 @@ export default function HomePage() {
             </button>
           ))}
         </div>
+        <div className="mt-3 flex flex-wrap items-center gap-2" aria-label="Zorluk filtreleri">
+          {[{ value: "", label: "Tüm zorluklar" }, ...DIFFICULTY_OPTIONS].map((item) => (
+            <button key={item.value} type="button" onClick={() => setDifficulty(item.value)} aria-pressed={difficulty === item.value} className={`rounded-full border px-4 py-2 text-xs font-medium transition-colors ${difficulty === item.value ? "border-primary bg-primary text-[#4c292f]" : "border-border bg-surface hover:bg-blush"}`}>
+              {item.label}
+            </button>
+          ))}
+        </div>
         <div className="mt-8 flex items-center justify-between border-b border-border pb-3 text-sm">
           <h3 className="font-medium">Projeleri keşfet</h3>
           <label className="flex items-center gap-2">
@@ -127,16 +136,16 @@ export default function HomePage() {
           </div>
         ) : (
           <div className="mt-7 border border-dashed border-border bg-blush/40 p-8 text-center">
-            <p>{category || query ? "Aramana uygun proje bulunamadı." : "Henüz bir proje paylaşılmamış."}</p>
-            {(category || query) && (
-              <button type="button" className="mt-3 text-sm font-semibold underline" onClick={() => { setCategory(""); setSearch(""); setQuery(""); }}>
+            <p>{category || query || difficulty ? "Aramana uygun proje bulunamadı." : "Henüz bir proje paylaşılmamış."}</p>
+            {(category || query || difficulty) && (
+              <button type="button" className="mt-3 text-sm font-semibold underline" onClick={() => { setCategory(""); setDifficulty(""); setSearch(""); setQuery(""); }}>
                 Filtreleri temizle
               </button>
             )}
-            {!category && !query && <Link href="/projects/new" className="mt-3 inline-block text-sm font-semibold underline">İlk projeyi sen paylaş</Link>}
+            {!category && !query && !difficulty && <Link href="/projects/new" className="mt-3 inline-block text-sm font-semibold underline">İlk projeyi sen paylaş</Link>}
           </div>
         )}
-        {!loading && !error && !category && !query && projects.length === 0 && (
+        {!loading && !error && !category && !query && !difficulty && projects.length === 0 && (
           <div className="mt-12">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#985961]">İlham panosu · Örnek içerik</p>
             <p className="mt-2 text-sm text-foreground/80">Topluluk projeleri gelene kadar, üretmeye başlamak için birkaç fikir.</p>
