@@ -1,0 +1,9 @@
+{
+  "task_id": "TASK-0001",
+  "issue_number": 5,
+  "title": "TASK-0001: Open Commenter's Profile",
+  "clean_base_sha": "0564a6663fd7ddf27610d789245d100593a5fb03",
+  "prompt_sha256": "62f2be8e70b263596f19a3201c99bceffd0b5cb1bd756a854c6741a0cbd55b21",
+  "run_limit_seconds": 1800,
+  "max_corrective_rounds": 1
+}

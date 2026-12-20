@@ -1,0 +1,41 @@
+{
+  "candidate_id": "candidate-04",
+  "model_id": "github-copilot/gpt-6.1-terra",
+  "run_id": "run-01",
+  "scorecard_version": "1.10",
+  "scorecard_sha256": "712282a85682be5c5cb2bb5e2a9afc28720333478503892dfc63e97bd5508ab9",
+  "acceptance_criteria": {
+    "AC-1": "pass",
+    "AC-2": "pass"
+  },
+  "components": {
+    "task_success": 35.0,
+    "quality_maintainability_architecture": 25.0,
+    "quality_findings": 15.0,
+    "time_efficiency": 4.49,
+    "corrective_iterations": 10.0
+  },
+  "details": {
+    "maintainability_score": 5,
+    "architecture_fit_score": 5,
+    "ai_findings_counts": {
+      "blocker": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "ai_findings_deduction": 0,
+    "ai_findings": [],
+    "coding_duration_s": 131.208,
+    "fastest_verified_duration_s": 39.27,
+    "iterations": 0,
+    "sonar_new_code_findings": 0,
+    "sonar_preexisting_findings": 3
+  },
+  "total_score": 89.49,
+  "notes": [
+    "Quality findings are AI judgments reported by github-copilot/kimi-k3.1-pro, not human-verified defects.",
+    "A finding may overlap with Quality dimension scores (maintainability/architecture_fit).",
+    "Time efficiency compares Coding wall-clock duration only, excluding independent checks, Sonar, and Quality."
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "candidate_id": "candidate-04",
+  "expected_model": "github-copilot/gpt-6.1-terra",
+  "parent_session_id": "ses_d6f13079cffet6P1Q5g95BSoeA",
+  "child_session_id": "ses_d6f12e9f4ffejfKf5wuTiWD0mG",
+  "observed_child_models": [
+    "github-copilot/gpt-6.1-terra"
+  ],
+  "model_verified": true,
+  "children": [
+    {
+      "child_session_id": "ses_d6f12e9f4ffejfKf5wuTiWD0mG",
+      "agent": "coding",
+      "directory": "/private/tmp/swe599-TASK-0001-20261220-004745Z/workspaces/candidate-04",
+      "observed_models": [
+        "github-copilot/gpt-6.1-terra"
+      ],
+      "tokens_input": 66,
+      "tokens_output": 4353,
+      "time_created": 1797727786509,
+      "time_updated": 1797727906246
+    }
+  ]
+}

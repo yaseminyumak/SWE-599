@@ -1,0 +1,13 @@
+{
+  "candidate_id": "candidate-04",
+  "expected_evaluator": "github-copilot/kimi-k3.1-pro",
+  "parent_session_id": "ses_d6f0ad83fffe9zEYpvWIVFE8lg",
+  "child_session_id": "ses_d6f0abe65ffeKV2xLKp7RCo9bC",
+  "observed_child_models": [
+    "github-copilot/kimi-k3.1-pro"
+  ],
+  "model_verified": true,
+  "started_at": "2026-12-20T00:58:34.657379+00:00",
+  "ended_at": "2026-12-20T01:00:55.420548+00:00",
+  "duration_s": 140.763
+}

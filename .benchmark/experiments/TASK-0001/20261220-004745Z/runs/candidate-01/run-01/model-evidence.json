@@ -1,0 +1,24 @@
+{
+  "candidate_id": "candidate-01",
+  "expected_model": "github-copilot/claude-sonnet-5.5",
+  "parent_session_id": "ses_d6f1307a1ffe87iZlJppfM598x",
+  "child_session_id": "ses_d6f12f1adffe5iJDIJV5lzU9XQ",
+  "observed_child_models": [
+    "github-copilot/claude-sonnet-5.5"
+  ],
+  "model_verified": true,
+  "children": [
+    {
+      "child_session_id": "ses_d6f12f1adffe5iJDIJV5lzU9XQ",
+      "agent": "coding",
+      "directory": "/private/tmp/swe599-TASK-0001-20261220-004745Z/workspaces/candidate-01",
+      "observed_models": [
+        "github-copilot/claude-sonnet-5.5"
+      ],
+      "tokens_input": 14,
+      "tokens_output": 1662,
+      "time_created": 1797727784533,
+      "time_updated": 1797727813030
+    }
+  ]
+}

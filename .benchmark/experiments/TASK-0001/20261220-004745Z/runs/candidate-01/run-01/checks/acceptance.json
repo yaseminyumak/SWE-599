@@ -1,0 +1,11 @@
+{
+  "candidate_id": "candidate-01",
+  "AC-1": {
+    "status": "pass",
+    "evidence": "Verified in frozen src diff and passing focused tests + build that each comment author's name renders as a Next.js <Link href={`/profile/${user.id}`}>."
+  },
+  "AC-2": {
+    "status": "pass",
+    "evidence": "Verified existing public profile route src/app/profile/[id]/page.tsx matches target href `/profile/${user.id}`, comment array order is unchanged, formatDate(createdAt) and content rendering are preserved, and all automated tests pass."
+  }
+}

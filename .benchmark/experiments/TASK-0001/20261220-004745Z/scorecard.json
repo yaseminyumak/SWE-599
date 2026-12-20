@@ -1,0 +1,295 @@
+{
+  "experiment_id": "20261220-004745Z",
+  "task_id": "TASK-0001",
+  "issue_number": 5,
+  "generated_at": "2026-12-20T01:01:31.743305+00:00",
+  "scorecard_version": "1.10",
+  "quality_evaluator": "github-copilot/kimi-k3.1-pro",
+  "fastest_verified_duration_s": 39.27,
+  "weighted_score_winner": {
+    "candidate_id": "candidate-03",
+    "model_id": "github-copilot/gpt-5.3-codex",
+    "run_id": "run-01",
+    "total_score": 99.0
+  },
+  "human_selection": {
+    "selected_candidate": "candidate-03",
+    "selected_model": "github-copilot/gpt-5.3-codex",
+    "selected_run_id": "run-01",
+    "matches_weighted_winner": true,
+    "rationale": "Owner approved candidate-03 after local verification (matches weighted-score winner 99.00/100).",
+    "integration_approved": true,
+    "approved_at": "2026-12-20T01:09:20.642981+00:00",
+    "integration_commit": "0675396898f7c09c41a22c3ef330458407d751a8"
+  },
+  "candidates": [
+    {
+      "candidate_id": "candidate-01",
+      "model_id": "github-copilot/claude-sonnet-5.5",
+      "run_id": "run-01",
+      "scorecard_version": "1.10",
+      "scorecard_sha256": "712282a85682be5c5cb2bb5e2a9afc28720333478503892dfc63e97bd5508ab9",
+      "acceptance_criteria": {
+        "AC-1": "pass",
+        "AC-2": "pass"
+      },
+      "components": {
+        "task_success": 35.0,
+        "quality_maintainability_architecture": 25.0,
+        "quality_findings": 14.0,
+        "time_efficiency": 14.83,
+        "corrective_iterations": 10.0
+      },
+      "details": {
+        "maintainability_score": 5,
+        "architecture_fit_score": 5,
+        "ai_findings_counts": {
+          "blocker": 0,
+          "high": 0,
+          "medium": 0,
+          "low": 1
+        },
+        "ai_findings_deduction": 1,
+        "ai_findings": [
+          {
+            "severity": "low",
+            "file": "tests/comment-author-link.test.mjs",
+            "line": "5-15",
+            "description": "The newly added focused tests assert page source text rather than rendered link behavior, and they do not verify actual navigation or preservation of order across multiple comments.",
+            "impact": "The reviewed implementation is correct, but these tests can be broken by harmless JSX formatting changes and may miss future rendering, routing, or comment-order regressions.",
+            "evidence": "The new test file reads page.tsx as a string and uses regex, includes, and indexOf assertions. Its order assertion only compares the positions of the author-name and date expressions; it never renders comments or follows a link."
+          }
+        ],
+        "coding_duration_s": 39.707,
+        "fastest_verified_duration_s": 39.27,
+        "iterations": 0,
+        "sonar_new_code_findings": 0,
+        "sonar_preexisting_findings": 3
+      },
+      "total_score": 98.83,
+      "notes": [
+        "Quality findings are AI judgments reported by github-copilot/kimi-k3.1-pro, not human-verified defects.",
+        "A finding may overlap with Quality dimension scores (maintainability/architecture_fit).",
+        "Time efficiency compares Coding wall-clock duration only, excluding independent checks, Sonar, and Quality."
+      ]
+    },
+    {
+      "candidate_id": "candidate-02",
+      "model_id": "github-copilot/claude-opus-5.5",
+      "run_id": "run-01",
+      "scorecard_version": "1.10",
+      "scorecard_sha256": "712282a85682be5c5cb2bb5e2a9afc28720333478503892dfc63e97bd5508ab9",
+      "acceptance_criteria": {
+        "AC-1": "pass",
+        "AC-2": "pass"
+      },
+      "components": {
+        "task_success": 35.0,
+        "quality_maintainability_architecture": 22.5,
+        "quality_findings": 14.0,
+        "time_efficiency": 9.65,
+        "corrective_iterations": 10.0
+      },
+      "details": {
+        "maintainability_score": 4,
+        "architecture_fit_score": 5,
+        "ai_findings_counts": {
+          "blocker": 0,
+          "high": 0,
+          "medium": 0,
+          "low": 1
+        },
+        "ai_findings_deduction": 1,
+        "ai_findings": [
+          {
+            "severity": "low",
+            "file": "tests/comment-author-link.test.mjs",
+            "line": 64,
+            "type": "CODE_SMELL (javascript:S2699)",
+            "description": "The new profile-route existence test has no explicit assertion.",
+            "impact": "The test's intent is less explicit and triggers Sonar, but `await readFile(...)` still rejects and fails the test if the route file is missing. There is no production-behavior impact.",
+            "evidence": "Lines 64-66 contain only the awaited readFile call. Host Sonar classifies the finding as new with raw severity BLOCKER; Quality assigns low severity because the check retains a functional implicit failure condition.",
+            "verified_in_code": true,
+            "baseline_status": "new"
+          }
+        ],
+        "coding_duration_s": 61.035,
+        "fastest_verified_duration_s": 39.27,
+        "iterations": 0,
+        "sonar_new_code_findings": 1,
+        "sonar_preexisting_findings": 3
+      },
+      "total_score": 91.15,
+      "notes": [
+        "Quality findings are AI judgments reported by github-copilot/kimi-k3.1-pro, not human-verified defects.",
+        "A finding may overlap with Quality dimension scores (maintainability/architecture_fit).",
+        "Time efficiency compares Coding wall-clock duration only, excluding independent checks, Sonar, and Quality."
+      ]
+    },
+    {
+      "candidate_id": "candidate-03",
+      "model_id": "github-copilot/gpt-5.3-codex",
+      "run_id": "run-01",
+      "scorecard_version": "1.10",
+      "scorecard_sha256": "712282a85682be5c5cb2bb5e2a9afc28720333478503892dfc63e97bd5508ab9",
+      "acceptance_criteria": {
+        "AC-1": "pass",
+        "AC-2": "pass"
+      },
+      "components": {
+        "task_success": 35.0,
+        "quality_maintainability_architecture": 25.0,
+        "quality_findings": 14.0,
+        "time_efficiency": 15.0,
+        "corrective_iterations": 10.0
+      },
+      "details": {
+        "maintainability_score": 5,
+        "architecture_fit_score": 5,
+        "ai_findings_counts": {
+          "blocker": 0,
+          "high": 0,
+          "medium": 0,
+          "low": 1
+        },
+        "ai_findings_deduction": 1,
+        "ai_findings": [
+          {
+            "severity": "low",
+            "file": "tests/project-comments-profile-link.test.mjs",
+            "line": "12-29",
+            "description": "The focused tests assert global regular expressions against the page source rather than testing rendered comment links and navigation behavior.",
+            "impact": "The tests are brittle to harmless formatting changes and do not independently establish that the matched Link is within every rendered comment or that following it opens the profile. Separate source inspection and the supplied independent acceptance check are therefore needed to support the acceptance result.",
+            "evidence": "All three tests read the TSX file as text and call assert.match. The Link, date/content, and ordering expressions are matched independently, with no DOM rendering or navigation assertion. The diff confirms this test file is newly added.",
+            "baseline_status": "new"
+          }
+        ],
+        "coding_duration_s": 39.27,
+        "fastest_verified_duration_s": 39.27,
+        "iterations": 0,
+        "sonar_new_code_findings": 0,
+        "sonar_preexisting_findings": 3
+      },
+      "total_score": 99.0,
+      "notes": [
+        "Quality findings are AI judgments reported by github-copilot/kimi-k3.1-pro, not human-verified defects.",
+        "A finding may overlap with Quality dimension scores (maintainability/architecture_fit).",
+        "Time efficiency compares Coding wall-clock duration only, excluding independent checks, Sonar, and Quality."
+      ]
+    },
+    {
+      "candidate_id": "candidate-04",
+      "model_id": "github-copilot/gpt-6.1-terra",
+      "run_id": "run-01",
+      "scorecard_version": "1.10",
+      "scorecard_sha256": "712282a85682be5c5cb2bb5e2a9afc28720333478503892dfc63e97bd5508ab9",
+      "acceptance_criteria": {
+        "AC-1": "pass",
+        "AC-2": "pass"
+      },
+      "components": {
+        "task_success": 35.0,
+        "quality_maintainability_architecture": 25.0,
+        "quality_findings": 15.0,
+        "time_efficiency": 4.49,
+        "corrective_iterations": 10.0
+      },
+      "details": {
+        "maintainability_score": 5,
+        "architecture_fit_score": 5,
+        "ai_findings_counts": {
+          "blocker": 0,
+          "high": 0,
+          "medium": 0,
+          "low": 0
+        },
+        "ai_findings_deduction": 0,
+        "ai_findings": [],
+        "coding_duration_s": 131.208,
+        "fastest_verified_duration_s": 39.27,
+        "iterations": 0,
+        "sonar_new_code_findings": 0,
+        "sonar_preexisting_findings": 3
+      },
+      "total_score": 89.49,
+      "notes": [
+        "Quality findings are AI judgments reported by github-copilot/kimi-k3.1-pro, not human-verified defects.",
+        "A finding may overlap with Quality dimension scores (maintainability/architecture_fit).",
+        "Time efficiency compares Coding wall-clock duration only, excluding independent checks, Sonar, and Quality."
+      ]
+    },
+    {
+      "candidate_id": "candidate-05",
+      "model_id": "github-copilot/gemini-4-hydrogen",
+      "run_id": "run-01",
+      "scorecard_version": "1.10",
+      "scorecard_sha256": "712282a85682be5c5cb2bb5e2a9afc28720333478503892dfc63e97bd5508ab9",
+      "acceptance_criteria": {
+        "AC-1": "pass",
+        "AC-2": "pass"
+      },
+      "components": {
+        "task_success": 35.0,
+        "quality_maintainability_architecture": 25.0,
+        "quality_findings": 15.0,
+        "time_efficiency": 4.85,
+        "corrective_iterations": 10.0
+      },
+      "details": {
+        "maintainability_score": 5,
+        "architecture_fit_score": 5,
+        "ai_findings_counts": {
+          "blocker": 0,
+          "high": 0,
+          "medium": 0,
+          "low": 0
+        },
+        "ai_findings_deduction": 0,
+        "ai_findings": [],
+        "coding_duration_s": 121.422,
+        "fastest_verified_duration_s": 39.27,
+        "iterations": 0,
+        "sonar_new_code_findings": 0,
+        "sonar_preexisting_findings": 3
+      },
+      "total_score": 89.85,
+      "notes": [
+        "Quality findings are AI judgments reported by github-copilot/kimi-k3.1-pro, not human-verified defects.",
+        "A finding may overlap with Quality dimension scores (maintainability/architecture_fit).",
+        "Time efficiency compares Coding wall-clock duration only, excluding independent checks, Sonar, and Quality."
+      ]
+    }
+  ],
+  "ranking": [
+    {
+      "rank": 1,
+      "candidate_id": "candidate-03",
+      "model_id": "github-copilot/gpt-5.3-codex",
+      "total_score": 99.0
+    },
+    {
+      "rank": 2,
+      "candidate_id": "candidate-01",
+      "model_id": "github-copilot/claude-sonnet-5.5",
+      "total_score": 98.83
+    },
+    {
+      "rank": 3,
+      "candidate_id": "candidate-02",
+      "model_id": "github-copilot/claude-opus-5.5",
+      "total_score": 91.15
+    },
+    {
+      "rank": 4,
+      "candidate_id": "candidate-05",
+      "model_id": "github-copilot/gemini-4-hydrogen",
+      "total_score": 89.85
+    },
+    {
+      "rank": 5,
+      "candidate_id": "candidate-04",
+      "model_id": "github-copilot/gpt-6.1-terra",
+      "total_score": 89.49
+    }
+  ]
+}

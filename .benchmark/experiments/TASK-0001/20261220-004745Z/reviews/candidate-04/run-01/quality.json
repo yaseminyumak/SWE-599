@@ -1,0 +1,109 @@
+{
+  "candidate_id": "candidate-04",
+  "blind_review_compromised": false,
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "evidence": "src/app/projects/[id]/page.tsx:299-305 renders every comment author's name in a Next.js Link whose href is /profile/ followed by c.user.id. The focused test uses two authors with the same display name and verifies distinct author-ID-based hrefs. Host-supplied focused tests and build pass."
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "evidence": "The production diff changes only the author-name span to a Link; comment mapping, formatDate(c.createdAt), and c.content rendering remain unchanged. The focused test verifies newest/newer/older order, exact rendered content including escaping, formatted dates, and matching public-profile API IDs for guest and authenticated viewers. Independent acceptance evidence confirms the existing /profile/[id] route matches the generated links. All 22 tests and the build pass."
+    }
+  ],
+  "dimension_scores": {
+    "correctness": {
+      "score": 5,
+      "reason": "The one-line production change uses the comment author's ID rather than display name, preserves comment content, date formatting, ordering, and visibility, and is supported by focused tests covering multiple comments and duplicate display names."
+    },
+    "maintainability": {
+      "score": 5,
+      "reason": "The production edit is minimal, readable, and introduces no unnecessary abstraction. The test is isolated, uses named helpers, and cleans up its temporary database and directory."
+    },
+    "architecture_fit": {
+      "score": 5,
+      "reason": "The implementation reuses the already imported Next.js Link and the same /profile/${id} convention already used for the project author, without changing data flow or component architecture."
+    },
+    "test_quality": {
+      "score": 4,
+      "reason": "The focused test provides meaningful integration coverage of API ordering, rendered links, dates, content, duplicate names, and viewer states. Its final profile-page assertion is source-text based rather than full browser navigation, so route coverage is strong but not comprehensive."
+    },
+    "security_and_failure_handling": {
+      "score": 5,
+      "reason": "No new untrusted-input processing, authentication behavior, or failure path is introduced. The link is constructed from the existing author ID and rendered through the framework's normal Link handling."
+    }
+  },
+  "sonar": {
+    "status": "ran_with_findings",
+    "baseline_comparison": "available",
+    "raw_counts": "All issues: blocker=0, high=0, medium=0, low=0, unmapped=3 (MAJOR=3), all-issue raw deduction=unknown. New code: blocker=0, high=0, medium=0, low=0, unmapped=0, new-code raw deduction=0.",
+    "raw_deduction": 0,
+    "report_reference": "checks/sonar.json (candidate-04)",
+    "findings": [
+      {
+        "type": "not supplied",
+        "severity": "MAJOR (unmapped)",
+        "location": "not supplied (baseline-matched issue 1 of 3)",
+        "relevance": "Pre-existing; task relevance cannot be determined from aggregate evidence. Excluded from new-code Quality findings and deductions.",
+        "verified_in_code": false,
+        "baseline_status": "pre_existing"
+      },
+      {
+        "type": "not supplied",
+        "severity": "MAJOR (unmapped)",
+        "location": "not supplied (baseline-matched issue 2 of 3)",
+        "relevance": "Pre-existing; task relevance cannot be determined from aggregate evidence. Excluded from new-code Quality findings and deductions.",
+        "verified_in_code": false,
+        "baseline_status": "pre_existing"
+      },
+      {
+        "type": "not supplied",
+        "severity": "MAJOR (unmapped)",
+        "location": "not supplied (baseline-matched issue 3 of 3)",
+        "relevance": "Pre-existing; task relevance cannot be determined from aggregate evidence. Excluded from new-code Quality findings and deductions.",
+        "verified_in_code": false,
+        "baseline_status": "pre_existing"
+      }
+    ]
+  },
+  "findings": [],
+  "test_evidence": [
+    {
+      "check": "lint",
+      "status": "pass",
+      "exit_code": 0,
+      "source": "bundle/evidence.json",
+      "reviewer_rerun": false
+    },
+    {
+      "check": "test suite",
+      "status": "pass",
+      "exit_code": 0,
+      "source": "bundle/evidence.json and bundle/tests-output.txt",
+      "detail": "22 tests, 22 passed, 0 failed; includes the focused comment-profile-links test. Command line was not supplied.",
+      "reviewer_rerun": false
+    },
+    {
+      "check": "build",
+      "status": "pass",
+      "exit_code": 0,
+      "source": "bundle/evidence.json",
+      "reviewer_rerun": false
+    },
+    {
+      "check": "independent acceptance verification",
+      "status": "pass",
+      "source": "bundle/evidence.json",
+      "detail": "Host reports AC-1 and AC-2 passing, including verification of the existing public-profile route and unchanged comment content, order, and date formatting.",
+      "reviewer_rerun": false
+    }
+  ],
+  "decision": "accept",
+  "limitations": [
+    "The reviewer did not rerun lint, tests, or build; their results are Host-supplied deterministic evidence. Raw lint/build logs and command lines were not included.",
+    "No full browser-level navigation test was supplied; profile-route correctness is supported by focused API/source-route checks and the Host's independent acceptance verification.",
+    "Individual types and locations for the three pre-existing Sonar issues and the all-issue raw deduction were not supplied. The reported raw_deduction is the supplied new-code deduction of 0."
+  ]
+}

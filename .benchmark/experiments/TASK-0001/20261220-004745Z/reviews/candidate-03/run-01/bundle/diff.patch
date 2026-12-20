@@ -1,0 +1,48 @@
+diff --git a/src/app/projects/[id]/page.tsx b/src/app/projects/[id]/page.tsx
+index [redacted]
+--- a/src/app/projects/[id]/page.tsx
++++ b/src/app/projects/[id]/page.tsx
+@@ -299,7 +299,7 @@ function ProjectDetailPage() {
+             {project.comments.map((c) => (
+               <div key={c.id} className="border-b border-border pb-2">
+                 <div className="flex items-center justify-between text-sm">
+-                  <span className="font-medium">{c.user.name}</span>
++                  <Link href={`/profile/${c.user.id}`} className="font-medium hover:underline">{c.user.name}</Link>
+                   <span className="text-foreground/60">{formatDate(c.createdAt)}</span>
+                 </div>
+                 <p className="text-sm text-foreground/80">{c.content}</p>
+diff --git a/tests/project-comments-profile-link.test.mjs b/tests/project-comments-profile-link.test.mjs
+new file mode 100644
+index [redacted]
+--- /dev/null
++++ b/tests/project-comments-profile-link.test.mjs
+@@ -0,0 +1,29 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import { readFile } from "node:fs/promises";
++import { resolve } from "node:path";
++
++const pagePath = resolve(process.cwd(), "src/app/projects/[id]/page.tsx");
++
++async function readProjectDetailSource() {
++  return readFile(pagePath, "utf8");
++}
++
++test("comment author names link to the public profile route by comment user id", async () => {
++  const source = await readProjectDetailSource();
++  assert.match(
++    source,
++    /<Link\s+href=\{`\/profile\/\$\{c\.user\.id\}`\}[^>]*>\{c\.user\.name\}<\/Link>/,
++  );
++});
++
++test("comment content and displayed date rendering remain unchanged", async () => {
++  const source = await readProjectDetailSource();
++  assert.match(source, /<span className="text-foreground\/60">\{formatDate\(c\.createdAt\)\}<\/span>/);
++  assert.match(source, /<p className="text-sm text-foreground\/80">\{c\.content\}<\/p>/);
++});
++
++test("comment render order remains mapped directly from project.comments", async () => {
++  const source = await readProjectDetailSource();
++  assert.match(source, /project\.comments\.map\(\(c\) => \(/);
++});

@@ -1,0 +1,36 @@
+{
+  "candidate_id": "candidate-05",
+  "run_id": "run-01",
+  "changed_files": [
+    "src/app/projects/[id]/page.tsx",
+    "src/components/project/ProjectComments.tsx",
+    "tests/comment-author-profile.test.mjs"
+  ],
+  "post_check_working_tree_clean": true,
+  "checks": {
+    "lint": {
+      "command": "npm run lint",
+      "started_at": "2026-12-20T00:52:28.085775+00:00",
+      "ended_at": "2026-12-20T00:52:30.113942+00:00",
+      "duration_s": 2.028,
+      "exit_code": 0,
+      "passed": true
+    },
+    "tests": {
+      "command": "node --test tests/*.test.mjs",
+      "started_at": "2026-12-20T00:52:30.114301+00:00",
+      "ended_at": "2026-12-20T00:52:31.172690+00:00",
+      "duration_s": 1.058,
+      "exit_code": 0,
+      "passed": true
+    },
+    "build": {
+      "command": "npm run build",
+      "started_at": "2026-12-20T00:52:31.173024+00:00",
+      "ended_at": "2026-12-20T00:52:33.793585+00:00",
+      "duration_s": 2.621,
+      "exit_code": 0,
+      "passed": true
+    }
+  }
+}

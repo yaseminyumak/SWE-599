@@ -1,0 +1,24 @@
+{
+  "candidate_id": "candidate-03",
+  "expected_model": "github-copilot/gpt-5.3-codex",
+  "parent_session_id": "ses_d6f1308b4ffeNVM2jSCrJ3687V",
+  "child_session_id": "ses_d6f12f6c2ffe4Iuq6Gk5rYVWRs",
+  "observed_child_models": [
+    "github-copilot/gpt-5.3-codex"
+  ],
+  "model_verified": true,
+  "children": [
+    {
+      "child_session_id": "ses_d6f12f6c2ffe4Iuq6Gk5rYVWRs",
+      "agent": "coding",
+      "directory": "/private/tmp/swe599-TASK-0001-20261220-004745Z/workspaces/candidate-03",
+      "observed_models": [
+        "github-copilot/gpt-5.3-codex"
+      ],
+      "tokens_input": 19777,
+      "tokens_output": 1803,
+      "time_created": 1797727783236,
+      "time_updated": 1797727813344
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "candidate_id": "candidate-01",
+  "blind_review_compromised": false,
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "evidence": "In src/app/projects/[id]/page.tsx:299-307, every entry in project.comments.map renders c.user.name inside a Next.js Link whose href is `/profile/${c.user.id}`. The focused link test and the independent AC-1 check passed."
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "evidence": "The independent acceptance check confirms that `/profile/${c.user.id}` matches the existing public-profile route. The diff changes only the author-name element; formatDate(c.createdAt), c.content, and the comments mapping/order remain unchanged at lines 299-305. Lint, build, and all 23 tests passed."
+    }
+  ],
+  "dimension_scores": {
+    "correctness": {
+      "score": 5,
+      "reason": "The change applies to every mapped comment, uses the comment author's ID rather than another user identifier, and preserves comment content, date formatting, keys, and ordering."
+    },
+    "maintainability": {
+      "score": 5,
+      "reason": "The implementation is a minimal one-element replacement with clear JSX and no unnecessary abstraction or duplicated logic."
+    },
+    "architecture_fit": {
+      "score": 5,
+      "reason": "It reuses the already-imported Next.js Link and the same `/profile/${user.id}` pattern used for the project author elsewhere in this page."
+    },
+    "test_quality": {
+      "score": 3,
+      "reason": "Focused tests cover the expected href expression and preservation of content/date expressions, and the full suite passes. However, they inspect source text rather than rendered behavior and do not exercise navigation or multi-comment ordering."
+    },
+    "security_and_failure_handling": {
+      "score": 5,
+      "reason": "The change introduces no new input-processing, authorization, data-exposure, or failure path. It creates an internal navigation link using the existing public-profile convention."
+    }
+  },
+  "sonar": {
+    "status": "ran_with_findings",
+    "baseline_comparison": "available",
+    "raw_counts": "Quality Gate OK; all open issues: blocker=0, high=0, medium=0, low=0, unmapped=3 (MAJOR=3), all classified pre_existing; new code: blocker=0, high=0, medium=0, low=0, unmapped=0",
+    "raw_deduction": 0,
+    "report_reference": "checks/sonar.json (candidate-01)",
+    "findings": []
+  },
+  "findings": [
+    {
+      "severity": "low",
+      "file": "tests/comment-author-link.test.mjs",
+      "line": "5-15",
+      "description": "The newly added focused tests assert page source text rather than rendered link behavior, and they do not verify actual navigation or preservation of order across multiple comments.",
+      "impact": "The reviewed implementation is correct, but these tests can be broken by harmless JSX formatting changes and may miss future rendering, routing, or comment-order regressions.",
+      "evidence": "The new test file reads page.tsx as a string and uses regex, includes, and indexOf assertions. Its order assertion only compares the positions of the author-name and date expressions; it never renders comments or follows a link."
+    }
+  ],
+  "test_evidence": [
+    {
+      "check": "lint",
+      "status": "pass",
+      "exit_code": 0,
+      "source": "bundle/evidence.json",
+      "independently_rerun": false
+    },
+    {
+      "check": "tests",
+      "status": "pass",
+      "exit_code": 0,
+      "source": "bundle/evidence.json and bundle/tests-output.txt",
+      "details": "23 tests passed, 0 failed; both new comment-author focused tests passed.",
+      "independently_rerun": false
+    },
+    {
+      "check": "build",
+      "status": "pass",
+      "exit_code": 0,
+      "source": "bundle/evidence.json",
+      "independently_rerun": false
+    },
+    {
+      "check": "independent_acceptance",
+      "status": "pass",
+      "source": "bundle/evidence.json",
+      "details": "Host-supplied independent checks report AC-1 and AC-2 as pass."
+    }
+  ],
+  "decision": "accept",
+  "limitations": [
+    "No checks were independently rerun during this review; deterministic outcomes are taken from the supplied Host evidence.",
+    "The three pre-existing Sonar issues are provided only as aggregate counts, without individual type or location details. They are excluded from findings and deductions under new-code-only scoring; their aggregate raw deduction remains unknown."
+  ]
+}

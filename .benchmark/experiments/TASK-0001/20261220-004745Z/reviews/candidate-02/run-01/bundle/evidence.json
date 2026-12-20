@@ -1,0 +1,85 @@
+{
+  "candidate_id": "candidate-02",
+  "changed_files": [
+    "src/app/projects/[id]/page.tsx",
+    "src/components/project/CommentItem.tsx",
+    "tests/comment-author-link.test.mjs"
+  ],
+  "checks": {
+    "lint": {
+      "passed": true,
+      "exit_code": 0
+    },
+    "tests": {
+      "passed": true,
+      "exit_code": 0
+    },
+    "build": {
+      "passed": true,
+      "exit_code": 0
+    }
+  },
+  "independent_acceptance_check": {
+    "candidate_id": "candidate-02",
+    "AC-1": {
+      "status": "pass",
+      "evidence": "Verified in frozen src diff and passing focused tests + build that each comment author's name renders as a Next.js <Link href={`/profile/${user.id}`}>."
+    },
+    "AC-2": {
+      "status": "pass",
+      "evidence": "Verified existing public profile route src/app/profile/[id]/page.tsx matches target href `/profile/${user.id}`, comment array order is unchanged, formatDate(createdAt) and content rendering are preserved, and all automated tests pass."
+    }
+  },
+  "sonar": {
+    "status": "ran_with_findings",
+    "baseline_comparison": "available",
+    "indexed_files": 46,
+    "quality_gate_status": "OK",
+    "total_open_issues": 4,
+    "new_code_findings_count": 1,
+    "preexisting_findings_count": 3,
+    "all_issues_severity_summary": {
+      "mapped_counts": {
+        "blocker": 1,
+        "high": 0,
+        "medium": 0,
+        "low": 0
+      },
+      "unmapped_count": 3,
+      "unmapped_severities": {
+        "MAJOR": 3
+      },
+      "raw_deduction": "unknown"
+    },
+    "new_code_severity_summary": {
+      "mapped_counts": {
+        "blocker": 1,
+        "high": 0,
+        "medium": 0,
+        "low": 0
+      },
+      "unmapped_count": 0,
+      "unmapped_severities": {},
+      "raw_deduction": 15
+    },
+    "new_code_findings": [
+      {
+        "rule": "javascript:S2699",
+        "severity": "BLOCKER",
+        "type": "CODE_SMELL",
+        "impacts": [
+          {
+            "softwareQuality": "MAINTAINABILITY",
+            "severity": "BLOCKER"
+          }
+        ],
+        "path": "tests/comment-author-link.test.mjs",
+        "line": 64,
+        "message": "Add at least one assertion to this test case.",
+        "baseline_status": "new"
+      }
+    ],
+    "preexisting_findings_summary": "3 open issue(s) matched the frozen baseline scan and are classified as pre_existing.",
+    "report_reference": "checks/sonar.json (candidate-02)"
+  }
+}

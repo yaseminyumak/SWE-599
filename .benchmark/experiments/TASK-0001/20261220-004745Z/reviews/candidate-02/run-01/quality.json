@@ -1,0 +1,94 @@
+{
+  "candidate_id": "candidate-02",
+  "blind_review_compromised": false,
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "evidence": "src/app/projects/[id]/page.tsx:295-297 renders every entry in project.comments through CommentItem without reordering. src/components/project/CommentItem.tsx:15-17 renders the author's name in a Next.js Link targeting `/profile/${comment.user.id}`. The passing focused test at tests/comment-author-link.test.mjs:40-48 verifies distinct author IDs and names, and the Host reports lint, tests, and build passing."
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "evidence": "The link targets the repository's existing `/profile/[id]` route, whose existence is checked by the passing test at tests/comment-author-link.test.mjs:64-66. The diff preserves the original comment paragraph, `formatDate(createdAt)` rendering, container classes, and array mapping order. Focused content/date assertions at lines 50-57 pass. Actual browser click navigation was not independently exercised."
+    }
+  ],
+  "dimension_scores": {
+    "correctness": {
+      "score": 5,
+      "reason": "The implementation directly links each comment author by author ID while preserving comment content, date formatting, order, keys, and visibility. Focused tests and all deterministic checks pass; no correctness defect was identified."
+    },
+    "maintainability": {
+      "score": 4,
+      "reason": "The small CommentItem component and shared ProjectComment type are clear and avoid duplicating the comment shape. The only noted weakness is the new route-existence test's lack of an explicit assertion, although its awaited file read still provides a functional failure condition."
+    },
+    "architecture_fit": {
+      "score": 5,
+      "reason": "The change uses Next.js Link and the existing dynamic public-profile route, matching the project-author link pattern already present on the same page. It introduces no unnecessary architectural layer or technology."
+    },
+    "test_quality": {
+      "score": 4,
+      "reason": "Focused server-rendering tests cover multiple author IDs, link text, escaped comment content, unchanged dates, and integration into the page's existing map. Coverage is meaningful, with a minor assertion-clarity issue in the route-existence test."
+    },
+    "security_and_failure_handling": {
+      "score": 5,
+      "reason": "React continues to escape author names and comment content, no dangerous HTML or external navigation is introduced, and the internal profile URL follows the existing route convention. No additional failure handling is required for this presentational change."
+    }
+  },
+  "sonar": {
+    "status": "ran_with_findings",
+    "baseline_comparison": "available",
+    "raw_counts": "Total open issues: 4 (new=1, pre_existing=3). All issues: blocker=1, high=0, medium=0, low=0, unmapped=3 (MAJOR=3). New code: blocker=1, high=0, medium=0, low=0, unmapped=0.",
+    "raw_deduction": 15,
+    "report_reference": "checks/sonar.json (candidate-02); Quality Gate OK; 46 indexed files",
+    "findings": [
+      {
+        "type": "CODE_SMELL (javascript:S2699)",
+        "severity": "BLOCKER",
+        "location": "tests/comment-author-link.test.mjs:64",
+        "relevance": "Task-related test maintainability: the profile-route existence test contains no explicit assertion. It does not affect production behavior, and the awaited readFile still fails the test when the file is absent.",
+        "verified_in_code": true,
+        "baseline_status": "new"
+      }
+    ]
+  },
+  "findings": [
+    {
+      "severity": "low",
+      "file": "tests/comment-author-link.test.mjs",
+      "line": 64,
+      "type": "CODE_SMELL (javascript:S2699)",
+      "description": "The new profile-route existence test has no explicit assertion.",
+      "impact": "The test's intent is less explicit and triggers Sonar, but `await readFile(...)` still rejects and fails the test if the route file is missing. There is no production-behavior impact.",
+      "evidence": "Lines 64-66 contain only the awaited readFile call. Host Sonar classifies the finding as new with raw severity BLOCKER; Quality assigns low severity because the check retains a functional implicit failure condition.",
+      "verified_in_code": true,
+      "baseline_status": "new"
+    }
+  ],
+  "test_evidence": [
+    {
+      "check": "lint",
+      "status": "pass",
+      "exit_code": 0,
+      "evidence": "bundle/evidence.json checks.lint. Command was not supplied and was not rerun by the reviewer."
+    },
+    {
+      "check": "tests",
+      "status": "pass",
+      "exit_code": 0,
+      "evidence": "bundle/evidence.json checks.tests and bundle/tests-output.txt: 25 tests, 25 passed, 0 failed, including all four focused comment-author-link tests. Command was not supplied and was not rerun by the reviewer."
+    },
+    {
+      "check": "build",
+      "status": "pass",
+      "exit_code": 0,
+      "evidence": "bundle/evidence.json checks.build. Command was not supplied and was not rerun by the reviewer."
+    }
+  ],
+  "decision": "accept",
+  "limitations": [
+    "The reviewer did not rerun lint, tests, build, or browser navigation; deterministic results are Host-supplied.",
+    "Correct profile navigation is supported by the generated href, existing-route check, and successful build, not by an independent end-to-end browser test.",
+    "Only summary information was supplied for the three pre-existing Sonar findings; they were excluded from new-code findings and deductions."
+  ]
+}

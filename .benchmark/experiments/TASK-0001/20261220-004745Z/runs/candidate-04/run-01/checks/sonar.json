@@ -1,0 +1,39 @@
+{
+  "candidate_id": "candidate-04",
+  "run_id": "run-01",
+  "sonar_status": "ran_with_findings",
+  "sonar_config_sha256": "f13f14ee56a392dbbe1a533bc333fbd12e572c0b2e123a93a40da01a0c6c6354",
+  "indexed_files": 45,
+  "ce_status": "SUCCESS",
+  "quality_gate_status": "OK",
+  "baseline_comparison": "available",
+  "total_open_issues": 3,
+  "new_code_findings_count": 0,
+  "preexisting_findings_count": 3,
+  "all_issues_severity_summary": {
+    "mapped_counts": {
+      "blocker": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "unmapped_count": 3,
+    "unmapped_severities": {
+      "MAJOR": 3
+    },
+    "raw_deduction": "unknown"
+  },
+  "new_code_severity_summary": {
+    "mapped_counts": {
+      "blocker": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "unmapped_count": 0,
+    "unmapped_severities": {},
+    "raw_deduction": 0
+  },
+  "new_code_findings": [],
+  "preexisting_findings_summary": "3 open issue(s) matched the frozen baseline scan and are classified as pre_existing."
+}
