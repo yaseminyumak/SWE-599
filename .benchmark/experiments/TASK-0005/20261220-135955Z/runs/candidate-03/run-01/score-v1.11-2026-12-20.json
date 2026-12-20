@@ -1,0 +1,63 @@
+{
+  "candidate_id": "candidate-03",
+  "model_id": "github-copilot/gpt-5.3-codex",
+  "run_id": "run-01",
+  "scorecard_version": "1.11",
+  "scorecard_sha256": "b0ea961b8463024c414bdfd22c57a58a91b0d4a39719a297d5cbc70bdeeeab43",
+  "acceptance_criteria": {
+    "AC-1": "fail",
+    "AC-2": "fail",
+    "AC-3": "fail",
+    "AC-4": "fail",
+    "AC-5": "fail",
+    "AC-6": "fail"
+  },
+  "quality_decision": "changes_required",
+  "components": {
+    "task_success": 0.0,
+    "quality_maintainability_architecture": 0.0,
+    "quality_findings": 0.0,
+    "time_efficiency": null,
+    "corrective_iterations": 3.5,
+    "cost_efficiency": null
+  },
+  "details": {
+    "maintainability_score": 0,
+    "architecture_fit_score": 0,
+    "ai_findings_counts": {
+      "blocker": 1,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "ai_findings_deduction": 15,
+    "ai_findings": [
+      {
+        "severity": "blocker",
+        "file": "review-bundle/diff.patch",
+        "line": "N/A (empty diff)",
+        "type": "missing_implementation",
+        "description": "The candidate submission contains no implementation or test changes for TASK-0005.",
+        "impact": "The requested draft creation/editing, validated publishing, unpublishing, privacy behavior, and associated UI remain undelivered; all six acceptance criteria fail.",
+        "evidence": "diff.patch has zero lines, review-bundle/files is empty, and evidence.json reports changed_files=[] and commit_count=0. The independent acceptance check reports fail for AC-1 through AC-6.",
+        "baseline_status": "new"
+      }
+    ],
+    "coding_duration_s": 41.562,
+    "fastest_verified_duration_s": 117.222,
+    "iterations": 1,
+    "sonar_new_code_findings": 0,
+    "sonar_preexisting_findings": 4,
+    "opencode_cost_usd": 0.0288344,
+    "lowest_cost_usd": 0.17457645
+  },
+  "total_score": 0,
+  "notes": [
+    "Quality findings are AI judgments reported by github-copilot/kimi-k3.1-pro, not human-verified defects.",
+    "A finding may overlap with Quality dimension scores (maintainability/architecture_fit).",
+    "Only successful Coding runs set or receive time and cost scores."
+  ],
+  "previous_total": 0.0,
+  "recalculated_on": "2026-12-20",
+  "acceptance_gate": "fail"
+}

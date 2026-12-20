@@ -1,6 +1,6 @@
 # Benchmark Scorecard
 
-**Version:** 1.10<br>
+**Version:** 1.11<br>
 **Status:** Conversion method approved on November 19, 2026; scoring method and
 execution limits updated on December 6, 2026; Sonar finding treatment clarified
 on December 19, 2026; runner timing handshake specified on December 20, 2026; per-candidate Sonar execution specified on December 19,
@@ -44,8 +44,13 @@ uncertainty, and the accepted candidate-accessible signal limitation.
 Previously frozen scores are not rewritten.
 Human preference is not an additional score component.
 
-This is the approved conversion method for the weights in the
-[progress report](progress-report.md#33-weighted-score). Freeze this scorecard's version or
+Version 1.11 (December 20, 2026) assigns 10 points each to time and estimated
+Coding cost and 5 to corrective iterations. Only successful runs set references. It applies retrospectively to
+TASK-0001 through TASK-0005 after review and owner selection. The original
+1.10 results, pilot and [progress report](progress-report.md#33-weighted-score)
+retain their historical weights. See the [recalculation](../.benchmark/results.md).
+
+Freeze this scorecard's version or
 hash and record each task's timing comparison cohort, acceptance criteria, run limits,
 and timeout policy before starting the comparison. The project execution
 policy is one run per model per task and at most one corrective prompt per run;
@@ -68,8 +73,9 @@ or launch gate. Keep candidate labels neutral and use
 | Task success | 35 | 35 if all acceptance criteria pass without manual code correction |
 | Code quality and maintainability | 25 | `2.5 × (maintainability + architecture)` |
 | Quality findings | 15 | `max(0, 15 − 15B − 8H − 3M − L)` |
-| Time efficiency | 15 | `15 × fastest verified Coding duration / candidate Coding duration` |
-| Corrective iterations | 10 | 0 rounds: 10; 1: 7; 2: 4; 3 or more: 0 |
+| Time efficiency | 10 | `10 × fastest successful Coding duration / candidate Coding duration` |
+| Cost efficiency | 10 | `10 × lowest successful Coding cost / candidate Coding cost` |
+| Corrective iterations | 5 | 0 rounds: 5; 1: 3.5; 2: 2; 3 or more: 0 |
 
 ### Task success and total score gate
 
@@ -171,7 +177,7 @@ observations separately but mark the Sonar findings and deduction
 `evidence_unavailable`; the combined `quality_score` and findings component
 are `unknown`, not zero or a clean scan.
 
-### Time: 0–15
+### Time: 0–10
 
 Use the same limits and measurement procedure for all candidates in a task.
 Measure Coding wall-clock time from immediately before the initial Coding child
@@ -205,22 +211,34 @@ observations after session verification, not exact child-return instants.
 If the run limit is reached without an exact limit boundary, duration is
 `unknown`; the runner never substitutes the longer Host time.
 
-Find the shortest positive, reliable recorded Coding duration among all runs
-for the same task, regardless of acceptance result. Each run with a reliable
-duration receives `15 × shortest duration / its duration`; ties receive 15.
-For example, durations of 10 and 20 minutes earn 15 and 7.5 points. A missing,
-non-positive, or unreliable time is `unknown`, not 0, and is excluded from the
-reference set. If any planned duration is unavailable, identify the reference
-as the fastest measured rather than the fastest overall and label the other
-time scores provisional; update them in a new record if the missing duration
-becomes available. If no duration is reliable, all time scores are `unknown`.
-The 30-minute Coding run limit and the mandatory acceptance gate still apply.
-A fast failed or blocked run can set the reference; disclose this limitation.
+Only runs earning 35 task-success points enter the efficiency comparison.
+For each task, award 10 × shortest verified successful duration / own duration.
+Successful runs taking 10 and 20 minutes earn 10 and 5 if 10 is the fastest.
+Select time and cost references independently. Record raw measurements for
+failed runs, mark both efficiency scores inapplicable (null) and retain the
+total-score gate below. If no candidate succeeds, report no winner or reference.
+Unverified or nonpositive measurements cannot set a reference. If a potential
+reference is missing, mark affected comparisons provisional. An eligible run
+missing its own measurement has an unknown total.
 
 For pilot `20261206-135851Z`, both Coding-duration timing and proportional
 scoring were approved after the runs and deviate from its frozen scorecard.
 
-### Iterations: 0–10
+### Estimated Coding cost: 0–10
+
+Use the [verified OpenCode estimate](../.benchmark/coding-tokens.md) in USD
+for the Coding child session, including corrections. Exclude preflights, Host,
+Quality and subscription fees. Compare consistent per-model rates across tasks.
+For each task divide the lowest positive verified cost among successful runs
+by the successful candidate's cost and multiply by 10. All ties at the best
+time or lowest cost receive 10 points for that component.
+
+Missing, nonpositive or unverified estimates receive an unknown cost score
+and cannot set the reference. With incomplete cost coverage, other calculated
+totals are provisional. Preserve the acceptance and duration precedence below.
+Use the recorded USD precision, not rounded report cells.
+
+### Iterations: 0–5
 
 A corrective iteration is an additional prompt asking the candidate to correct
 its implementation after the initial prompt. Do not count the initial prompt
@@ -229,16 +247,16 @@ and apply the same procedure to every candidate.
 
 | Corrective rounds | Points |
 |---:|---:|
-| 0 | 10 |
-| 1 | 7 |
-| 2 | 4 |
+| 0 | 5 |
+| 1 | 3.5 |
+| 2 | 2 |
 | 3 or more | 0 |
 
 If the count cannot be verified, it is `unknown`.
 
 ## Total and reporting
 
-For an eligible run, add the five component scores and round only the final
+For an eligible run, add the six component scores and round only the final
 total to two decimal places. Apply these rules in order:
 
 1. If this run's duration is missing or unverified, its total is `unknown`,
@@ -247,21 +265,20 @@ total to two decimal places. Apply these rules in order:
    gives a total of 0, even if another score input is unavailable.
 3. Otherwise, if acceptance or a required scoring input is unknown, the total
    is `unknown`. Do not infer a value or redistribute weights.
-4. Otherwise, add the components. If any planned duration is missing, label
-   a nonzero total using the fastest measured duration `provisional`, not
-   final. Recalculate in a new record when additional durations are verified.
+4. Otherwise, add the components. If any planned duration or cost is missing,
+   mark calculated totals provisional and recalculate in a new record when verified.
 
 | Acceptance | This run's duration | Other score inputs | Total |
 |---|---|---|---|
 | Verified failure | Unknown | Any | `unknown` |
 | Verified failure | Verified | Any | 0 |
 | Unknown, no verified failure | Verified | Any | `unknown` |
-| Pass | Verified | Complete; all planned durations verified | Calculated final total |
-| Pass | Verified | Complete; another planned duration missing | Calculated provisional total |
-| Pass | Verified | Quality, findings, or iterations unavailable | `unknown` |
+| Pass | Verified | Complete; all planned durations and costs verified | Calculated final total |
+| Pass | Verified | Complete; another duration or cost missing | Calculated provisional total |
+| Pass | Verified | Quality, findings, cost or iterations unavailable | `unknown` |
 
 The final score inputs are the frozen task and cohort; per-criterion final
-evidence; each run's verified duration and correction count; Sonar evidence;
+evidence; each run's verified duration, estimated Coding cost and correction count; Sonar evidence;
 and the frozen blind Quality review, including both scored dimensions and its
 complete findings list. Coding completion alone does not supply the later
 independent checks, Sonar, Quality review, or other candidates' durations.
@@ -275,9 +292,10 @@ Example only, not an actual result:
 | Task success | All acceptance criteria pass | 35 |
 | Quality | Maintainability 4; architecture 3 | 17.5 |
 | Quality findings | One high; one medium | 4 |
-| Time | Fastest 10 minutes; candidate 20 minutes | 7.5 |
-| Iterations | One corrective round | 7 |
-| **Total** | | **71** |
+| Time | Fastest 10 minutes; candidate 20 minutes | 5 |
+| Cost | Lowest USD 0.10, candidate USD 0.20 | 5 |
+| Iterations | One corrective round | 3.5 |
+| **Total** | | **70** |
 
 If separately approved protocol changes permit repeated runs, the model score
 for a task is the arithmetic mean of all its run totals, including verified
@@ -323,6 +341,7 @@ score winner and user selection explicitly.
 | Quality scores and review reference | |
 | AI-reported findings by severity and evidence | |
 | Fastest measured duration / candidate duration / delays | |
+| Lowest estimated Coding cost / candidate cost (USD) / cost score | |
 | Corrective rounds / prompt history reference | |
 | Component scores / total or `unknown` | |
 | Tokens / cost / traceability evidence | |

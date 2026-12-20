@@ -1,0 +1,61 @@
+{
+  "candidate_id": "candidate-05",
+  "model_id": "github-copilot/gemini-4-hydrogen",
+  "run_id": "run-01",
+  "scorecard_version": "1.11",
+  "scorecard_sha256": "b0ea961b8463024c414bdfd22c57a58a91b0d4a39719a297d5cbc70bdeeeab43",
+  "acceptance_criteria": {
+    "AC-1": "pass",
+    "AC-2": "pass",
+    "AC-3": "pass",
+    "AC-4": "pass"
+  },
+  "quality_decision": "accept",
+  "components": {
+    "task_success": 35.0,
+    "quality_maintainability_architecture": 25.0,
+    "quality_findings": 14.0,
+    "time_efficiency": 3.9,
+    "corrective_iterations": 5.0,
+    "cost_efficiency": 3.03
+  },
+  "details": {
+    "maintainability_score": 5,
+    "architecture_fit_score": 5,
+    "ai_findings_counts": {
+      "blocker": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 1
+    },
+    "ai_findings_deduction": 1,
+    "ai_findings": [
+      {
+        "severity": "low",
+        "file": "tests/project-difficulty-discovery.test.mjs",
+        "line": "116-122, 153-160",
+        "type": "test_design",
+        "description": "The ProjectCard and HomePage tests assert source-code patterns instead of exercising rendered output and user interactions, making them brittle to harmless refactoring and capable of missing some UI regressions.",
+        "impact": "Regression protection for actual label rendering and filter behavior is weaker than the test names suggest. Current correctness is mitigated by the independent Playwright acceptance evidence.",
+        "evidence": "Both tests read source files and use assert.match; they do not render the card, click difficulty controls, or assert resulting visible cards.",
+        "baseline_status": "new"
+      }
+    ],
+    "coding_duration_s": 138.485,
+    "fastest_verified_duration_s": 53.968,
+    "iterations": 0,
+    "sonar_new_code_findings": 0,
+    "sonar_preexisting_findings": 4,
+    "opencode_cost_usd": 0.312272325,
+    "lowest_cost_usd": 0.0946764
+  },
+  "total_score": 85.93,
+  "notes": [
+    "Quality findings are AI judgments reported by github-copilot/kimi-k3.1-pro, not human-verified defects.",
+    "A finding may overlap with Quality dimension scores (maintainability/architecture_fit).",
+    "Only successful Coding runs set or receive time and cost scores."
+  ],
+  "previous_total": 89.85,
+  "recalculated_on": "2026-12-20",
+  "acceptance_gate": "pass"
+}

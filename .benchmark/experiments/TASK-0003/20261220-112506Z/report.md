@@ -4,11 +4,24 @@
 - **Frozen repo base commit:** `f4922cd6b604cf6481dd9aeb718a3d4686f1c331`
 - **Clean isolated base commit (`.benchmark/` excluded):** `be2338bfb4c9971495a33261aa15592c6587abfc`
 - **Fixed Quality evaluator:** `github-copilot/kimi-k3.1-pro` (blind reviews frozen before unblinding)
-- **Scorecard version:** `1.10` (`712282a85682...`)
-- **Fastest verified Coding duration:** `53.97s` (`candidate-01`)
+- **Original scorecard version:** `1.10` (`712282a85682...`)
 - **Limitations:** Network/OS isolation during provider calls is `unverified` (local macOS host processes). AI Quality findings are AI judgments, not human-verified defects, and may overlap with Quality dimension scores.
 
-## Weighted Scorecard Summary
+## Weighted Scorecard Summary (v1.11)
+
+Retrospective comparison on 2026-12-20. [All tasks](../../../results.md) · [Scorecard](scorecard-v1.11-2026-12-20.json). Only successful runs set the references. Fastest: 53.968 s (`candidate-01`). Lowest estimate: USD 0.094676400 (`candidate-01`).
+
+| Rank | Candidate | Model | Task /35 | Quality /25 | Findings /15 | Time /10 | Cost /10 | Iter /5 | Total /100 |
+|---:|---|---|---:|---:|---:|---:|---:|---:|---:|
+| 1 | `candidate-01` | claude-sonnet-5.5 | 35.00 | 25.00 | 14.00 | 10.00 | 10.00 | 5.00 | **99.00** |
+| 2 | `candidate-02` | claude-opus-5.5 | 35.00 | 25.00 | 14.00 | 7.55 | 3.93 | 5.00 | **90.47** |
+| 3 | `candidate-04` | gpt-6.1-terra | 35.00 | 22.50 | 15.00 | 3.63 | 9.19 | 5.00 | **90.32** |
+| 4 | `candidate-03` | gpt-5.3-codex | 35.00 | 22.50 | 8.00 | 9.26 | 8.90 | 5.00 | **88.66** |
+| 5 | `candidate-05` | gemini-4-hydrogen | 35.00 | 25.00 | 14.00 | 3.90 | 3.03 | 5.00 | **85.93** |
+
+The original owner selection `candidate-01` matches the v1.11 winner `candidate-01` (99.00/100). Totals use unrounded components.
+
+## Original weighted scores (v1.10)
 
 | Rank | Candidate | Model | AC-1/2/3/4 | Task (/35) | Quality (/25) | Findings (/15) | Time (/15) | Iter (/10) | Coding Dur (s) | Sonar New | Total (/100) |
 |---:|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -17,6 +30,18 @@
 | 3 | `candidate-05` | `github-copilot/gemini-4-hydrogen` | pass/pass/pass/pass | 35.00 | 25.00 | 14.00 | 5.85 | 10.00 | 138.49 | 0 | **89.85** |
 | 4 | `candidate-03` | `github-copilot/gpt-5.3-codex` | pass/pass/pass/pass | 35.00 | 22.50 | 8.00 | 13.88 | 10.00 | 58.30 | 0 | **89.38** |
 | 5 | `candidate-04` | `github-copilot/gpt-6.1-terra` | pass/pass/pass/pass | 35.00 | 22.50 | 15.00 | 5.45 | 10.00 | 148.66 | 0 | **87.95** |
+
+## Coding token usage and estimated cost
+
+Coding totals include corrections. Estimated cost contributes up to 10 points in v1.11. OpenCode cost estimates have not been verified against GitHub Copilot bills. [Method and all runs](../../../coding-tokens.md).
+
+| Model | Input | Cache read | Cache write | Input incl. cache | Output | Reasoning | Est. cost (USD) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `candidate-01` · claude-sonnet-5.5 | 14 | 155,584 | 15,140 | 170,738 | 3,879 | 245 | 0.094676 |
+| `candidate-02` · claude-opus-5.5 | 18 | 229,323 | 16,919 | 246,260 | 4,981 | 542 | 0.240992 |
+| `candidate-03` · gpt-5.3-codex | 14,786 | 226,176 | 0 | 240,962 | 2,920 | 0 | 0.106336 |
+| `candidate-04` · gpt-6.1-terra | 66 | 583,115 | 30,301 | 613,482 | 6,037 | 1,153 | 0.103048 |
+| `candidate-05` · gemini-4-hydrogen | 83,435 | 1,023,831 | 0 | 1,107,266 | 7,330 | 7,381 | 0.312272 |
 
 ## AI Quality Findings (Reported Severity, New-Code Scope)
 
@@ -37,7 +62,7 @@
 ### `candidate-05` (`github-copilot/gemini-4-hydrogen`) — Quality decision: `accept`
 - **[low]** `tests/project-difficulty-discovery.test.mjs` — The ProjectCard and HomePage tests assert source-code patterns instead of exercising rendered output and user interactions, making them brittle to harmless refactoring and capable of missing some UI regressions.
 
-## Human Selection & Integration Decision
+## Human Selection & Integration Decision (original v1.10)
 
 - **Weighted-score winner:** `candidate-01` (`github-copilot/claude-sonnet-5.5`, `99.00/100`)
 - **Human selection:** `candidate-01` (`github-copilot/claude-sonnet-5.5`, `run-01`) — matches weighted-score winner: `true`, selected by owner on `2026-12-20T12:32:18.863813+00:00`.

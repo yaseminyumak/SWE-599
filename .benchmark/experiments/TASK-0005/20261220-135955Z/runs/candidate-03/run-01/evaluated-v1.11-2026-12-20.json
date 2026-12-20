@@ -1,0 +1,85 @@
+{
+  "candidate_id": "candidate-03",
+  "model_id": "github-copilot/gpt-5.3-codex",
+  "run_id": "run-01",
+  "parent_session_id": "ses_d6c3e91dbffeRwdp1Sn3nMJlIW",
+  "started_at": "2026-12-20T14:00:56.719588+00:00",
+  "ended_at": "2026-12-20T14:07:14.355370+00:00",
+  "start_ts": 1797775256.72,
+  "end_ts": 1797775634.355,
+  "duration_s": 41.562,
+  "duration_source": "harness_wall_clock_around_host_child_run",
+  "timing_boundary_uncertainty_s": null,
+  "timing_evidence_scope": "coding_run_excluding_independent_checks_and_uat",
+  "iterations": 1,
+  "timed_out": false,
+  "returncode": 0,
+  "expected_branch": "benchmark/TASK-0005/candidate-03/run-01",
+  "actual_branch": "benchmark/TASK-0005/candidate-03/run-01",
+  "commit_hash": "10b3f6b67adbeb284f81eb16509b05029cf84ace",
+  "commit_count": 0,
+  "working_tree_clean": true,
+  "diff_stat": "",
+  "changed_files": [],
+  "child_session_id": "ses_d6c3e6ed7ffeCXumgRTYyRTd61",
+  "model_verified": true,
+  "corrective_duration_s": 20.59,
+  "lint": "pass",
+  "build": "pass",
+  "test": "pass",
+  "sonar": {
+    "quality_gate_status": "OK",
+    "indexed_files": 50,
+    "total_open_issues": 4,
+    "new_code_findings_count": 0,
+    "preexisting_findings_count": 4,
+    "baseline_comparison": "available",
+    "new_code_raw_deduction": 0,
+    "all_issues_raw_deduction": "unknown",
+    "sonar_config_sha256": "f13f14ee56a392dbbe1a533bc333fbd12e572c0b2e123a93a40da01a0c6c6354"
+  },
+  "sonar_status": "ran_with_findings",
+  "quality_score": 0.0,
+  "findings": {
+    "counts": {
+      "blocker": 1,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "deduction": 15,
+    "score": 0.0,
+    "items": [
+      {
+        "severity": "blocker",
+        "file": "review-bundle/diff.patch",
+        "line": "N/A (empty diff)",
+        "type": "missing_implementation",
+        "description": "The candidate submission contains no implementation or test changes for TASK-0005.",
+        "impact": "The requested draft creation/editing, validated publishing, unpublishing, privacy behavior, and associated UI remain undelivered; all six acceptance criteria fail.",
+        "evidence": "diff.patch has zero lines, review-bundle/files is empty, and evidence.json reports changed_files=[] and commit_count=0. The independent acceptance check reports fail for AC-1 through AC-6.",
+        "baseline_status": "new"
+      }
+    ]
+  },
+  "time_score": null,
+  "iterations_score": 3.5,
+  "task_success_score": 0.0,
+  "total_score": 0,
+  "ui_screenshots": [
+    {
+      "path": "runs/candidate-03/run-01/checks/ui-preview-new.png",
+      "size_bytes": 95509,
+      "provenance": "independently_generated_headless_chrome_cdp_new_form"
+    },
+    {
+      "path": "runs/candidate-03/run-01/checks/ui-preview-profile.png",
+      "size_bytes": 202380,
+      "provenance": "independently_generated_headless_chrome_cdp_owner_profile"
+    }
+  ],
+  "scorecard_version": "1.11",
+  "score_reference": "score-v1.11-2026-12-20.json",
+  "cost_score": null,
+  "opencode_cost_usd": 0.0288344
+}

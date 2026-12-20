@@ -1,0 +1,73 @@
+{
+  "candidate_id": "candidate-03",
+  "model_id": "github-copilot/gpt-5.3-codex",
+  "run_id": "run-01",
+  "parent_session_id": "ses_d6f1308b4ffeNVM2jSCrJ3687V",
+  "child_session_id": "ses_d6f12f6c2ffe4Iuq6Gk5rYVWRs",
+  "model_verified": true,
+  "started_at": "2026-12-20T00:49:38.197001+00:00",
+  "ended_at": "2026-12-20T00:50:17.467351+00:00",
+  "start_ts": 1797727778.197,
+  "end_ts": 1797727817.467,
+  "duration_s": 39.27,
+  "duration_source": "harness_wall_clock_around_host_child_run",
+  "timing_boundary_uncertainty_s": null,
+  "timing_evidence_scope": "coding_run_excluding_independent_checks_and_uat",
+  "iterations": 0,
+  "timed_out": false,
+  "expected_branch": "benchmark/TASK-0001/candidate-03/run-01",
+  "actual_branch": "benchmark/TASK-0001/candidate-03/run-01",
+  "commit_hash": "357bbf442277e3728c2f5a2d689d402ddaf37b22",
+  "commit_count": 1,
+  "working_tree_clean": true,
+  "diff_stat": "src/app/projects/[id]/page.tsx               |  2 +-\n tests/project-comments-profile-link.test.mjs | 29 ++++++++++++++++++++++++++++\n 2 files changed, 30 insertions(+), 1 deletion(-)",
+  "lint": "pass",
+  "build": "pass",
+  "test": "pass",
+  "sonar": {
+    "quality_gate_status": "OK",
+    "indexed_files": 45,
+    "total_open_issues": 3,
+    "new_code_findings_count": 0,
+    "preexisting_findings_count": 3,
+    "baseline_comparison": "available",
+    "new_code_raw_deduction": 0,
+    "all_issues_raw_deduction": "unknown",
+    "sonar_config_sha256": "f13f14ee56a392dbbe1a533bc333fbd12e572c0b2e123a93a40da01a0c6c6354"
+  },
+  "sonar_status": "ran_with_findings",
+  "quality_score": 25.0,
+  "findings": {
+    "counts": {
+      "blocker": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 1
+    },
+    "deduction": 1,
+    "score": 14.0,
+    "items": [
+      {
+        "severity": "low",
+        "file": "tests/project-comments-profile-link.test.mjs",
+        "line": "12-29",
+        "description": "The focused tests assert global regular expressions against the page source rather than testing rendered comment links and navigation behavior.",
+        "impact": "The tests are brittle to harmless formatting changes and do not independently establish that the matched Link is within every rendered comment or that following it opens the profile. Separate source inspection and the supplied independent acceptance check are therefore needed to support the acceptance result.",
+        "evidence": "All three tests read the TSX file as text and call assert.match. The Link, date/content, and ordering expressions are matched independently, with no DOM rendering or navigation assertion. The diff confirms this test file is newly added.",
+        "baseline_status": "new"
+      }
+    ]
+  },
+  "total_score": 93.24,
+  "changed_files": [
+    "src/app/projects/[id]/page.tsx",
+    "tests/project-comments-profile-link.test.mjs"
+  ],
+  "time_score": 10.0,
+  "iterations_score": 5.0,
+  "task_success_score": 35.0,
+  "scorecard_version": "1.11",
+  "score_reference": "score-v1.11-2026-12-20.json",
+  "cost_score": 4.24,
+  "opencode_cost_usd": 0.09457175
+}

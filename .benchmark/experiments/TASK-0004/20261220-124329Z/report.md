@@ -4,11 +4,24 @@
 - **Frozen repo base commit:** `f89ca202bc043cd3318f7d6a290142d2a0c1e0ed`
 - **Clean isolated base commit (`.benchmark/` excluded):** `179b1b44e954a84b1bdd190b89990336be014838`
 - **Fixed Quality evaluator:** `github-copilot/kimi-k3.1-pro` (blind reviews frozen before unblinding)
-- **Scorecard version:** `1.10` (`712282a85682...`)
-- **Fastest verified Coding duration:** `68.62s` (`candidate-01`)
+- **Original scorecard version:** `1.10` (`712282a85682...`)
 - **Limitations:** Network/OS isolation during provider calls is `unverified` (local macOS host processes). `candidate-03` used its 1 allowed corrective round (`iterations=1`), left uncommitted changes, and failed `node --test tests/*.test.mjs` due to a test-harness import issue, though its built application passed all live independent AC-1..AC-5 checks; per Scorecard v1.9+, acceptance criteria are the sole task-success gate while its test failure and uncommitted state are reflected in Quality scores and findings. `candidate-02`'s initial Quality session flagged workspace paths/timings in `tests-output.txt` and stopped without scoring; its bundle was sanitized and reviewed cleanly in a fresh blind session. AI Quality findings are AI judgments, not human-verified defects, and may overlap with Quality dimension scores.
 
-## Weighted Scorecard Summary
+## Weighted Scorecard Summary (v1.11)
+
+Retrospective comparison on 2026-12-20. [All tasks](../../../results.md) · [Scorecard](scorecard-v1.11-2026-12-20.json). Only successful runs set the references. Fastest: 68.622 s (`candidate-01`). Lowest estimate: USD 0.159617300 (`candidate-01`).
+
+| Rank | Candidate | Model | Task /35 | Quality /25 | Findings /15 | Time /10 | Cost /10 | Iter /5 | Total /100 |
+|---:|---|---|---:|---:|---:|---:|---:|---:|---:|
+| 1 | `candidate-04` | gpt-6.1-terra | 35.00 | 22.50 | 12.00 | 2.17 | 7.28 | 5.00 | **83.94** |
+| 2 | `candidate-01` | claude-sonnet-5.5 | 35.00 | 20.00 | 2.00 | 10.00 | 10.00 | 5.00 | **82.00** |
+| 3 | `candidate-02` | claude-opus-5.5 | 35.00 | 17.50 | 11.00 | 5.76 | 3.39 | 5.00 | **77.65** |
+| 4 | `candidate-05` | gemini-4-hydrogen | 35.00 | 20.00 | 11.00 | 3.00 | 3.19 | 5.00 | **77.18** |
+| 5 | `candidate-03` | gpt-5.3-codex | 35.00 | 17.50 | 0.00 | 8.60 | 6.21 | 3.50 | **70.81** |
+
+The original owner selection `candidate-05` differs from the v1.11 winner `candidate-04` (83.94/100). Totals use unrounded components.
+
+## Original weighted scores (v1.10)
 
 | Rank | Candidate | Model | AC-1..5 | Tests | Task (/35) | Quality (/25) | Findings (/15) | Time (/15) | Iter (/10) | Coding Dur (s) | Sonar New | Total (/100) |
 |---:|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -17,6 +30,18 @@
 | 3 | `candidate-01` | `github-copilot/claude-sonnet-5.5` | pass×5 | pass | 35.00 | 20.00 | 2.00 | 15.00 | 10.00 | 68.62 | 0 | **82.00** |
 | 4 | `candidate-05` | `github-copilot/gemini-4-hydrogen` | pass×5 | pass | 35.00 | 20.00 | 11.00 | 4.49 | 10.00 | 229.04 | 0 | **80.49** |
 | 5 | `candidate-03` | `github-copilot/gpt-5.3-codex` | pass×5 | FAIL | 35.00 | 17.50 | 0.00 | 12.90 | 7.00 | 79.78 | 0 | **72.40** |
+
+## Coding token usage and estimated cost
+
+Coding totals include corrections. Estimated cost contributes up to 10 points in v1.11. OpenCode cost estimates have not been verified against GitHub Copilot bills. [Method and all runs](../../../coding-tokens.md).
+
+| Model | Input | Cache read | Cache write | Input incl. cache | Output | Reasoning | Est. cost (USD) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `candidate-01` · claude-sonnet-5.5 | 16 | 212,128 | 27,261 | 239,405 | 6,822 | 200 | 0.159617 |
+| `candidate-02` · claude-opus-5.5 | 26 | 442,627 | 31,903 | 474,556 | 10,259 | 869 | 0.470704 |
+| `candidate-03` · gpt-5.3-codex | 39,634 | 621,824 | 0 | 661,458 | 5,642 | 0 | 0.257167 |
+| `candidate-04` · gpt-6.1-terra | 105 | 1,466,277 | 54,697 | 1,521,079 | 11,833 | 3,686 | 0.219385 |
+| `candidate-05` · gemini-4-hydrogen | 104,100 | 1,481,705 | 0 | 1,585,805 | 17,382 | 13,777 | 0.500970 |
 
 ## AI Quality Findings (Reported Severity, New-Code Scope)
 
@@ -45,7 +70,7 @@
 - **[medium]** `src/components/project/ProjectCard.tsx` — A discovery card's confirmed saved state exists only in component-local state and is not written back to the discovery page's projects array. Client-side category or difficulty filtering can unmount the card and later remount it with its stale savedByMe prop.
 - **[low]** `tests/saved-projects.test.mjs` — The card, detail, and profile UI test asserts source-code patterns rather than rendering components and exercising interactions.
 
-## Human Selection & Integration Decision
+## Human Selection & Integration Decision (original v1.10)
 
 - **Weighted-score winner:** `candidate-04` (`github-copilot/gpt-6.1-terra`, `82.75/100`)
 - **Human selection:** `candidate-05` (`github-copilot/gemini-4-hydrogen`, `run-01`) — matches weighted-score winner: `false` (weighted winner: `candidate-04`), selected by owner on `2026-12-20T13:46:13.592791+00:00`.

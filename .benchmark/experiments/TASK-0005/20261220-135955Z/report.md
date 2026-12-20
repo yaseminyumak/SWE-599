@@ -4,11 +4,25 @@
 - **Frozen repo base commit:** `674478db685ca0b3c73e1203bd5b331e91f85968`
 - **Clean isolated base commit (`.benchmark/` excluded):** `10b3f6b67adbeb284f81eb16509b05029cf84ace`
 - **Fixed Quality evaluator:** `github-copilot/kimi-k3.1-pro` (blind reviews frozen before unblinding)
-- **Scorecard version:** `1.10` (`712282a85682...`)
-- **Fastest verified Coding duration:** `41.56s` (`candidate-03`; included per Scorecard v1.5+/v1.10 regardless of acceptance result)
+- **Original scorecard version:** `1.10` (`712282a85682...`)
 - **Limitations:** Network/OS isolation during provider calls is `unverified` (local macOS host processes). `candidate-03` produced 0 commits and 0 file changes in both its initial run and its single allowed corrective round (`iterations=1`), reporting fabricated implementation/check results; all AC-1..AC-6 failed independent verification, triggering the mandatory acceptance gate (`total_score = 0.00`). AI Quality findings are AI judgments, not human-verified defects, and may overlap with Quality dimension scores.
 
-## Weighted Scorecard Summary
+## Weighted Scorecard Summary (v1.11)
+
+Retrospective comparison on 2026-12-20. [All tasks](../../../results.md) · [Scorecard](scorecard-v1.11-2026-12-20.json). Only successful runs set the references. Fastest: 117.222 s (`candidate-01`). Lowest estimate: USD 0.174576450 (`candidate-04`).
+
+| Rank | Candidate | Model | Task /35 | Quality /25 | Findings /15 | Time /10 | Cost /10 | Iter /5 | Total /100 |
+|---:|---|---|---:|---:|---:|---:|---:|---:|---:|
+| 1 | `candidate-04` | gpt-6.1-terra | 35.00 | 22.50 | 15.00 | 5.29 | 10.00 | 5.00 | **92.79** |
+| 2 | `candidate-01` | claude-sonnet-5.5 | 35.00 | 20.00 | 9.00 | 10.00 | 5.60 | 5.00 | **84.60** |
+| 3 | `candidate-02` | claude-opus-5.5 | 35.00 | 20.00 | 11.00 | 6.79 | 2.14 | 5.00 | **79.93** |
+| 4 | `candidate-05` | gemini-4-hydrogen | 35.00 | 20.00 | 10.00 | 3.66 | 2.42 | 5.00 | **76.08** |
+| 5 | `candidate-03` | gpt-5.3-codex | 0.00 | 0.00 | 0.00 | — | — | 3.50 | **0.00** |
+
+The original owner selection `candidate-04` matches the v1.11 winner `candidate-04` (92.79/100). Totals use unrounded components.
+Candidate-03 failed acceptance. Its raw time and cost remain recorded, its efficiency scores are inapplicable and its total is zero.
+
+## Original weighted scores (v1.10)
 
 | Rank | Candidate | Model | AC-1..6 | Task (/35) | Quality (/25) | Findings (/15) | Time (/15) | Iter (/10) | Coding Dur (s) | Sonar New | Total (/100) |
 |---:|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -17,6 +31,18 @@
 | 3 | `candidate-01` | `github-copilot/claude-sonnet-5.5` | pass×6 | 35.00 | 20.00 | 9.00 | 5.32 | 10.00 | 117.22 | 0 | **79.32** |
 | 4 | `candidate-05` | `github-copilot/gemini-4-hydrogen` | pass×6 | 35.00 | 20.00 | 10.00 | 1.95 | 10.00 | 320.31 | 1 | **76.95** |
 | 5 | `candidate-03` | `github-copilot/gpt-5.3-codex` | FAIL×6 | 0.00 | 0.00 | 0.00 | 15.00 | 7.00 | 41.56 | 0 | **0.00** |
+
+## Coding token usage and estimated cost
+
+Coding totals include corrections. Estimated cost contributes up to 10 points in v1.11. OpenCode cost estimates have not been verified against GitHub Copilot bills. [Method and all runs](../../../coding-tokens.md). The original `candidate-03` counters precede the correction.
+
+| Model | Input | Cache read | Cache write | Input incl. cache | Output | Reasoning | Est. cost (USD) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `candidate-01` · claude-sonnet-5.5 | 28 | 588,898 | 45,408 | 634,334 | 12,324 | 1,589 | 0.311596 |
+| `candidate-02` · claude-opus-5.5 | 44 | 1,112,905 | 52,131 | 1,165,080 | 14,567 | 2,043 | 0.815612 |
+| `candidate-03` · gpt-5.3-codex | 2,848 | 62,208 | 0 | 65,056 | 926 | 0 | 0.028834 |
+| `candidate-04` · gpt-6.1-terra | 60 | 926,154 | 60,415 | 986,629 | 8,440 | 2,098 | 0.174576 |
+| `candidate-05` · gemini-4-hydrogen | 153,330 | 2,350,175 | 0 | 2,503,505 | 24,735 | 17,285 | 0.721408 |
 
 ## AI Quality Findings (Reported Severity, New-Code Scope)
 
@@ -41,7 +67,7 @@
 - **[low]** `src/components/ui/ConfirmDialog.tsx` — The clickable dialog backdrop is a div with onClick but no native interactive semantics, role, tab stop, or keyboard handler.
 - **[low]** `tests/project-draft-publish.test.mjs` — The AC-6 UI test only regex-matches component source rather than rendering and interacting with the controls.
 
-## Human Selection & Integration Decision
+## Human Selection & Integration Decision (original v1.10)
 
 - **Weighted-score winner:** `candidate-04` (`github-copilot/gpt-6.1-terra`, `85.31/100`)
 - **Human selection:** `candidate-04` (`github-copilot/gpt-6.1-terra`, `run-01`) — matches weighted-score winner: `true`, selected by owner on `2026-12-20T14:52:43.472822+00:00`.

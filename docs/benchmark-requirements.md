@@ -1,8 +1,8 @@
 # Benchmark Requirements and Protocol
 
-**Document Version:** 1.10<br>
+**Document Version:** 1.11<br>
 **Date:** December 20, 2026<br>
-**Revision:** Reordered and resized the benchmark task set from easier to
+**Revision:** Added estimated Coding cost to the weighted comparison. Reordered and resized the benchmark task set from easier to
 harder; expanded TASK-0003 to cover difficulty filtering and replaced
 TASK-0004 and TASK-0005 with saved-project and draft publishing workflows.<br>
 **Status:** Task scope revised. TASK-0001 and TASK-0002 retain their existing
@@ -280,12 +280,12 @@ scored runs.
 
 Report the following for each task where applicable:
 
-1. **Token and cost efficiency:** Input/output tokens and financial cost per
-   task, when actual telemetry is available.
+1. **Token and cost efficiency:** Report tokens and verified estimated Coding
+   cost per task. Record actual charges separately when available.
 2. **Time efficiency:** Coding wall-clock time from the initial prompt through
    the final response and decision not to request another correction, or the
    run limit; exclude later independent checks and UAT. Compare with the
-   fastest verified Coding duration for the same task regardless of acceptance.
+   fastest verified Coding duration for the same task among successful runs.
 3. **Task success:** Whether the task's approved acceptance criteria pass
    without manual code correction. Check results serve as evidence for those
    criteria.
@@ -304,15 +304,15 @@ Report the following for each task where applicable:
 ### 3.3 Weighted Score
 
 The weighted comparison is out of 100 points. Task success, combined code
-quality and maintainability, AI Quality findings, time efficiency, and
-corrective iterations have maximum weights of 35, 25, 15, 15, and 10 points,
+quality and maintainability, AI Quality findings, time efficiency, cost efficiency and
+corrective iterations have maximum weights of 35, 25, 15, 10, 10 and 5 points,
 respectively. A verified failure of an acceptance criterion at final evaluation,
 after the agreed corrective rounds, yields a total of 0 only if the run's
 duration is verified; otherwise the total is `unknown` and the failure remains
 recorded.
 
 Infrastructure-blocked or insufficiently evidenced runs shall be reported as
-`unknown`, not assumed to be failures. Token/cost and traceability remain
+`unknown`, not assumed to be failures. Raw tokens, billed charges and traceability remain
 separate reporting measures. The [approved scorecard](benchmark-scorecard.md)
 specifies conversion and repetition aggregation rules. Freeze its version and
 task-specific inputs before scored runs.

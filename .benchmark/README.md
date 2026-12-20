@@ -1,3 +1,7 @@
+# Benchmark sonuçları
+
+[1.11 puanları ve görev raporları](results.md) · [Maliyet hesabı](coding-tokens.md) · [Yeniden hesaplama](rescore.py)
+
 # Pilot kayıtlarının Git kapsamı
 
 ## Güncel izolasyon ve çağrı hazırlığı
@@ -35,7 +39,7 @@ zorunlu tutar: `candidate_id`, `model_id`, `parent_session_id`,
 `child_session_id`, `started_at`, `ended_at`, `start_ts`, `end_ts`,
 `duration_s`, `duration_source`, `timing_boundary_uncertainty_s`,
 `timing_evidence_scope`, `iterations`, `commit_hash`, `lint`, `build`, `test`,
-`sonar`, `sonar_status`, `quality_score`, `findings` ve `total_score`.
+`sonar`, `sonar_status`, `quality_score`, `findings`, `opencode_cost_usd`, `cost_score` ve `total_score`.
 Başlangıç ve bitiş zamanları Harness tarafından otomatik alınmalıdır;
 model/alt-ajan özetindeki süre kullanılmaz. Taslak runner, Coding başlangıcını
 adayın erişebildiği bir eşleşme sinyaliyle kendi saatinde kaydeder; sinyalin

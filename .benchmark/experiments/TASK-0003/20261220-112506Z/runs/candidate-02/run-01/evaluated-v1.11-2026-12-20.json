@@ -1,0 +1,83 @@
+{
+  "candidate_id": "candidate-02",
+  "model_id": "github-copilot/claude-opus-5.5",
+  "run_id": "run-01",
+  "parent_session_id": "ses_d6cca736effepzDOQjs7saKFq3",
+  "started_at": "2026-12-20T11:28:09.080294+00:00",
+  "ended_at": "2026-12-20T11:29:20.607888+00:00",
+  "start_ts": 1797766089.08,
+  "end_ts": 1797766160.608,
+  "duration_s": 71.528,
+  "duration_source": "harness_wall_clock_around_host_child_run",
+  "timing_boundary_uncertainty_s": null,
+  "timing_evidence_scope": "coding_run_excluding_independent_checks_and_uat",
+  "iterations": 0,
+  "timed_out": false,
+  "returncode": 0,
+  "expected_branch": "benchmark/TASK-0003/candidate-02/run-01",
+  "actual_branch": "benchmark/TASK-0003/candidate-02/run-01",
+  "commit_hash": "0a8fce92698f3afc6eac68ab8d84e723f23ea54b",
+  "commit_count": 1,
+  "working_tree_clean": true,
+  "diff_stat": "src/app/page.tsx                       | 25 +++++++++-----\n src/components/project/ProjectCard.tsx | 11 +++++--\n src/lib/utils.ts                       | 27 ++++++++++++++-\n tests/project-difficulty.test.mjs      | 60 ++++++++++++++++++++++++++++++++++\n 4 files changed, 111 insertions(+), 12 deletions(-)",
+  "changed_files": [
+    "src/app/page.tsx",
+    "src/components/project/ProjectCard.tsx",
+    "src/lib/utils.ts",
+    "tests/project-difficulty.test.mjs"
+  ],
+  "child_session_id": "ses_d6cca56e3ffeqp6Ro6OtX2XxE5",
+  "model_verified": true,
+  "lint": "pass",
+  "build": "pass",
+  "test": "pass",
+  "sonar": {
+    "quality_gate_status": "OK",
+    "indexed_files": 47,
+    "total_open_issues": 4,
+    "new_code_findings_count": 0,
+    "preexisting_findings_count": 4,
+    "baseline_comparison": "available",
+    "new_code_raw_deduction": 0,
+    "all_issues_raw_deduction": "unknown",
+    "sonar_config_sha256": "f13f14ee56a392dbbe1a533bc333fbd12e572c0b2e123a93a40da01a0c6c6354"
+  },
+  "sonar_status": "ran_with_findings",
+  "quality_score": 25.0,
+  "findings": {
+    "counts": {
+      "blocker": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 1
+    },
+    "deduction": 1,
+    "score": 14.0,
+    "items": [
+      {
+        "severity": "low",
+        "file": "tests/project-difficulty.test.mjs",
+        "line": "32-60",
+        "type": "test_quality",
+        "description": "The UI tests rely on source-text regular expressions, and the keyword combination test simulates the server result set instead of exercising page behavior.",
+        "impact": "The committed suite can pass despite broken rendering or click interactions and provides limited regression protection for the complete search/filter workflow and responsive presentation.",
+        "evidence": "Lines 48-60 use readFile and assert.match against ProjectCard.tsx and page.tsx rather than rendering components or dispatching events; lines 32-39 manually construct keywordResults.",
+        "baseline_status": "new"
+      }
+    ]
+  },
+  "time_score": 7.55,
+  "iterations_score": 5.0,
+  "task_success_score": 35.0,
+  "total_score": 90.47,
+  "ui_screenshot": {
+    "path": "runs/candidate-02/run-01/checks/ui-preview.png",
+    "size_bytes": 820236,
+    "provenance": "independently_generated_headless_chrome_screenshot_seeded_db",
+    "captured_at": "2026-12-20T12:35:05.211354+00:00"
+  },
+  "scorecard_version": "1.11",
+  "score_reference": "score-v1.11-2026-12-20.json",
+  "cost_score": 3.93,
+  "opencode_cost_usd": 0.2409916
+}

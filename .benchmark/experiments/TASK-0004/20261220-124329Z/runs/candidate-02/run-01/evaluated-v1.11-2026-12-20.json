@@ -1,0 +1,104 @@
+{
+  "candidate_id": "candidate-02",
+  "model_id": "github-copilot/claude-opus-5.5",
+  "run_id": "run-01",
+  "parent_session_id": "ses_d6c84987bffeh8l8jXfceEk5KH",
+  "started_at": "2026-12-20T12:44:27.238797+00:00",
+  "ended_at": "2026-12-20T12:46:26.319478+00:00",
+  "start_ts": 1797770667.239,
+  "end_ts": 1797770786.319,
+  "duration_s": 119.08,
+  "duration_source": "harness_wall_clock_around_host_child_run",
+  "timing_boundary_uncertainty_s": null,
+  "timing_evidence_scope": "coding_run_excluding_independent_checks_and_uat",
+  "iterations": 0,
+  "timed_out": false,
+  "returncode": 0,
+  "expected_branch": "benchmark/TASK-0004/candidate-02/run-01",
+  "actual_branch": "benchmark/TASK-0004/candidate-02/run-01",
+  "commit_hash": "a1bbca0ba9f7db03fed2db504225ceb983057d3d",
+  "commit_count": 1,
+  "working_tree_clean": true,
+  "diff_stat": "src/app/api/projects/[id]/route.ts      |  3 ++\n src/app/api/projects/[id]/save/route.ts | 49 +++++++++++++++++++\n src/app/api/projects/route.ts           |  3 ++\n src/app/api/users/[id]/route.ts         | 28 ++++++++++-\n src/app/profile/[id]/page.tsx           | 15 ++++++\n src/app/projects/[id]/page.tsx          |  5 ++\n src/components/project/ProjectCard.tsx  |  8 ++-\n src/components/project/SaveButton.tsx   | 82 +++++++++++++++++++++++++++++++\n tests/saved-projects.test.mjs           | 87 +++++++++++++++++++++++++++++++++\n 9 files changed, 277 insertions(+), 3 deletions(-)",
+  "changed_files": [
+    "src/app/api/projects/[id]/route.ts",
+    "src/app/api/projects/[id]/save/route.ts",
+    "src/app/api/projects/route.ts",
+    "src/app/api/users/[id]/route.ts",
+    "src/app/profile/[id]/page.tsx",
+    "src/app/projects/[id]/page.tsx",
+    "src/components/project/ProjectCard.tsx",
+    "src/components/project/SaveButton.tsx",
+    "tests/saved-projects.test.mjs"
+  ],
+  "child_session_id": "ses_d6c84778dffepEwLubwTzhv163",
+  "model_verified": true,
+  "lint": "pass",
+  "build": "pass",
+  "test": "pass",
+  "sonar": {
+    "quality_gate_status": "OK",
+    "indexed_files": 51,
+    "total_open_issues": 4,
+    "new_code_findings_count": 0,
+    "preexisting_findings_count": 4,
+    "baseline_comparison": "available",
+    "new_code_raw_deduction": 0,
+    "all_issues_raw_deduction": "unknown",
+    "sonar_config_sha256": "f13f14ee56a392dbbe1a533bc333fbd12e572c0b2e123a93a40da01a0c6c6354"
+  },
+  "sonar_status": "ran_with_findings",
+  "quality_score": 17.5,
+  "findings": {
+    "counts": {
+      "blocker": 0,
+      "high": 0,
+      "medium": 1,
+      "low": 1
+    },
+    "deduction": 4,
+    "score": 11.0,
+    "items": [
+      {
+        "severity": "medium",
+        "file": "src/app/profile/[id]/page.tsx",
+        "line": "119-127; related state in src/components/project/ProjectCard.tsx:27,52",
+        "type": "correctness/state-synchronization",
+        "description": "The Kaydedilenler collection is not updated after save or unsave actions. ProjectCard changes only its local saved boolean and provides no callback through which ProfilePage can add or remove the corresponding entry.",
+        "impact": "After unsaving from Kaydedilenler, the now-unsaved project remains visible in that section; saving another project from the profile does not add it to the section. The private saved-project view is therefore inaccurate until a reload/refetch, violating AC-4's current-list behavior.",
+        "evidence": "ProfilePage maps profile.savedProjects directly at lines 119-127, while its fetch is the only shown source of that collection. ProjectCard passes setSaved directly to SaveButton at line 52, with no parent collection mutation. The supplied live AC-4 check covers initial rendering/filtering, not post-action membership.",
+        "baseline_status": "new"
+      },
+      {
+        "severity": "low",
+        "file": "tests/saved-projects.test.mjs",
+        "line": "11-87",
+        "type": "test-quality",
+        "description": "Acceptance-focused tests inspect source code with regular expressions instead of exercising API, persistence, or rendered UI behavior.",
+        "impact": "The tests provide weak regression protection and cannot detect state-synchronization defects such as the stale Kaydedilenler list, despite their behavioral test names.",
+        "evidence": "For example, lines 64-73 assert the presence of useState, SaveButton, and onSavedChange source strings, while lines 27-33 assert upsert/P2002 source patterns without invoking the endpoint or checking persisted records.",
+        "baseline_status": "new"
+      }
+    ]
+  },
+  "time_score": 5.76,
+  "iterations_score": 5.0,
+  "task_success_score": 35.0,
+  "total_score": 77.65,
+  "ui_screenshot": {
+    "path": "runs/candidate-02/run-01/checks/ui-preview.png",
+    "size_bytes": 831102,
+    "provenance": "independently_generated_headless_chrome_screenshot",
+    "captured_at": "2026-12-20T13:04:07.777790+00:00"
+  },
+  "ui_screenshot_profile": {
+    "path": "runs/candidate-02/run-01/checks/ui-preview-profile.png",
+    "size_bytes": 308972,
+    "provenance": "independently_generated_headless_chrome_cdp_authenticated_profile",
+    "captured_at": "2026-12-20T13:49:20.630663+00:00"
+  },
+  "scorecard_version": "1.11",
+  "score_reference": "score-v1.11-2026-12-20.json",
+  "cost_score": 3.39,
+  "opencode_cost_usd": 0.4707044
+}

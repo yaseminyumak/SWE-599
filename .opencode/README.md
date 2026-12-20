@@ -209,10 +209,9 @@ they do not contain or derive from user-provided snapshots.
     integration decision, then run regression checks and
     close the shared Issue through the selected PR or Host.
 
-The [weighted score framework](../docs/progress-report.md#33-weighted-score) defines
-the agreed weights and mandatory acceptance gate. The
-[approved scorecard](../docs/benchmark-scorecard.md) specifies conversion and
-aggregation rules and includes a recording template. Freeze its version
+The [progress report](../docs/progress-report.md#33-weighted-score) records the original weights. The
+[approved scorecard](../docs/benchmark-scorecard.md) allocates 10 points each to Coding duration and estimated Coding cost
+and specifies the acceptance gate and aggregation rules and includes a recording template. Freeze its version
 and record the timing comparison rule, checks, limits, and timeout policy
 before any benchmark runs. Record the one-run and one-correction limits as well as the
 fixed Quality model ID/version and review prompt/rubric version. Quality
@@ -310,7 +309,8 @@ in the corresponding task and experiment files.
   "human_interventions": "<record-or-none>",
   "input_tokens": "unknown",
   "output_tokens": "unknown",
-  "cost": "unknown",
+  "opencode_cost_usd": "unknown",
+  "cost_score": "unknown",
   "acceptance_and_check_results": "<statuses-exit-codes-and-output-references>",
   "quality_findings": "<AI-reported-findings-severity-or-none>",
   "quality_review": "<anonymized-review-reference-or-unknown>",

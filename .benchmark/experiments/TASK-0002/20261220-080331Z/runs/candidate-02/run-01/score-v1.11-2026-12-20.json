@@ -1,0 +1,61 @@
+{
+  "candidate_id": "candidate-02",
+  "model_id": "github-copilot/claude-opus-5.5",
+  "run_id": "run-01",
+  "scorecard_version": "1.11",
+  "scorecard_sha256": "b0ea961b8463024c414bdfd22c57a58a91b0d4a39719a297d5cbc70bdeeeab43",
+  "acceptance_criteria": {
+    "AC-1": "pass",
+    "AC-2": "pass",
+    "AC-3": "pass"
+  },
+  "quality_decision": "changes_required",
+  "components": {
+    "task_success": 35.0,
+    "quality_maintainability_architecture": 22.5,
+    "quality_findings": 12.0,
+    "time_efficiency": 9.56,
+    "corrective_iterations": 5.0,
+    "cost_efficiency": 4.92
+  },
+  "details": {
+    "maintainability_score": 4,
+    "architecture_fit_score": 5,
+    "ai_findings_counts": {
+      "blocker": 0,
+      "high": 0,
+      "medium": 1,
+      "low": 0
+    },
+    "ai_findings_deduction": 3,
+    "ai_findings": [
+      {
+        "severity": "medium",
+        "file": "tests/comment-delete.test.mjs",
+        "line": "90-96",
+        "type": "test_coverage",
+        "description": "The UI acceptance test only reads page.tsx and checks source regular expressions; it never renders the component or exercises deletion behavior.",
+        "impact": "The explicit focused UI check does not behaviorally verify owner-only rendering or list/count updates. Runtime UI regressions could pass while the expected source patterns remain present.",
+        "evidence": "Lines 91-95 consist exclusively of readFile and assert.match calls. There is no component mount, authenticated-user setup, click event, mocked DELETE response, or DOM/state assertion.",
+        "verified_in_code": true,
+        "baseline_status": "new"
+      }
+    ],
+    "coding_duration_s": 65.725,
+    "fastest_verified_duration_s": 62.85,
+    "iterations": 0,
+    "sonar_new_code_findings": 0,
+    "sonar_preexisting_findings": 3,
+    "opencode_cost_usd": 0.1985832,
+    "lowest_cost_usd": 0.0977761
+  },
+  "total_score": 88.99,
+  "notes": [
+    "Quality findings are AI judgments reported by github-copilot/kimi-k3.1-pro, not human-verified defects.",
+    "A finding may overlap with Quality dimension scores (maintainability/architecture_fit).",
+    "Only successful Coding runs set or receive time and cost scores."
+  ],
+  "previous_total": 93.84,
+  "recalculated_on": "2026-12-20",
+  "acceptance_gate": "pass"
+}

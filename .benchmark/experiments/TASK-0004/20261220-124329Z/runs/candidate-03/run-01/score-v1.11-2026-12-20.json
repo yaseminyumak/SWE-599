@@ -1,0 +1,105 @@
+{
+  "candidate_id": "candidate-03",
+  "model_id": "github-copilot/gpt-5.3-codex",
+  "run_id": "run-01",
+  "scorecard_version": "1.11",
+  "scorecard_sha256": "b0ea961b8463024c414bdfd22c57a58a91b0d4a39719a297d5cbc70bdeeeab43",
+  "acceptance_criteria": {
+    "AC-1": "pass",
+    "AC-2": "pass",
+    "AC-3": "pass",
+    "AC-4": "pass",
+    "AC-5": "pass"
+  },
+  "quality_decision": "changes_required",
+  "components": {
+    "task_success": 35.0,
+    "quality_maintainability_architecture": 17.5,
+    "quality_findings": 0.0,
+    "time_efficiency": 8.6,
+    "corrective_iterations": 3.5,
+    "cost_efficiency": 6.21
+  },
+  "details": {
+    "maintainability_score": 3,
+    "architecture_fit_score": 4,
+    "ai_findings_counts": {
+      "blocker": 0,
+      "high": 1,
+      "medium": 3,
+      "low": 1
+    },
+    "ai_findings_deduction": 18,
+    "ai_findings": [
+      {
+        "severity": "high",
+        "file": "tests/saved-projects.test.mjs",
+        "line": "23-33, 46-49",
+        "type": "test_failure",
+        "description": "The custom resolver does not handle nested @/lib imports, so route imports fail in the test setup and all four new tests fail.",
+        "impact": "The required test command is red and the added tests provide no executable regression coverage for the feature.",
+        "evidence": "tests-output.txt reports exit code 1, 32 passed and 4 failed, with ERR_MODULE_NOT_FOUND: Cannot find package '@/lib' imported from src/lib/validators.ts for every saved-projects test.",
+        "baseline_status": "new"
+      },
+      {
+        "severity": "medium",
+        "file": "tests/saved-projects.test.mjs",
+        "line": "101-104",
+        "type": "incorrect_test_assertion",
+        "description": "The non-owner privacy test parses a JSON response but expects savedProjects to exist as an own property with value undefined; JSON serialization omits undefined properties.",
+        "impact": "A correctly omitted private field will fail this assertion once the module-loader problem is corrected, leaving the privacy regression test invalid.",
+        "evidence": "users/[id]/route.ts:62-64 sets savedProjects to undefined for non-owners. After NextResponse.json and response.json(), the property is absent, so the assertion `\"savedProjects\" in otherUser === true` cannot hold.",
+        "baseline_status": "new"
+      },
+      {
+        "severity": "medium",
+        "file": "src/components/project/ProjectCard.tsx",
+        "line": "26, 89-98",
+        "type": "incorrect_saved_state",
+        "description": "ProjectCard defaults saved to false when savedByMe is absent, and profile published-project cards omit that property.",
+        "impact": "An already-saved project is displayed as unsaved on profile published-project cards; on the owner's profile it can simultaneously appear as saved in Kaydedilenler.",
+        "evidence": "profile/[id]/page.tsx:114-121 supplies author and likedByMe but no savedByMe, while the users API's projects selection has no per-viewer saved-state mapping.",
+        "baseline_status": "new"
+      },
+      {
+        "severity": "medium",
+        "file": "src/app/profile/[id]/page.tsx",
+        "line": "126-140",
+        "type": "stale_saved_list",
+        "description": "Unsaving from a Kaydedilenler card updates only the card's internal state and does not remove the project from profile.savedProjects.",
+        "impact": "A successfully unsaved project remains visible in the private saved-projects section until the profile is reloaded.",
+        "evidence": "ProjectCard.tsx:39-55 calls setSaved but exposes no completion callback; the profile continues mapping the unchanged parent savedProjects array.",
+        "baseline_status": "new"
+      },
+      {
+        "severity": "low",
+        "file": "src/components/project/ProjectCard.tsx",
+        "line": "103",
+        "type": "layout_shift",
+        "description": "The save-error message is conditionally inserted below the card footer without reserving space.",
+        "impact": "A failed save increases card height and shifts surrounding content, violating AC-5's requirement for error feedback without layout shift.",
+        "evidence": "The `{saveError && <p role=\"alert\" ...>}` block appears only after an error and has no stable placeholder or reserved minimum height.",
+        "baseline_status": "new"
+      }
+    ],
+    "coding_duration_s": 79.782,
+    "fastest_verified_duration_s": 68.622,
+    "iterations": 1,
+    "sonar_new_code_findings": 0,
+    "sonar_preexisting_findings": 4,
+    "tests_passed": false,
+    "working_tree_clean": false,
+    "commit_count": 0,
+    "opencode_cost_usd": 0.2571667,
+    "lowest_cost_usd": 0.1596173
+  },
+  "total_score": 70.81,
+  "notes": [
+    "Quality findings are AI judgments reported by github-copilot/kimi-k3.1-pro, not human-verified defects.",
+    "A finding may overlap with Quality dimension scores (maintainability/architecture_fit).",
+    "Only successful Coding runs set or receive time and cost scores."
+  ],
+  "previous_total": 72.4,
+  "recalculated_on": "2026-12-20",
+  "acceptance_gate": "pass"
+}

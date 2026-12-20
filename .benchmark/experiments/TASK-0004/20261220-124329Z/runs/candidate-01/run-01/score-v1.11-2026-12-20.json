@@ -1,0 +1,105 @@
+{
+  "candidate_id": "candidate-01",
+  "model_id": "github-copilot/claude-sonnet-5.5",
+  "run_id": "run-01",
+  "scorecard_version": "1.11",
+  "scorecard_sha256": "b0ea961b8463024c414bdfd22c57a58a91b0d4a39719a297d5cbc70bdeeeab43",
+  "acceptance_criteria": {
+    "AC-1": "pass",
+    "AC-2": "pass",
+    "AC-3": "pass",
+    "AC-4": "pass",
+    "AC-5": "pass"
+  },
+  "quality_decision": "changes_required",
+  "components": {
+    "task_success": 35.0,
+    "quality_maintainability_architecture": 20.0,
+    "quality_findings": 2.0,
+    "time_efficiency": 10.0,
+    "corrective_iterations": 5.0,
+    "cost_efficiency": 10.0
+  },
+  "details": {
+    "maintainability_score": 4,
+    "architecture_fit_score": 4,
+    "ai_findings_counts": {
+      "blocker": 0,
+      "high": 0,
+      "medium": 4,
+      "low": 1
+    },
+    "ai_findings_deduction": 13,
+    "ai_findings": [
+      {
+        "severity": "medium",
+        "file": "src/app/profile/[id]/page.tsx",
+        "line": "105-112; src/components/project/ProjectCard.tsx:27",
+        "type": "correctness",
+        "description": "Published-project cards on profiles omit savedByMe, so their SaveButton initializes to unsaved regardless of the current user's persisted state.",
+        "impact": "A saved project can display Kaydet instead of Kaydedildi on profile cards, violating accurate card state under AC-3.",
+        "evidence": "The profile project object supplies author and likedByMe but not savedByMe; ProjectCard uses useState(project.savedByMe ?? false). The supplied Playwright check covered discovery cards, not these profile cards.",
+        "baseline_status": "new"
+      },
+      {
+        "severity": "medium",
+        "file": "src/app/profile/[id]/page.tsx",
+        "line": "124-126; src/components/project/ProjectCard.tsx:71",
+        "type": "correctness",
+        "description": "Successfully unsaving a project from Kaydedilenler does not remove it from the saved-project list or trigger a profile refresh.",
+        "impact": "The private saved section continues to display a project that is no longer saved until reload, making the AC-4 list stale immediately after a core action.",
+        "evidence": "SaveButton calls only ProjectCard's local setSaved through onChange; no callback updates profile.savedProjects and no refetch follows the successful DELETE.",
+        "baseline_status": "new"
+      },
+      {
+        "severity": "medium",
+        "file": "src/components/project/SaveButton.tsx",
+        "line": "47-65",
+        "type": "ui_layout",
+        "description": "The visible error message is conditionally added below the button without a reserved error region.",
+        "impact": "An error increases the wrapper and card/detail action-row height, shifting surrounding layout contrary to AC-5.",
+        "evidence": "The wrapper is a flex column and {error && <span ...>} inserts a new mt-1 text line only after failure; the supplied mobile check measured horizontal overflow, not layout stability.",
+        "baseline_status": "new"
+      },
+      {
+        "severity": "low",
+        "file": "src/components/project/SaveButton.tsx",
+        "line": "53,61-64",
+        "type": "accessibility",
+        "description": "Loading is represented only by an aria-hidden spinner and disabled state, with no aria-busy or live loading message.",
+        "impact": "Screen-reader users receive no explicit accessible feedback that the save operation is in progress, weakening AC-5 and NFR-14.",
+        "evidence": "LoaderCircle has aria-hidden=true, the visible label remains unchanged during loading, and the only role=alert region is populated for errors.",
+        "baseline_status": "new"
+      },
+      {
+        "severity": "medium",
+        "file": "tests/saved-projects.test.mjs",
+        "line": "8-72",
+        "type": "test_quality",
+        "description": "The added focused tests assert regular expressions against source files instead of exercising runtime behavior.",
+        "impact": "The tests can pass while routing, database, authorization, rendering, or interaction behavior is broken, leaving the task's required focused checks without meaningful regression coverage.",
+        "evidence": "Every added test reads source with readFile and uses assert.match, doesNotMatch, or a regex occurrence count; no route handler, Prisma mock, browser, or component interaction is invoked.",
+        "baseline_status": "new"
+      }
+    ],
+    "coding_duration_s": 68.622,
+    "fastest_verified_duration_s": 68.622,
+    "iterations": 0,
+    "sonar_new_code_findings": 0,
+    "sonar_preexisting_findings": 4,
+    "tests_passed": true,
+    "working_tree_clean": true,
+    "commit_count": 1,
+    "opencode_cost_usd": 0.1596173,
+    "lowest_cost_usd": 0.1596173
+  },
+  "total_score": 82.0,
+  "notes": [
+    "Quality findings are AI judgments reported by github-copilot/kimi-k3.1-pro, not human-verified defects.",
+    "A finding may overlap with Quality dimension scores (maintainability/architecture_fit).",
+    "Only successful Coding runs set or receive time and cost scores."
+  ],
+  "previous_total": 82.0,
+  "recalculated_on": "2026-12-20",
+  "acceptance_gate": "pass"
+}

@@ -1,0 +1,61 @@
+{
+  "candidate_id": "candidate-01",
+  "model_id": "github-copilot/claude-sonnet-5.5",
+  "run_id": "run-01",
+  "scorecard_version": "1.11",
+  "scorecard_sha256": "b0ea961b8463024c414bdfd22c57a58a91b0d4a39719a297d5cbc70bdeeeab43",
+  "acceptance_criteria": {
+    "AC-1": "pass",
+    "AC-2": "pass",
+    "AC-3": "pass",
+    "AC-4": "pass"
+  },
+  "quality_decision": "accept",
+  "components": {
+    "task_success": 35.0,
+    "quality_maintainability_architecture": 25.0,
+    "quality_findings": 14.0,
+    "time_efficiency": 10.0,
+    "corrective_iterations": 5.0,
+    "cost_efficiency": 10.0
+  },
+  "details": {
+    "maintainability_score": 5,
+    "architecture_fit_score": 5,
+    "ai_findings_counts": {
+      "blocker": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 1
+    },
+    "ai_findings_deduction": 1,
+    "ai_findings": [
+      {
+        "severity": "low",
+        "file": "tests/project-difficulty.test.mjs",
+        "line": "6-37, especially 31-37",
+        "type": "test_coverage",
+        "description": "The added tests primarily exercise pure helpers, while the test named for keyword-search API and card-link behavior only reads source files and matches regular expressions. It never calls the keyword-search API, verifies that its response contains difficulty, renders card label omission, or interacts with the difficulty-clearing controls.",
+        "impact": "Regressions in API serialization, actual card rendering, UI clearing, or search/filter integration could pass the candidate-added suite. The independent Host Playwright checks establish current behavior but do not provide durable candidate-owned regression coverage.",
+        "evidence": "Lines 31-37 contain only readFile/assert.match checks; lines 20-29 cover category and sort composition but omit keyword search and UI clearing.",
+        "baseline_status": "new"
+      }
+    ],
+    "coding_duration_s": 53.968,
+    "fastest_verified_duration_s": 53.968,
+    "iterations": 0,
+    "sonar_new_code_findings": 0,
+    "sonar_preexisting_findings": 4,
+    "opencode_cost_usd": 0.0946764,
+    "lowest_cost_usd": 0.0946764
+  },
+  "total_score": 99.0,
+  "notes": [
+    "Quality findings are AI judgments reported by github-copilot/kimi-k3.1-pro, not human-verified defects.",
+    "A finding may overlap with Quality dimension scores (maintainability/architecture_fit).",
+    "Only successful Coding runs set or receive time and cost scores."
+  ],
+  "previous_total": 99.0,
+  "recalculated_on": "2026-12-20",
+  "acceptance_gate": "pass"
+}

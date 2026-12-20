@@ -1,0 +1,117 @@
+{
+  "task_id": "TASK-0001",
+  "experiment_id": "20261220-004745Z",
+  "scorecard_version": "1.11",
+  "scorecard_sha256": "b0ea961b8463024c414bdfd22c57a58a91b0d4a39719a297d5cbc70bdeeeab43",
+  "recalculated_on": "2026-12-20",
+  "original": "scorecard.json",
+  "fastest_candidate": "candidate-03",
+  "fastest_verified_duration_s": 39.27,
+  "lowest_cost_usd": 0.0400935,
+  "lowest_cost_candidate": "candidate-01",
+  "candidates": [
+    {
+      "candidate_id": "candidate-01",
+      "model_id": "github-copilot/claude-sonnet-5.5",
+      "run_id": "run-01",
+      "components": {
+        "task_success": 35.0,
+        "quality_maintainability_architecture": 25.0,
+        "quality_findings": 14.0,
+        "time_efficiency": 9.89,
+        "corrective_iterations": 5.0,
+        "cost_efficiency": 10.0
+      },
+      "previous_total": 98.83,
+      "total_score": 98.89,
+      "acceptance_gate": "pass",
+      "duration_s": 39.707,
+      "opencode_cost_usd": 0.0400935,
+      "evidence": "runs/candidate-01/run-01/score-v1.11-2026-12-20.json"
+    },
+    {
+      "candidate_id": "candidate-03",
+      "model_id": "github-copilot/gpt-5.3-codex",
+      "run_id": "run-01",
+      "components": {
+        "task_success": 35.0,
+        "quality_maintainability_architecture": 25.0,
+        "quality_findings": 14.0,
+        "time_efficiency": 10.0,
+        "corrective_iterations": 5.0,
+        "cost_efficiency": 4.24
+      },
+      "previous_total": 99.0,
+      "total_score": 93.24,
+      "acceptance_gate": "pass",
+      "duration_s": 39.27,
+      "opencode_cost_usd": 0.09457175,
+      "evidence": "runs/candidate-03/run-01/score-v1.11-2026-12-20.json"
+    },
+    {
+      "candidate_id": "candidate-04",
+      "model_id": "github-copilot/gpt-6.1-terra",
+      "run_id": "run-01",
+      "components": {
+        "task_success": 35.0,
+        "quality_maintainability_architecture": 25.0,
+        "quality_findings": 15.0,
+        "time_efficiency": 2.99,
+        "corrective_iterations": 5.0,
+        "cost_efficiency": 4.0
+      },
+      "previous_total": 89.49,
+      "total_score": 87.0,
+      "acceptance_gate": "pass",
+      "duration_s": 131.208,
+      "opencode_cost_usd": 0.1001188,
+      "evidence": "runs/candidate-04/run-01/score-v1.11-2026-12-20.json"
+    },
+    {
+      "candidate_id": "candidate-02",
+      "model_id": "github-copilot/claude-opus-5.5",
+      "run_id": "run-01",
+      "components": {
+        "task_success": 35.0,
+        "quality_maintainability_architecture": 22.5,
+        "quality_findings": 14.0,
+        "time_efficiency": 6.43,
+        "corrective_iterations": 5.0,
+        "cost_efficiency": 2.4
+      },
+      "previous_total": 91.15,
+      "total_score": 85.34,
+      "acceptance_gate": "pass",
+      "duration_s": 61.035,
+      "opencode_cost_usd": 0.1667614,
+      "evidence": "runs/candidate-02/run-01/score-v1.11-2026-12-20.json"
+    },
+    {
+      "candidate_id": "candidate-05",
+      "model_id": "github-copilot/gemini-4-hydrogen",
+      "run_id": "run-01",
+      "components": {
+        "task_success": 35.0,
+        "quality_maintainability_architecture": 25.0,
+        "quality_findings": 15.0,
+        "time_efficiency": 3.23,
+        "corrective_iterations": 5.0,
+        "cost_efficiency": 1.63
+      },
+      "previous_total": 89.85,
+      "total_score": 84.87,
+      "acceptance_gate": "pass",
+      "duration_s": 121.422,
+      "opencode_cost_usd": 0.24571005,
+      "evidence": "runs/candidate-05/run-01/score-v1.11-2026-12-20.json"
+    }
+  ],
+  "weighted_score_winner": {
+    "candidate_id": "candidate-01",
+    "model_id": "github-copilot/claude-sonnet-5.5",
+    "run_id": "run-01",
+    "total_score": 98.89
+  },
+  "selected_candidate": "candidate-03",
+  "matches_weighted_winner": false
+}

@@ -223,8 +223,9 @@ verified; if duration is unverified, the total is `unknown` and the failure
 remains recorded.
 Infrastructure-blocked or insufficiently evidenced runs are `unknown`, not
 automatically failures. For other runs, calculate a score only when the
-task-specific inputs and required evidence are available. Keep token/cost and
-traceability outside the score and present component scores and raw evidence.
+task-specific inputs and required evidence are available. Score verified Coding cost and duration at
+10 points each among successful runs only. Allocate up to 5 for corrections. Report raw tokens, actual charges and
+traceability separately alongside the component scores.
 Never invent or renormalize missing measurements.
 
 Recommend a candidate with reasons. If no candidate meets the acceptance criteria,

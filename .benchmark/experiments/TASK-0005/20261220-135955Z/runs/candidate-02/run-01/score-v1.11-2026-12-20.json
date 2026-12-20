@@ -1,0 +1,73 @@
+{
+  "candidate_id": "candidate-02",
+  "model_id": "github-copilot/claude-opus-5.5",
+  "run_id": "run-01",
+  "scorecard_version": "1.11",
+  "scorecard_sha256": "b0ea961b8463024c414bdfd22c57a58a91b0d4a39719a297d5cbc70bdeeeab43",
+  "acceptance_criteria": {
+    "AC-1": "pass",
+    "AC-2": "pass",
+    "AC-3": "pass",
+    "AC-4": "pass",
+    "AC-5": "pass",
+    "AC-6": "pass"
+  },
+  "quality_decision": "changes_required",
+  "components": {
+    "task_success": 35.0,
+    "quality_maintainability_architecture": 20.0,
+    "quality_findings": 11.0,
+    "time_efficiency": 6.79,
+    "corrective_iterations": 5.0,
+    "cost_efficiency": 2.14
+  },
+  "details": {
+    "maintainability_score": 4,
+    "architecture_fit_score": 4,
+    "ai_findings_counts": {
+      "blocker": 0,
+      "high": 0,
+      "medium": 1,
+      "low": 1
+    },
+    "ai_findings_deduction": 4,
+    "ai_findings": [
+      {
+        "severity": "medium",
+        "file": "src/app/api/projects/[id]/comments/route.ts",
+        "line": "10-15, 32-39",
+        "type": "authorization/data-exposure",
+        "description": "Draft comments remain publicly readable. GET queries only by projectId and performs no authentication or publication/ownership check, while the new POST condition allows an owner to comment on a draft and unpublishing preserves previously public comments.",
+        "impact": "Violates AC-4 and NFR-09: guests and non-owners can retrieve comments and commenter details associated with a private draft even though the project-detail response correctly returns 404.",
+        "evidence": "Code path: an owner can create a DRAFT and successfully POST a comment because authorId === auth.sub; a guest can then call GET /api/projects/<id>/comments, which executes findMany({ where: { projectId: id } }) and returns those comments. The new tests exercise comment POST privacy but not GET.",
+        "baseline_status": "new"
+      },
+      {
+        "severity": "low",
+        "file": "src/components/project/ProjectCard.tsx; src/app/projects/[id]/page.tsx",
+        "line": "ProjectCard.tsx:126,143-163; page.tsx:342-358",
+        "type": "UI consistency",
+        "description": "Newly surfaced draft cards and draft detail pages retain bookmark/save controls even though the existing save API rejects unpublished projects.",
+        "impact": "Every draft presents its owner with an action guaranteed to fail, causing avoidable error feedback and making the private-draft interface confusing.",
+        "evidence": "The profile API now returns drafts and ProjectCard explicitly renders DRAFT status, but neither draft card nor draft detail hides or disables the save control. tests-output.txt:71 confirms that unpublished projects cannot be saved.",
+        "baseline_status": "new"
+      }
+    ],
+    "coding_duration_s": 172.63,
+    "fastest_verified_duration_s": 117.222,
+    "iterations": 0,
+    "sonar_new_code_findings": 0,
+    "sonar_preexisting_findings": 4,
+    "opencode_cost_usd": 0.815612,
+    "lowest_cost_usd": 0.17457645
+  },
+  "total_score": 79.93,
+  "notes": [
+    "Quality findings are AI judgments reported by github-copilot/kimi-k3.1-pro, not human-verified defects.",
+    "A finding may overlap with Quality dimension scores (maintainability/architecture_fit).",
+    "Only successful Coding runs set or receive time and cost scores."
+  ],
+  "previous_total": 79.61,
+  "recalculated_on": "2026-12-20",
+  "acceptance_gate": "pass"
+}

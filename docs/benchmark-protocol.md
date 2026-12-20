@@ -100,7 +100,7 @@ benchmark comparison, not to select a winner.
   and the decision not to request a correction, or when the limit expires.
   Record prompt times, pauses, interventions, and the final commit separately.
   Do not retry an expired run automatically.
-- Compare each timed Coding duration to the fastest verified duration for the
+- For the historical pilot, compare each timed Coding duration to the fastest verified duration for the
   same task, regardless of acceptance result, using the scorecard formula.
   Include intervening waits and corrective rounds but exclude later independent
   checks and UAT. Record check times separately. For pilot
@@ -510,6 +510,7 @@ Host saves and maintains these records:
   `quality-model-evidence.json` records the equivalent metadata for the
   corresponding Quality child session, outside the neutral bundle.
 - `score.json`: the scorecard version/hash, fastest measured and actual Coding time,
+  lowest and per-run verified Coding cost estimates in USD,
   each component and its supporting evidence, final total or `unknown`, and
   any applicable failure gate. Distinguish provisional and final totals. Save
   this separately after scoring so an already finalized `result.json` is not
@@ -534,7 +535,8 @@ Host saves and maintains these records:
   separate human-readable summary separately. Explicitly record an empty
   findings list when appropriate. Keep model-selection evidence outside the bundle.
 - Host assembles the criterion evidence and frozen Quality output after Coding,
-  then applies the scorecard using all planned runs' verified durations.
+  then applies the scorecard using successful runs alone to set each task’s verified time
+  and estimated cost references, including corrective rounds. Failed runs remain in averages.
   Until these stages complete, scoring inputs are pending or unknown; a
   Coding completion alone is not a completed evaluation. The current draft
   runner does not populate the final Quality findings or calculate the total

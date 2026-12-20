@@ -1,0 +1,63 @@
+{
+  "candidate_id": "candidate-04",
+  "model_id": "github-copilot/gpt-6.1-terra",
+  "run_id": "run-01",
+  "parent_session_id": "ses_d6f13079cffet6P1Q5g95BSoeA",
+  "child_session_id": "ses_d6f12e9f4ffejfKf5wuTiWD0mG",
+  "model_verified": true,
+  "started_at": "2026-12-20T00:49:38.197132+00:00",
+  "ended_at": "2026-12-20T00:51:49.405108+00:00",
+  "start_ts": 1797727778.197,
+  "end_ts": 1797727909.405,
+  "duration_s": 131.208,
+  "duration_source": "harness_wall_clock_around_host_child_run",
+  "timing_boundary_uncertainty_s": null,
+  "timing_evidence_scope": "coding_run_excluding_independent_checks_and_uat",
+  "iterations": 0,
+  "timed_out": false,
+  "expected_branch": "benchmark/TASK-0001/candidate-04/run-01",
+  "actual_branch": "benchmark/TASK-0001/candidate-04/run-01",
+  "commit_hash": "b15a60f8055f21d82757bd8d5f991510550f5de9",
+  "commit_count": 1,
+  "working_tree_clean": true,
+  "diff_stat": "src/app/projects/[id]/page.tsx       |   2 +-\n tests/comment-profile-links.test.mjs | 140 +++++++++++++++++++++++++++++++++++\n 2 files changed, 141 insertions(+), 1 deletion(-)",
+  "lint": "pass",
+  "build": "pass",
+  "test": "pass",
+  "sonar": {
+    "quality_gate_status": "OK",
+    "indexed_files": 45,
+    "total_open_issues": 3,
+    "new_code_findings_count": 0,
+    "preexisting_findings_count": 3,
+    "baseline_comparison": "available",
+    "new_code_raw_deduction": 0,
+    "all_issues_raw_deduction": "unknown",
+    "sonar_config_sha256": "f13f14ee56a392dbbe1a533bc333fbd12e572c0b2e123a93a40da01a0c6c6354"
+  },
+  "sonar_status": "ran_with_findings",
+  "quality_score": 25.0,
+  "findings": {
+    "counts": {
+      "blocker": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "deduction": 0,
+    "score": 15.0,
+    "items": []
+  },
+  "total_score": 87.0,
+  "changed_files": [
+    "src/app/projects/[id]/page.tsx",
+    "tests/comment-profile-links.test.mjs"
+  ],
+  "time_score": 2.99,
+  "iterations_score": 5.0,
+  "task_success_score": 35.0,
+  "scorecard_version": "1.11",
+  "score_reference": "score-v1.11-2026-12-20.json",
+  "cost_score": 4.0,
+  "opencode_cost_usd": 0.1001188
+}

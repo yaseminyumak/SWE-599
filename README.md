@@ -124,7 +124,13 @@ change the displayed counts.
 
 ## Agentic evaluation
 
+[Benchmark results (v1.11)](.benchmark/results.md) compare 25 runs across five tasks. Coding duration and estimated cost each contribute up to 10 points.
+
 The [OpenCode benchmark guide](.opencode/README.md) describes the agents,
 manual workflow, fairness requirements, project conventions, and current
 automation limitations. OpenCode loads it together with the
 [benchmark instructions](.opencode/benchmark-instructions.md).
+
+[Coding token usage and estimated cost](.benchmark/coding-tokens.md) documents the calculation,
+verification script and model totals for TASK-0001 through TASK-0005.
+The [per-run CSV](.benchmark/experiments/coding-tokens.csv) covers all 25 Coding runs.
