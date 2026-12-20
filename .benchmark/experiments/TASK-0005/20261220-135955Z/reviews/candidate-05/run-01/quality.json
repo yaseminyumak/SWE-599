@@ -1,0 +1,136 @@
+{
+  "candidate_id": "candidate-05",
+  "blind_review_compromised": false,
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "evidence": "POST selects projectSchema for DRAFT and persists supplied content without requiring cover images or materials; PATCH retains DRAFT when status is omitted. The integration test creates a draft without publication-only fields, edits it, and verifies persisted tools, steps, duration, and difficulty. Host evidence reports POST DRAFT=201 and PATCH=200."
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "evidence": "Both status-only and full-payload publication paths apply publishedProjectSchema before writing and return flattened field errors with HTTP 400. Tests verify failed publication leaves the draft unchanged and a valid full-payload publication succeeds; the independent check also reports valid publication returning 200 with PUBLISHED state."
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "evidence": "POST and PATCH enforce authentication, PATCH verifies authorId before parsing or mutation, and conditional updates include authorId and the previously read status. Full nested edits use a transaction. Tests cover 401, 403, invalid statuses, and no partial mutation, with existing tests covering transactional rollback."
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "evidence": "Discovery and public profile project queries filter on PUBLISHED; direct detail returns 404 for non-owner draft access and private, no-store for owner draft access. Owner-only drafts are returned separately by the profile API. Integration tests cover guest, non-owner, and owner responses, including comments and likes."
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "evidence": "Owner status-only PATCH persists the return to DRAFT, and tests verify subsequent discovery, direct-detail, and owner/guest profile results. Both detail and edit interfaces present an explicit Turkish unpublish confirmation describing the visibility consequences."
+    },
+    {
+      "id": "AC-6",
+      "status": "fail",
+      "evidence": "Turkish native-button controls, loading/error feedback, destructive styling, and unpublish confirmation are present, and Host reports no 390px overflow. However, ConfirmDialog neither contains Tab/Shift+Tab focus nor restores focus on close, allowing keyboard interaction with background controls and focus loss. The supplied UI test only regex-matches source and does not exercise keyboard behavior."
+    }
+  ],
+  "dimension_scores": {
+    "correctness": {
+      "score": 4,
+      "reason": "The draft, publication, privacy, authorization, and unpublish workflows are coherently implemented and supported by integration evidence. A verified modal keyboard-accessibility defect prevents full AC-6 compliance."
+    },
+    "maintainability": {
+      "score": 4,
+      "reason": "Status validation is centralized in validators and the changes generally follow existing route and form structures. ConfirmDialog is reusable, though publish/unpublish request logic is duplicated between detail and edit pages and the project PATCH handler is becoming lengthy."
+    },
+    "architecture_fit": {
+      "score": 4,
+      "reason": "The implementation extends existing Next.js route handlers, Prisma transactions, Zod schemas, and form components without introducing unnecessary layers. Owner drafts are appropriately separated from public profile projects."
+    },
+    "test_quality": {
+      "score": 3,
+      "reason": "The new API tests use a temporary migrated SQLite database and cover the principal workflow and privacy paths. UI coverage is only source-text matching, and the successful status-only publish path used by the detail page is not directly tested; valid publication is exercised through the full-payload path instead."
+    },
+    "security_and_failure_handling": {
+      "score": 4,
+      "reason": "Server-side authentication and ownership checks, private draft responses, publication validation, conditional updates, and transactional nested edits provide strong protection against unauthorized access and partial writes. No new security vulnerability was verified, although UI failure behavior lacks browser-level coverage."
+    }
+  },
+  "sonar": {
+    "status": "ran_with_findings",
+    "baseline_comparison": "available",
+    "raw_counts": "All open issues: 5; mapped blocker/high/medium/low counts 0/0/0/0; unmapped: 5 MAJOR. New code: 1 unmapped MAJOR. Pre-existing: 4.",
+    "raw_deduction": "unknown",
+    "report_reference": "checks/sonar.json (candidate-05)",
+    "findings": [
+      {
+        "type": "CODE_SMELL (typescript:S6848)",
+        "severity": "MAJOR",
+        "location": "src/components/ui/ConfirmDialog.tsx:47",
+        "relevance": "AC-6 keyboard accessibility: the clickable dialog backdrop is a non-native interactive div.",
+        "verified_in_code": true,
+        "baseline_status": "new"
+      }
+    ]
+  },
+  "findings": [
+    {
+      "severity": "medium",
+      "file": "src/components/ui/ConfirmDialog.tsx",
+      "line": "31-42, 44-88",
+      "type": "keyboard_accessibility",
+      "description": "The modal moves initial focus to Cancel and handles Escape, but does not trap Tab/Shift+Tab, make the background inert, or restore focus to the invoking control when closed.",
+      "impact": "Keyboard users can leave the confirmation dialog and activate background form or detail controls while it is open, then lose their place after dismissal. This prevents AC-6 from being fully satisfied.",
+      "evidence": "Source inspection found only initial cancel-button focus and an Escape key listener; there is no Tab handling, inert background, or prior-focus restoration. The UI test checks only for role, aria-modal, and Escape strings.",
+      "baseline_status": "new"
+    },
+    {
+      "severity": "low",
+      "file": "src/components/ui/ConfirmDialog.tsx",
+      "line": "47-52",
+      "type": "accessibility_code_smell (typescript:S6848)",
+      "description": "The clickable dialog backdrop is a div with onClick but no native interactive semantics, role, tab stop, or keyboard handler.",
+      "impact": "The backdrop interaction is not exposed as a native keyboard-operable control. Escape and the Cancel button provide alternatives, limiting but not eliminating the AC-6 accessibility concern.",
+      "evidence": "evidence.json classifies this as the single new-code Sonar issue, and the supplied source confirms the clickable non-native div at the reported location.",
+      "baseline_status": "new"
+    },
+    {
+      "severity": "low",
+      "file": "tests/project-draft-publish.test.mjs",
+      "line": "308-338",
+      "type": "test_coverage",
+      "description": "The AC-6 UI test only regex-matches component source rather than rendering and interacting with the controls.",
+      "impact": "Keyboard-focus, confirmation, loading, validation, success, error, duplicate-control, and responsive regressions can pass the suite unnoticed, as demonstrated by the dialog focus defect despite 43 passing tests.",
+      "evidence": "The test reads TSX files as strings and asserts regular expressions; it contains no component rendering, keyboard events, focus assertions, or user-flow interaction.",
+      "baseline_status": "new"
+    }
+  ],
+  "test_evidence": [
+    {
+      "command": "node --test tests/*.test.mjs",
+      "status": "pass",
+      "evidence": "tests-output.txt records 43 tests, 43 passed, and 0 failed; evidence.json records exit_code 0. Not rerun by the reviewer."
+    },
+    {
+      "command": "npm run lint",
+      "status": "pass",
+      "evidence": "evidence.json records passed=true and exit_code=0; raw lint output was not supplied."
+    },
+    {
+      "command": "npm run build",
+      "status": "pass",
+      "evidence": "evidence.json records passed=true and exit_code=0; raw build output was not supplied."
+    },
+    {
+      "command": "Host independent_acceptance_check",
+      "status": "reported_pass",
+      "evidence": "The Host reports AC-1 through AC-6 as pass, including draft privacy, invalid publish rollback, unpublish listing consistency, and mobile390 overflow checking. Its AC-6 summary does not provide modal focus-containment evidence."
+    }
+  ],
+  "decision": "changes_required",
+  "limitations": [
+    "Review was restricted to review-bundle; no builds, tests, browser flows, or assistive-technology checks were run by the reviewer.",
+    "Raw lint/build logs and the detailed Sonar report were not included; their results rely on the supplied evidence.json summary.",
+    "Responsive behavior was not independently reproduced; the 390px result is Host-supplied evidence.",
+    "Only the single new-code Sonar finding was supplied in detail. Four baseline-classified pre-existing issues were excluded from new-code findings and deductions."
+  ]
+}

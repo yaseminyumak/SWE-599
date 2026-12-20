@@ -1,0 +1,788 @@
+diff --git a/src/app/api/projects/[id]/comments/route.ts b/src/app/api/projects/[id]/comments/route.ts
+index fbbf00b..f1709e6 100644
+--- a/src/app/api/projects/[id]/comments/route.ts
++++ b/src/app/api/projects/[id]/comments/route.ts
+@@ -7,6 +7,11 @@ export async function GET(
+   { params }: { params: Promise<{ id: string }> }
+ ) {
+   const { id } = await params;
++  const auth = await getAuthUser();
++  const project = await prisma.craftProject.findUnique({ where: { id }, select: { status: true, authorId: true } });
++  if (!project || (project.status !== "PUBLISHED" && project.authorId !== auth?.sub)) {
++    return NextResponse.json({ error: "Not found" }, { status: 404 });
++  }
+   const comments = await prisma.comment.findMany({
+     where: { projectId: id },
+     orderBy: { createdAt: "desc" },
+@@ -30,7 +35,7 @@ export async function POST(
+   }
+ 
+   const project = await prisma.craftProject.findUnique({ where: { id } });
+-  if (!project) return NextResponse.json({ error: "Not found" }, { status: 404 });
++  if (!project || (project.status !== "PUBLISHED" && project.authorId !== auth.sub)) return NextResponse.json({ error: "Not found" }, { status: 404 });
+ 
+   const comment = await prisma.comment.create({
+     data: { content, userId: auth.sub, projectId: id },
+diff --git a/src/app/api/projects/[id]/like/route.ts b/src/app/api/projects/[id]/like/route.ts
+index dc24432..5025a83 100644
+--- a/src/app/api/projects/[id]/like/route.ts
++++ b/src/app/api/projects/[id]/like/route.ts
+@@ -11,7 +11,7 @@ export async function POST(
+   if (!auth) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+ 
+   const project = await prisma.craftProject.findUnique({ where: { id } });
+-  if (!project) return NextResponse.json({ error: "Not found" }, { status: 404 });
++  if (!project || project.status !== "PUBLISHED") return NextResponse.json({ error: "Not found" }, { status: 404 });
+ 
+   const existing = await prisma.like.findUnique({
+     where: { userId_projectId: { userId: auth.sub, projectId: id } },
+@@ -25,4 +25,4 @@ export async function POST(
+ 
+   const count = await prisma.like.count({ where: { projectId: id } });
+   return NextResponse.json({ liked: !existing, count });
+-}
+\ No newline at end of file
++}
+diff --git a/src/app/api/projects/[id]/route.ts b/src/app/api/projects/[id]/route.ts
+index 9ddf160..ac3267a 100644
+--- a/src/app/api/projects/[id]/route.ts
++++ b/src/app/api/projects/[id]/route.ts
+@@ -28,7 +28,9 @@ export async function GET(
+     },
+   });
+ 
+-  if (!project) return NextResponse.json({ error: "Not found" }, { status: 404 });
++  if (!project || (project.status !== "PUBLISHED" && project.authorId !== auth?.sub)) {
++    return NextResponse.json({ error: "Not found" }, { status: 404, headers: { "Cache-Control": "private, no-store" } });
++  }
+ 
+   const data = {
+     ...project,
+@@ -38,7 +40,7 @@ export async function GET(
+     savedProjects: undefined,
+   };
+ 
+-  return NextResponse.json({ project: data });
++  return NextResponse.json({ project: data }, { headers: { "Cache-Control": "private, no-store" } });
+ }
+ 
+ export async function PATCH(
+@@ -49,7 +51,7 @@ export async function PATCH(
+   const auth = await getAuthUser();
+   if (!auth) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+ 
+-  const project = await prisma.craftProject.findUnique({ where: { id } });
++  const project = await prisma.craftProject.findUnique({ where: { id }, include: { materials: true, tools: true, steps: true } });
+   if (!project) return NextResponse.json({ error: "Not found" }, { status: 404 });
+   if (project.authorId !== auth.sub) {
+     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+@@ -62,7 +64,34 @@ export async function PATCH(
+     } catch {
+       return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+     }
+-    const parsed = (project.status === "PUBLISHED" ? publishedProjectSchema : projectSchema).safeParse(body);
++    if (!body || typeof body !== "object" || Array.isArray(body)) {
++      return NextResponse.json({ error: "Invalid project" }, { status: 400 });
++    }
++    const changes = body as Record<string, unknown>;
++    if (changes.status !== undefined && changes.status !== "DRAFT" && changes.status !== "PUBLISHED") {
++      return NextResponse.json({ error: { status: ["Invalid status"] } }, { status: 400 });
++    }
++    if (project.status !== "DRAFT" && project.status !== "PUBLISHED") {
++      return NextResponse.json({ error: "Invalid project state" }, { status: 409 });
++    }
++    if (Object.keys(changes).length === 1 && changes.status === project.status) {
++      return NextResponse.json({ error: "Project is already in this state" }, { status: 409 });
++    }
++    if (Object.keys(changes).length === 1 && changes.status === "DRAFT") {
++      const updated = await prisma.craftProject.update({
++        where: { id, authorId: auth.sub, status: "PUBLISHED", updatedAt: project.updatedAt },
++        data: { status: "DRAFT" },
++      });
++      return NextResponse.json({ project: updated });
++    }
++    const status = changes.status ?? project.status;
++    const parsed = (status === "PUBLISHED" ? publishedProjectSchema : projectSchema).safeParse({
++      ...project,
++      mediaUrls: JSON.parse(project.mediaUrls),
++      steps: project.steps.map((step) => ({ ...step, imageUrl: step.imageUrl ?? "" })),
++      ...changes,
++      status,
++    });
+     if (!parsed.success) {
+       return NextResponse.json(
+         { error: parsed.error.flatten().fieldErrors },
+@@ -76,11 +105,12 @@ export async function PATCH(
+       await tx.tool.deleteMany({ where: { projectId: id } });
+       await tx.step.deleteMany({ where: { projectId: id } });
+       return tx.craftProject.update({
+-        where: { id, authorId: auth.sub, status: project.status },
++        where: { id, authorId: auth.sub, status: project.status, updatedAt: project.updatedAt },
+         data: {
+           title: data.title,
+           description: data.description,
+           category: data.category,
++          status: data.status,
+           mediaUrls: JSON.stringify(data.mediaUrls),
+           estimatedDuration: data.estimatedDuration,
+           difficulty: data.difficulty,
+@@ -136,4 +166,4 @@ export async function DELETE(
+     console.error("Unable to delete project", err);
+     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/app/api/projects/route.ts b/src/app/api/projects/route.ts
+index 4ce0c6d..114f610 100644
+--- a/src/app/api/projects/route.ts
++++ b/src/app/api/projects/route.ts
+@@ -1,7 +1,7 @@
+ import { NextRequest, NextResponse } from "next/server";
+ import { prisma } from "@/lib/prisma";
+ import { getAuthUser } from "@/lib/auth";
+-import { publishedProjectSchema } from "@/lib/validators";
++import { projectSchema, publishedProjectSchema } from "@/lib/validators";
+ 
+ export async function GET(req: NextRequest) {
+   const { searchParams } = new URL(req.url);
+@@ -60,7 +60,8 @@ export async function POST(req: NextRequest) {
+     } catch {
+       return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+     }
+-    const parsed = publishedProjectSchema.safeParse(body);
++    const isDraft = body !== null && typeof body === "object" && "status" in body && body.status === "DRAFT";
++    const parsed = (isDraft ? projectSchema : publishedProjectSchema).safeParse(body);
+     if (!parsed.success) {
+       return NextResponse.json(
+         { error: parsed.error.flatten().fieldErrors },
+@@ -75,7 +76,7 @@ export async function POST(req: NextRequest) {
+         description: data.description,
+         category: data.category,
+         mediaUrls: JSON.stringify(data.mediaUrls),
+-        status: "PUBLISHED",
++        status: data.status ?? "PUBLISHED",
+         estimatedDuration: data.estimatedDuration ?? null,
+         difficulty: data.difficulty ?? null,
+         authorId: auth.sub,
+@@ -104,4 +105,4 @@ export async function POST(req: NextRequest) {
+     console.error(err);
+     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/app/api/users/[id]/route.ts b/src/app/api/users/[id]/route.ts
+index f9ff227..4eb6f26 100644
+--- a/src/app/api/users/[id]/route.ts
++++ b/src/app/api/users/[id]/route.ts
+@@ -28,7 +28,7 @@ export async function GET(
+       },
+       _count: { select: { followers: true, following: true } },
+       projects: {
+-        where: { status: "PUBLISHED" },
++        where: isOwner ? { status: { in: ["PUBLISHED", "DRAFT"] } } : { status: "PUBLISHED" },
+         orderBy: { createdAt: "desc" },
+         include: {
+           _count: { select: { likes: true, comments: true } },
+@@ -173,4 +173,4 @@ export async function PATCH(
+     console.error("Unable to update profile", error);
+     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/app/profile/[id]/page.tsx b/src/app/profile/[id]/page.tsx
+index 29ca981..1933783 100644
+--- a/src/app/profile/[id]/page.tsx
++++ b/src/app/profile/[id]/page.tsx
+@@ -37,6 +37,7 @@ type Profile = {
+     _count: { likes: number; comments: number };
+     likedByMe?: boolean;
+     savedByMe?: boolean;
++    status: string;
+   }[];
+   savedProjects?: ProjectCardData[];
+ };
+@@ -138,11 +139,11 @@ function ProfilePage() {
+       />
+       <section aria-labelledby="profile-projects-heading" className="space-y-4">
+         <h2 id="profile-projects-heading" className="font-serif text-xl text-foreground">Yayınlanan Projeler</h2>
+-        {profile.projects.length === 0 ? (
++        {profile.projects.filter((p) => p.status !== "DRAFT").length === 0 ? (
+           <p className="text-foreground/60">Henüz yayınlanmış proje yok.</p>
+         ) : (
+           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+-            {profile.projects.map((p) => (
++            {profile.projects.filter((p) => p.status !== "DRAFT").map((p) => (
+               <ProjectCard
+                 key={p.id}
+                 project={{
+@@ -157,6 +158,18 @@ function ProfilePage() {
+           </div>
+         )}
+       </section>
++      {isOwner && (
++        <section aria-labelledby="profile-drafts-heading" className="space-y-4 border-t border-border pt-6">
++          <h2 id="profile-drafts-heading" className="font-serif text-xl text-foreground">Taslaklar</h2>
++          {!profile.projects.some((p) => p.status === "DRAFT") ? <p className="text-foreground/60">Henüz taslak proje yok.</p> : (
++            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
++              {profile.projects.filter((p) => p.status === "DRAFT").map((p) => (
++                <ProjectCard key={p.id} project={{ ...p, author: { id: profile.id, name: profile.name, avatarUrl: profile.avatarUrl } }} />
++              ))}
++            </div>
++          )}
++        </section>
++      )}
+       {isOwner && (
+         <section aria-labelledby="profile-saved-heading" className="space-y-4 border-t border-border pt-6">
+           <h2 id="profile-saved-heading" className="font-serif text-xl text-foreground">Kaydedilenler</h2>
+diff --git a/src/app/projects/[id]/edit/page.tsx b/src/app/projects/[id]/edit/page.tsx
+index 47f1215..b2771ff 100644
+--- a/src/app/projects/[id]/edit/page.tsx
++++ b/src/app/projects/[id]/edit/page.tsx
+@@ -5,7 +5,7 @@ import { Suspense } from "react";
+ import { useEffect, useState } from "react";
+ import { useParams, useRouter } from "next/navigation";
+ import { useAuth } from "@/components/AuthProvider";
+-import { ProjectForm, ProjectFormValues } from "@/components/project/ProjectForm";
++import { ProjectForm, ProjectFormValues, ProjectStatus } from "@/components/project/ProjectForm";
+ import { getUiError } from "@/lib/ui-errors";
+ import { Button } from "@/components/ui/Button";
+ 
+@@ -16,7 +16,7 @@ function EditProjectPage() {
+   const { user, loading: authLoading } = useAuth();
+   const [initial, setInitial] = useState<Partial<ProjectFormValues> | null>(null);
+   const [loading, setLoading] = useState(true);
+-  const [requirePublicationFields, setRequirePublicationFields] = useState(true);
++  const [status, setStatus] = useState<ProjectStatus>("PUBLISHED");
+   const [loadError, setLoadError] = useState<string | null>(null);
+   const [retry, setRetry] = useState(0);
+ 
+@@ -72,7 +72,7 @@ function EditProjectPage() {
+             imageUrl: s.imageUrl ?? "",
+           })),
+         });
+-        setRequirePublicationFields(p.status === "PUBLISHED");
++        setStatus(p.status === "DRAFT" ? "DRAFT" : "PUBLISHED");
+       } catch (error) {
+         if (!controller.signal.aborted) {
+           console.error("Unable to load project for editing", error);
+@@ -90,24 +90,24 @@ function EditProjectPage() {
+   if (loadError) return <div role="alert"><p>{loadError}</p><Button className="mt-4" onClick={() => setRetry((value) => value + 1)}>Tekrar Dene</Button></div>;
+   if (!initial) return <p className="text-foreground/60">Yükleniyor...</p>;
+ 
+-  const submit = async (values: ProjectFormValues) => {
++  const submit = async (values: ProjectFormValues, nextStatus: ProjectStatus) => {
+     const res = await fetch(`/api/projects/${id}`, {
+       method: "PATCH",
+       headers: { "Content-Type": "application/json" },
+-      body: JSON.stringify(values),
++      body: JSON.stringify({ ...values, status: nextStatus }),
+     }).catch((err) => {
+       console.error(err);
+       throw new Error("Bağlantı kurulamadı. Lütfen tekrar deneyin.");
+     });
+     const data = await res.json();
+     if (!res.ok) throw new Error(getUiError(data.error, "Proje güncellenemedi. Lütfen tekrar deneyin."));
+-    router.push(`/projects/${id}`);
++    router.push(`/projects/${id}?saved=${nextStatus}`);
+   };
+ 
+   return (
+     <div className="mx-auto max-w-2xl">
+       <h1 className="mb-4 font-serif text-2xl text-foreground">Projeyi Düzenle</h1>
+-      <ProjectForm initial={initial} onSubmit={submit} submitLabel="Değişiklikleri Kaydet" requirePublicationFields={requirePublicationFields} />
++      <ProjectForm initial={initial} onSubmit={submit} status={status} />
+     </div>
+   );
+ }
+diff --git a/src/app/projects/[id]/page.tsx b/src/app/projects/[id]/page.tsx
+index 644a4b9..304eecf 100644
+--- a/src/app/projects/[id]/page.tsx
++++ b/src/app/projects/[id]/page.tsx
+@@ -3,7 +3,7 @@
+ 
+ import { Suspense } from "react";
+ import { useEffect, useState } from "react";
+-import { useParams, useRouter } from "next/navigation";
++import { useParams, useRouter, useSearchParams } from "next/navigation";
+ import Link from "next/link";
+ import { Bookmark, LoaderCircle } from "lucide-react";
+ import { useAuth } from "@/components/AuthProvider";
+@@ -17,6 +17,7 @@ type Project = {
+   title: string;
+   description: string;
+   category: string;
++  status: string;
+   mediaUrls: string;
+   author: { id: string; name: string; avatarUrl?: string | null; bio?: string | null };
+   estimatedDuration: number | null;
+@@ -40,6 +41,7 @@ function ProjectDetailPage() {
+   const params = useParams<{ id: string }>();
+   const id = params.id;
+   const router = useRouter();
++  const searchParams = useSearchParams();
+   const { user } = useAuth();
+   const [project, setProject] = useState<Project | null>(null);
+   const [loading, setLoading] = useState(true);
+@@ -52,6 +54,7 @@ function ProjectDetailPage() {
+   const [actionLoading, setActionLoading] = useState(false);
+   const [saveLoading, setSaveLoading] = useState(false);
+   const [saveStatus, setSaveStatus] = useState("");
++  const [visibilityStatus, setVisibilityStatus] = useState("");
+ 
+   const load = async () => {
+     setLoading(true);
+@@ -189,6 +192,28 @@ function ProjectDetailPage() {
+     }
+   };
+ 
++  const unpublishProject = async () => {
++    if (!confirm("Proje yayından kaldırılacak ve artık başkaları tarafından görülemeyecek. Devam etmek istiyor musun?")) return;
++    setActionLoading(true);
++    setActionError(null);
++    setVisibilityStatus("");
++    try {
++      const res = await fetch(`/api/projects/${id}`, {
++        method: "PATCH",
++        headers: { "Content-Type": "application/json" },
++        body: JSON.stringify({ status: "DRAFT" }),
++      });
++      if (!res.ok) throw new Error(`Unpublish request failed: ${res.status}`);
++      setProject((current) => current ? { ...current, status: "DRAFT" } : current);
++      setVisibilityStatus("Proje yayından kaldırıldı ve taslak olarak kaydedildi.");
++    } catch (err) {
++      console.error(err);
++      setActionError("Proje yayından kaldırılamadı. Lütfen tekrar deneyin.");
++    } finally {
++      setActionLoading(false);
++    }
++  };
++
+   const deleteComment = async (commentId: string) => {
+     setActionLoading(true);
+     setActionError(null);
+@@ -223,23 +248,30 @@ function ProjectDetailPage() {
+         <div>
+           <p className="text-xs font-medium uppercase tracking-wider text-foreground/70">{getCategoryLabel(project.category)} · {formatDate(project.createdAt)}</p>
+           <h1 className="mt-3 font-serif text-4xl text-foreground">{project.title}</h1>
++          {project.status === "DRAFT" && <p className="mt-2 text-sm font-medium">Taslak · Yalnızca sen görebilirsin</p>}
+           <Link href={`/profile/${project.author.id}`} className="mt-4 inline-flex items-center gap-2 text-sm font-medium hover:underline">
+             <Avatar name={project.author.name} src={project.author.avatarUrl} /> {project.author.name}
+           </Link>
+         </div>
+         {isAuthor && (
+-          <div className="flex gap-2">
++          <div className="flex flex-wrap justify-end gap-2">
+             <Link href={`/projects/${id}/edit`}>
+               <Button variant="secondary" size="sm">
+                 Düzenle
+               </Button>
+             </Link>
++            {project.status === "PUBLISHED" && <Button variant="danger" size="sm" disabled={actionLoading} onClick={unpublishProject}>
++              {actionLoading ? "İşleniyor..." : "Yayından kaldır"}
++            </Button>}
+             <Button variant="danger" size="sm" disabled={actionLoading} onClick={deleteProject}>
+               Sil
+             </Button>
+           </div>
+         )}
+       </div>
++      {isAuthor && (visibilityStatus || searchParams.get("saved") === project.status) && (
++        <p role="status" className="text-sm text-foreground/80">{visibilityStatus || (project.status === "DRAFT" ? "Taslak kaydedildi." : "Proje kaydedildi ve yayınlandı.")}</p>
++      )}
+ 
+       {(project.estimatedDuration !== null || (project.difficulty && difficultyLabels[project.difficulty])) && (
+         <div className="flex flex-wrap gap-4 text-sm text-foreground/70">
+@@ -329,7 +361,7 @@ function ProjectDetailPage() {
+         </CardContent>
+       </Card>
+ 
+-      <div className="flex flex-wrap items-center gap-3">
++      {project.status === "PUBLISHED" && <div className="flex flex-wrap items-center gap-3">
+         <Button variant={liked ? "secondary" : "primary"} aria-pressed={liked} disabled={actionLoading} onClick={toggleLike} className="min-h-11">
+           {liked ? "Beğenmekten vazgeç" : "Beğen"} · {likes}
+         </Button>
+@@ -350,7 +382,7 @@ function ProjectDetailPage() {
+           )}
+           <span>{saveLoading ? "Güncelleniyor..." : saved ? "Kaydedildi" : "Kaydet"}</span>
+         </Button>
+-      </div>
++      </div>}
+       <p role="status" className="sr-only">
+         {saveLoading ? "Kaydetme durumu güncelleniyor." : saveStatus}
+       </p>
+diff --git a/src/app/projects/new/page.tsx b/src/app/projects/new/page.tsx
+index 525c5dd..c7331a1 100644
+--- a/src/app/projects/new/page.tsx
++++ b/src/app/projects/new/page.tsx
+@@ -3,7 +3,7 @@
+ import { useEffect } from "react";
+ import { useRouter } from "next/navigation";
+ import { useAuth } from "@/components/AuthProvider";
+-import { ProjectForm, ProjectFormValues } from "@/components/project/ProjectForm";
++import { ProjectForm, ProjectFormValues, ProjectStatus } from "@/components/project/ProjectForm";
+ import { getUiError } from "@/lib/ui-errors";
+ 
+ export default function NewProjectPage() {
+@@ -16,24 +16,24 @@ export default function NewProjectPage() {
+ 
+   if (loading || !user) return <p className="text-foreground/60">Yükleniyor...</p>;
+ 
+-  const submit = async (values: ProjectFormValues) => {
++  const submit = async (values: ProjectFormValues, status: ProjectStatus) => {
+     const res = await fetch("/api/projects", {
+       method: "POST",
+       headers: { "Content-Type": "application/json" },
+-      body: JSON.stringify(values),
++      body: JSON.stringify({ ...values, status }),
+     }).catch((err) => {
+       console.error(err);
+       throw new Error("Bağlantı kurulamadı. Lütfen tekrar deneyin.");
+     });
+     const data = await res.json();
+     if (!res.ok) throw new Error(getUiError(data.error, "Proje oluşturulamadı. Lütfen tekrar deneyin."));
+-    router.push(`/projects/${data.project.id}`);
++    router.push(`/projects/${data.project.id}?saved=${status}`);
+   };
+ 
+   return (
+     <div className="mx-auto max-w-2xl">
+       <h1 className="mb-4 font-serif text-3xl text-foreground">Yeni Proje Oluştur</h1>
+-      <ProjectForm onSubmit={submit} submitLabel="Yayınla" />
++      <ProjectForm onSubmit={submit} status="NEW" />
+     </div>
+   );
+-}
+\ No newline at end of file
++}
+diff --git a/src/components/project/ProjectCard.tsx b/src/components/project/ProjectCard.tsx
+index 99c3591..767b4ca 100644
+--- a/src/components/project/ProjectCard.tsx
++++ b/src/components/project/ProjectCard.tsx
+@@ -20,6 +20,7 @@ export type ProjectCardData = {
+   _count: { likes: number; comments: number };
+   likedByMe?: boolean;
+   savedByMe?: boolean;
++  status?: string;
+   createdAt: string;
+ };
+ 
+@@ -122,6 +123,7 @@ export function ProjectCard({
+         <div className="flex items-start justify-between gap-3 text-xs text-foreground/70">
+           <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+             <span>{getCategoryLabel(project.category)}</span>
++            {project.status === "DRAFT" && <span className="rounded-full border border-border bg-blush/60 px-2 py-0.5 font-medium">Taslak</span>}
+             {difficultyLabel && <span className="rounded-full border border-border bg-blush/60 px-2 py-0.5 font-medium" data-testid="difficulty-label">{difficultyLabel}</span>}
+           </span>
+           <span className="shrink-0">{formatDate(project.createdAt)}</span>
+@@ -138,7 +140,7 @@ export function ProjectCard({
+           <div className="flex shrink-0 items-center gap-2 text-foreground/75">
+             <span className="flex items-center gap-1" aria-label={`${project._count.likes} beğeni`}><Heart size={15} aria-hidden="true" />{project._count.likes}</span>
+             <span className="flex items-center gap-1" aria-label={`${project._count.comments} yorum`}><MessageCircle size={15} aria-hidden="true" />{project._count.comments}</span>
+-            <button
++            {project.status !== "DRAFT" && <button
+               type="button"
+               onClick={() => void toggleSave()}
+               disabled={authLoading || saving}
+@@ -158,7 +160,7 @@ export function ProjectCard({
+               ) : (
+                 <Bookmark size={16} className={saved ? "fill-current" : undefined} aria-hidden="true" />
+               )}
+-            </button>
++            </button>}
+           </div>
+         </div>
+         <p role="status" className="sr-only">
+diff --git a/src/components/project/ProjectForm.tsx b/src/components/project/ProjectForm.tsx
+index cd3f15b..c72ffef 100644
+--- a/src/components/project/ProjectForm.tsx
++++ b/src/components/project/ProjectForm.tsx
+@@ -178,16 +178,16 @@ export type ProjectFormValues = {
+   difficulty: Difficulty | null;
+ };
+ 
++export type ProjectStatus = "DRAFT" | "PUBLISHED";
++
+ export function ProjectForm({
+   initial,
+   onSubmit,
+-  submitLabel,
+-  requirePublicationFields = true,
++  status,
+ }: {
+   initial?: Partial<ProjectFormValues>;
+-  onSubmit: (values: ProjectFormValues) => Promise<void>;
+-  submitLabel: string;
+-  requirePublicationFields?: boolean;
++  onSubmit: (values: ProjectFormValues, status: ProjectStatus) => Promise<void>;
++  status: ProjectStatus | "NEW";
+ }) {
+   const router = useRouter();
+   const [title, setTitle] = useState(initial?.title ?? "");
+@@ -304,6 +304,9 @@ export function ProjectForm({
+ 
+   const submit = async (e: React.FormEvent) => {
+     e.preventDefault();
++    const submitter = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
++    const targetStatus: ProjectStatus = submitter?.value === "DRAFT" ? "DRAFT" : "PUBLISHED";
++    const requirePublicationFields = targetStatus === "PUBLISHED";
+     setError(null);
+     if (title.trim().length < 3 || description.trim().length < 10) {
+       setError("Başlık en az 3, açıklama en az 10 karakter olmalı.");
+@@ -331,6 +334,8 @@ export function ProjectForm({
+       setError("Tahmini süre pozitif tam dakika olmalı.");
+       return;
+     }
++    if (targetStatus === "PUBLISHED" && status !== "PUBLISHED" &&
++        !confirm("Projen yayınlandığında herkes tarafından görülebilecek. Yayınlamak istiyor musun?")) return;
+     setLoading(true);
+     const savedMediaUrls = [...mediaUrls];
+     try {
+@@ -364,7 +369,7 @@ export function ProjectForm({
+         estimatedDuration: duration,
+         difficulty: difficulty || null,
+       };
+-      await onSubmit(values);
++      await onSubmit(values, targetStatus);
+     } catch (err) {
+       setError(err instanceof Error ? err.message : "İşlem tamamlanamadı.");
+     } finally {
+@@ -550,9 +555,12 @@ export function ProjectForm({
+ 
+       {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+ 
+-      <div className="flex gap-2">
+-        <Button type="submit" disabled={loading}>
+-          {loading ? "Kaydediliyor..." : submitLabel}
++      <div className="flex flex-wrap gap-2">
++        {status !== "PUBLISHED" && <Button type="submit" name="status" value="DRAFT" variant="secondary" disabled={loading}>
++          {loading ? "Kaydediliyor..." : "Taslak olarak kaydet"}
++        </Button>}
++        <Button type="submit" name="status" value="PUBLISHED" disabled={loading}>
++          {loading ? "Kaydediliyor..." : status === "PUBLISHED" ? "Değişiklikleri Kaydet" : "Yayınla"}
+         </Button>
+         <Button type="button" variant="ghost" onClick={() => router.back()}>
+           İptal
+diff --git a/src/lib/validators.ts b/src/lib/validators.ts
+index 21f6c8b..28b5b36 100644
+--- a/src/lib/validators.ts
++++ b/src/lib/validators.ts
+@@ -84,7 +84,7 @@ export const projectSchema = z.object({
+   materials: z.array(materialSchema).default([]),
+   tools: z.array(toolSchema).default([]),
+   steps: z.array(stepSchema).default([]),
+-  status: z.literal("PUBLISHED").optional(),
++  status: z.enum(["DRAFT", "PUBLISHED"]).optional(),
+   estimatedDuration: z.number().int().positive().max(2147483647).nullable().optional(),
+   difficulty: difficultySchema.nullable().optional(),
+ }).superRefine((data, ctx) => {
+@@ -104,4 +104,4 @@ export const publishedProjectSchema = projectSchema.superRefine((data, ctx) => {
+ 
+ export type ProjectInput = z.infer<typeof projectSchema>;
+ export type RegisterInput = z.infer<typeof registerSchema>;
+-export type LoginInput = z.infer<typeof loginSchema>;
+\ No newline at end of file
++export type LoginInput = z.infer<typeof loginSchema>;
+diff --git a/tests/project-creation.test.mjs b/tests/project-creation.test.mjs
+index 7eedf6c..9fdb75b 100644
+--- a/tests/project-creation.test.mjs
++++ b/tests/project-creation.test.mjs
+@@ -91,7 +91,7 @@ test("publishing requires authentication and valid cover, material, and project
+     { estimatedDuration: 0 },
+     { estimatedDuration: 1.5 },
+     { difficulty: "unknown" },
+-    { status: "DRAFT" },
++    { status: "INVALID" },
+     { steps: [{ order: 1, description: "One" }, { order: 1, description: "Two" }] },
+   ];
+   for (const changes of invalid) {
+diff --git a/tests/project-drafts.test.mjs b/tests/project-drafts.test.mjs
+new file mode 100644
+index 0000000..1b23a0f
+--- /dev/null
++++ b/tests/project-drafts.test.mjs
+@@ -0,0 +1,182 @@
++import assert from "node:assert/strict";
++import { spawnSync } from "node:child_process";
++import { mkdtemp, readFile, rm } from "node:fs/promises";
++import { registerHooks } from "node:module";
++import { tmpdir } from "node:os";
++import { join } from "node:path";
++import { fileURLToPath } from "node:url";
++import { after, before, test } from "node:test";
++import { PrismaClient } from "@prisma/client";
++
++const root = fileURLToPath(new URL("..", import.meta.url));
++const prismaCli = fileURLToPath(new URL("../node_modules/prisma/build/index.js", import.meta.url));
++const directory = await mkdtemp(join(tmpdir(), "elce-drafts-test-"));
++let prisma, auth = null, create, list, detail, update, profile, comments, like;
++let id;
++
++globalThis.draftTest = { getAuthUser: async () => auth };
++registerHooks({
++  resolve(specifier, context, nextResolve) {
++    const mocks = {
++      "next/server": "next/server.js",
++      "@/lib/prisma": "data:text/javascript,export const prisma = globalThis.draftTest.prisma",
++      "@/lib/auth": "data:text/javascript,export const getAuthUser = globalThis.draftTest.getAuthUser",
++      "@/lib/validators": new URL("../src/lib/validators.ts", import.meta.url).href,
++      "@/lib/uploads": new URL("../src/lib/uploads.ts", import.meta.url).href,
++    };
++    return nextResolve(mocks[specifier] ?? specifier, context);
++  },
++});
++
++before(async () => {
++  const databaseUrl = `file:${join(directory, "test.db")}`;
++  const migration = spawnSync(process.execPath, [prismaCli, "migrate", "deploy"], {
++    cwd: root, env: { ...process.env, DATABASE_URL: databaseUrl }, encoding: "utf8",
++  });
++  assert.equal(migration.status, 0, migration.stderr || migration.stdout);
++  prisma = new PrismaClient({ datasourceUrl: databaseUrl });
++  globalThis.draftTest.prisma = prisma;
++  ({ POST: create, GET: list } = await import("../src/app/api/projects/route.ts"));
++  ({ GET: detail, PATCH: update } = await import("../src/app/api/projects/[id]/route.ts"));
++  ({ GET: profile } = await import("../src/app/api/users/[id]/route.ts"));
++  ({ GET: comments } = await import("../src/app/api/projects/[id]/comments/route.ts"));
++  ({ POST: like } = await import("../src/app/api/projects/[id]/like/route.ts"));
++  await prisma.user.createMany({ data: [
++    { id: "owner", name: "Owner", email: "owner@example.test", password: "hash" },
++    { id: "visitor", name: "Visitor", email: "visitor@example.test", password: "hash" },
++  ] });
++});
++
++after(async () => {
++  await prisma?.$disconnect();
++  await rm(directory, { recursive: true, force: true });
++});
++
++const params = (id) => ({ params: Promise.resolve({ id }) });
++const request = (method = "GET", body) => new Request("http://localhost/api/projects", {
++  method, ...(body === undefined ? {} : { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
++});
++const draft = {
++  title: "A draft project", description: "An unfinished project", category: "pottery", status: "DRAFT",
++  tools: [{ name: "Brush" }], steps: [{ order: 1, title: "First", description: "Start here", imageUrl: "" }],
++  estimatedDuration: 45, difficulty: "easy",
++};
++const snapshot = () => prisma.craftProject.findUnique({
++  where: { id }, include: { materials: true, tools: true, steps: true },
++});
++const projectIds = async () => (await (await list(request())).json()).projects.map((p) => p.id);
++const profileIds = async () => (await (await profile(request(), params("owner"))).json()).user.projects.map((p) => p.id);
++
++test("owner creates and edits a draft without publication-only fields or content loss", async () => {
++  auth = null;
++  assert.equal((await create(request("POST", draft))).status, 401);
++  auth = { sub: "owner" };
++  const response = await create(request("POST", draft));
++  assert.equal(response.status, 201);
++  const created = (await response.json()).project;
++  id = created.id;
++  assert.equal(created.status, "DRAFT");
++  assert.deepEqual(JSON.parse(created.mediaUrls), []);
++  assert.deepEqual(created.materials, []);
++  const edit = await update(request("PATCH", { title: "Updated draft" }), params(id));
++  assert.equal(edit.status, 200);
++  const saved = (await edit.json()).project;
++  assert.equal(saved.title, "Updated draft");
++  assert.equal(saved.description, draft.description);
++  assert.equal(saved.tools[0].name, "Brush");
++  assert.equal(saved.steps[0].title, "First");
++  assert.equal(saved.estimatedDuration, 45);
++  assert.equal(saved.difficulty, "easy");
++});
++
++test("draft privacy and owner access apply to detail, profile, discovery and comments", async () => {
++  await prisma.comment.create({ data: { projectId: id, userId: "owner", content: "Private comment" } });
++  for (const session of [null, { sub: "visitor" }]) {
++    auth = session;
++    assert.equal((await detail(request(), params(id))).status, 404);
++    assert.equal((await comments(request(), params(id))).status, 404);
++    assert.ok(!(await profileIds()).includes(id));
++    assert.ok(!(await projectIds()).includes(id));
++  }
++  auth = { sub: "visitor" };
++  assert.equal((await like(request("POST"), params(id))).status, 404);
++  auth = { sub: "owner" };
++  const response = await detail(request(), params(id));
++  assert.equal(response.status, 200);
++  assert.equal(response.headers.get("cache-control"), "private, no-store");
++  assert.ok((await profileIds()).includes(id));
++  assert.ok(!(await projectIds()).includes(id));
++  assert.equal((await comments(request(), params(id))).status, 200);
++});
++
++test("authorization, validation and invalid transitions never partially update drafts", async () => {
++  const before = await snapshot();
++  for (const [session, status] of [[null, 401], [{ sub: "visitor" }, 403]]) {
++    auth = session;
++    for (const body of [{ title: "Intrusion" }, { status: "PUBLISHED" }, { status: "DRAFT" }]) {
++      assert.equal((await update(request("PATCH", body), params(id))).status, status);
++    }
++  }
++  auth = { sub: "owner" };
++  const invalid = await update(request("PATCH", { status: "PUBLISHED", title: "Must not persist" }), params(id));
++  assert.equal(invalid.status, 400);
++  const errors = (await invalid.json()).error;
++  assert.ok(errors.mediaUrls);
++  assert.ok(errors.materials);
++  assert.equal((await update(request("PATCH", { status: "DRAFT" }), params(id))).status, 409);
++  assert.equal((await update(request("PATCH", { status: "INVALID", title: "Must not persist" }), params(id))).status, 400);
++  assert.deepEqual(await snapshot(), before);
++});
++
++test("publish and unpublish are persisted and reflected on each listing reload", async () => {
++  auth = { sub: "owner" };
++  const saved = await update(request("PATCH", {
++    status: "DRAFT", mediaUrls: ["https://example.test/cover.jpg"],
++    materials: [{ name: "Clay", quantity: "1", unit: "kg" }],
++  }), params(id));
++  assert.equal(saved.status, 200);
++  assert.equal((await snapshot()).status, "DRAFT");
++  const response = await update(request("PATCH", { status: "PUBLISHED" }), params(id));
++  assert.equal(response.status, 200);
++  assert.equal((await response.json()).project.status, "PUBLISHED");
++  const published = await snapshot();
++  assert.equal(published.tools[0].name, "Brush");
++  assert.equal(published.steps[0].description, "Start here");
++  assert.equal((await update(request("PATCH", { status: "PUBLISHED" }), params(id))).status, 409);
++  auth = null;
++  assert.equal((await detail(request(), params(id))).status, 200);
++  assert.ok((await profileIds()).includes(id));
++  assert.ok((await projectIds()).includes(id));
++  assert.equal((await update(request("PATCH", { status: "DRAFT" }), params(id))).status, 401);
++  auth = { sub: "visitor" };
++  assert.equal((await update(request("PATCH", { status: "DRAFT" }), params(id))).status, 403);
++  assert.deepEqual(await snapshot(), published);
++  auth = { sub: "owner" };
++  const unpublished = await update(request("PATCH", { status: "DRAFT" }), params(id));
++  assert.equal(unpublished.status, 200);
++  assert.equal((await unpublished.json()).project.status, "DRAFT");
++  const after = await snapshot();
++  assert.deepEqual({ ...after, status: published.status, updatedAt: published.updatedAt }, published);
++  assert.ok((await profileIds()).includes(id));
++  assert.ok(!(await projectIds()).includes(id));
++  auth = { sub: "visitor" };
++  assert.equal((await detail(request(), params(id))).status, 404);
++  assert.ok(!(await profileIds()).includes(id));
++  assert.ok(!(await projectIds()).includes(id));
++});
++
++test("Turkish form actions and visibility warning are keyboard-accessible native controls", async () => {
++  const form = await readFile(join(root, "src/components/project/ProjectForm.tsx"), "utf8");
++  const page = await readFile(join(root, "src/app/projects/[id]/page.tsx"), "utf8");
++  const profilePage = await readFile(join(root, "src/app/profile/[id]/page.tsx"), "utf8");
++  assert.match(form, /type="submit" name="status" value="DRAFT"/);
++  assert.match(form, /Taslak olarak kaydet/);
++  assert.match(form, /type="submit" name="status" value="PUBLISHED"/);
++  assert.match(form, /Yayınla/);
++  assert.match(form, /confirm\("Projen yayınlandığında herkes tarafından görülebilecek/);
++  assert.match(page, /confirm\("Proje yayından kaldırılacak/);
++  assert.match(page, /Yayından kaldır/);
++  assert.match(page, /role="status"/);
++  assert.match(form, /role="alert"/);
++  assert.match(profilePage, /profile-drafts-heading/);
++});

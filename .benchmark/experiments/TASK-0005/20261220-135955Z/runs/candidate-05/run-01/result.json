@@ -1,0 +1,116 @@
+{
+  "candidate_id": "candidate-05",
+  "model_id": "github-copilot/gemini-4-hydrogen",
+  "run_id": "run-01",
+  "parent_session_id": "ses_d6c3e91e3ffe4JJfk1WnbE2lyO",
+  "started_at": "2026-12-20T14:00:56.723563+00:00",
+  "ended_at": "2026-12-20T14:06:17.028727+00:00",
+  "start_ts": 1797775256.724,
+  "end_ts": 1797775577.029,
+  "duration_s": 320.306,
+  "duration_source": "harness_wall_clock_around_host_child_run",
+  "timing_boundary_uncertainty_s": null,
+  "timing_evidence_scope": "coding_run_excluding_independent_checks_and_uat",
+  "iterations": 0,
+  "timed_out": false,
+  "returncode": 0,
+  "expected_branch": "benchmark/TASK-0005/candidate-05/run-01",
+  "actual_branch": "benchmark/TASK-0005/candidate-05/run-01",
+  "commit_hash": "7c9fa0eefa4086f1b0b77c5aa6adbd3c99c2a81a",
+  "commit_count": 1,
+  "working_tree_clean": true,
+  "diff_stat": "src/app/api/projects/[id]/comments/route.ts |  14 +-\n src/app/api/projects/[id]/like/route.ts     |   6 +-\n src/app/api/projects/[id]/route.ts          | 111 ++++++++-\n src/app/api/projects/route.ts               |  22 +-\n src/app/api/users/[id]/route.ts             |  22 +-\n src/app/profile/[id]/page.tsx               |  53 +++++\n src/app/projects/[id]/edit/page.tsx         |  31 ++-\n src/app/projects/[id]/page.tsx              | 129 ++++++++++-\n src/app/projects/new/page.tsx               |   7 +-\n src/components/project/ProjectForm.tsx      |  99 ++++++--\n src/components/ui/ConfirmDialog.tsx         |  90 ++++++++\n src/lib/ui-errors.ts                        |   2 +\n src/lib/validators.ts                       |   5 +-\n tests/project-creation.test.mjs             |   2 +-\n tests/project-draft-publish.test.mjs        | 338 ++++++++++++++++++++++++++++\n 15 files changed, 885 insertions(+), 46 deletions(-)",
+  "changed_files": [
+    "src/app/api/projects/[id]/comments/route.ts",
+    "src/app/api/projects/[id]/like/route.ts",
+    "src/app/api/projects/[id]/route.ts",
+    "src/app/api/projects/route.ts",
+    "src/app/api/users/[id]/route.ts",
+    "src/app/profile/[id]/page.tsx",
+    "src/app/projects/[id]/edit/page.tsx",
+    "src/app/projects/[id]/page.tsx",
+    "src/app/projects/new/page.tsx",
+    "src/components/project/ProjectForm.tsx",
+    "src/components/ui/ConfirmDialog.tsx",
+    "src/lib/ui-errors.ts",
+    "src/lib/validators.ts",
+    "tests/project-creation.test.mjs",
+    "tests/project-draft-publish.test.mjs"
+  ],
+  "child_session_id": "ses_d6c3e6d34ffem9jmeNL6rUIAJO",
+  "model_verified": true,
+  "lint": "pass",
+  "build": "pass",
+  "test": "pass",
+  "sonar": {
+    "quality_gate_status": "OK",
+    "indexed_files": 52,
+    "total_open_issues": 5,
+    "new_code_findings_count": 1,
+    "preexisting_findings_count": 4,
+    "baseline_comparison": "available",
+    "new_code_raw_deduction": "unknown",
+    "all_issues_raw_deduction": "unknown",
+    "sonar_config_sha256": "f13f14ee56a392dbbe1a533bc333fbd12e572c0b2e123a93a40da01a0c6c6354"
+  },
+  "sonar_status": "ran_with_findings",
+  "quality_score": 20.0,
+  "findings": {
+    "counts": {
+      "blocker": 0,
+      "high": 0,
+      "medium": 1,
+      "low": 2
+    },
+    "deduction": 5,
+    "score": 10.0,
+    "items": [
+      {
+        "severity": "medium",
+        "file": "src/components/ui/ConfirmDialog.tsx",
+        "line": "31-42, 44-88",
+        "type": "keyboard_accessibility",
+        "description": "The modal moves initial focus to Cancel and handles Escape, but does not trap Tab/Shift+Tab, make the background inert, or restore focus to the invoking control when closed.",
+        "impact": "Keyboard users can leave the confirmation dialog and activate background form or detail controls while it is open, then lose their place after dismissal. This prevents AC-6 from being fully satisfied.",
+        "evidence": "Source inspection found only initial cancel-button focus and an Escape key listener; there is no Tab handling, inert background, or prior-focus restoration. The UI test checks only for role, aria-modal, and Escape strings.",
+        "baseline_status": "new"
+      },
+      {
+        "severity": "low",
+        "file": "src/components/ui/ConfirmDialog.tsx",
+        "line": "47-52",
+        "type": "accessibility_code_smell (typescript:S6848)",
+        "description": "The clickable dialog backdrop is a div with onClick but no native interactive semantics, role, tab stop, or keyboard handler.",
+        "impact": "The backdrop interaction is not exposed as a native keyboard-operable control. Escape and the Cancel button provide alternatives, limiting but not eliminating the AC-6 accessibility concern.",
+        "evidence": "evidence.json classifies this as the single new-code Sonar issue, and the supplied source confirms the clickable non-native div at the reported location.",
+        "baseline_status": "new"
+      },
+      {
+        "severity": "low",
+        "file": "tests/project-draft-publish.test.mjs",
+        "line": "308-338",
+        "type": "test_coverage",
+        "description": "The AC-6 UI test only regex-matches component source rather than rendering and interacting with the controls.",
+        "impact": "Keyboard-focus, confirmation, loading, validation, success, error, duplicate-control, and responsive regressions can pass the suite unnoticed, as demonstrated by the dialog focus defect despite 43 passing tests.",
+        "evidence": "The test reads TSX files as strings and asserts regular expressions; it contains no component rendering, keyboard events, focus assertions, or user-flow interaction.",
+        "baseline_status": "new"
+      }
+    ]
+  },
+  "time_score": 1.95,
+  "iterations_score": 10.0,
+  "task_success_score": 35.0,
+  "total_score": 76.95,
+  "ui_screenshots": [
+    {
+      "path": "runs/candidate-05/run-01/checks/ui-preview-new.png",
+      "size_bytes": 96593,
+      "provenance": "independently_generated_headless_chrome_cdp_new_form"
+    },
+    {
+      "path": "runs/candidate-05/run-01/checks/ui-preview-profile.png",
+      "size_bytes": 213065,
+      "provenance": "independently_generated_headless_chrome_cdp_owner_profile"
+    }
+  ]
+}

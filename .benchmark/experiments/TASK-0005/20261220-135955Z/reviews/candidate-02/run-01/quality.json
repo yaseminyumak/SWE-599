@@ -1,0 +1,114 @@
+{
+  "candidate_id": "candidate-02",
+  "blind_review_compromised": false,
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "evidence": "POST selects the draft schema when status is DRAFT, allowing omitted cover images and materials. The supplied tests confirm DRAFT creation returns 201 and subsequent PATCH returns 200 while preserving tools, steps, duration, and difficulty."
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "evidence": "projectSchemaFor('PUBLISHED') applies publishedProjectSchema, which requires cover media and materials. Validation occurs before the update transaction. Tests confirm invalid publication returns explicit field errors with 400 and an unchanged database snapshot, while valid publication returns 200."
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "evidence": "PATCH rejects unauthenticated requests with 401 and non-owners with 403. The transactional update also constrains id, authorId, and expected prior status. Supplied tests cover rejected save/publish/unpublish attempts and verify no mutation."
+    },
+    {
+      "id": "AC-4",
+      "status": "fail",
+      "evidence": "Discovery, profile, and project-detail GET protections are implemented and their supplied tests pass. However, src/app/api/projects/[id]/comments/route.ts:10-15 returns comments solely by projectId without authentication or a project-status check. The new draft workflow permits owner comments on drafts and unpublishing retains existing comments, so draft-associated comments remain publicly retrievable."
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "evidence": "The owner can PATCH a published project to DRAFT, and supplied tests verify persisted state plus discovery, profile, and direct-detail behavior afterward. ProjectForm defines UNPUBLISH_CONFIRM and invokes window.confirm before the visibility-changing action."
+    },
+    {
+      "id": "AC-6",
+      "status": "pass",
+      "evidence": "The form provides the three required Turkish labels across the appropriate states, uses primary/secondary/danger variants, native submit buttons, wrapping layout, disabled/loading states, confirmation, and alert/status regions. The supplied independent acceptance check reports the actions present and no overflow at mobile390."
+    }
+  ],
+  "dimension_scores": {
+    "correctness": {
+      "score": 3,
+      "reason": "The core draft, publication-validation, ownership, and unpublish workflows are coherent and well tested, but the public comments endpoint violates draft privacy and draft views expose a bookmark action that cannot succeed."
+    },
+    "maintainability": {
+      "score": 4,
+      "reason": "Status-selection helpers and state-driven form actions are small and readable, and the implementation follows existing patterns. Tests are understandable but order-dependent, and the UI test relies on brittle source-text matching."
+    },
+    "architecture_fit": {
+      "score": 4,
+      "reason": "The change reuses the existing Zod schemas, Prisma transaction, route handlers, and shared ProjectForm without unnecessary abstraction. Related-endpoint privacy handling is not applied consistently."
+    },
+    "test_quality": {
+      "score": 3,
+      "reason": "All 47 supplied tests pass, with strong new API coverage for validation, authorization, persistence, and listings. Coverage misses public comments GET and draft bookmark behavior, while AC-6 is mostly checked through source regexes rather than behavioral UI tests."
+    },
+    "security_and_failure_handling": {
+      "score": 3,
+      "reason": "Authentication, ownership checks, validation-before-mutation, and transactional rollback are strong. Draft confidentiality is incomplete because comments and author data can still be returned for a private draft."
+    }
+  },
+  "sonar": {
+    "status": "ran_with_findings",
+    "baseline_comparison": "available",
+    "raw_counts": "New code: blocker=0, high=0, medium=0, low=0, unmapped=0. All open issues: 4 pre-existing unmapped MAJOR findings; Quality Gate OK.",
+    "raw_deduction": 0,
+    "report_reference": "checks/sonar.json (candidate-02)",
+    "findings": []
+  },
+  "findings": [
+    {
+      "severity": "medium",
+      "file": "src/app/api/projects/[id]/comments/route.ts",
+      "line": "10-15, 32-39",
+      "type": "authorization/data-exposure",
+      "description": "Draft comments remain publicly readable. GET queries only by projectId and performs no authentication or publication/ownership check, while the new POST condition allows an owner to comment on a draft and unpublishing preserves previously public comments.",
+      "impact": "Violates AC-4 and NFR-09: guests and non-owners can retrieve comments and commenter details associated with a private draft even though the project-detail response correctly returns 404.",
+      "evidence": "Code path: an owner can create a DRAFT and successfully POST a comment because authorId === auth.sub; a guest can then call GET /api/projects/<id>/comments, which executes findMany({ where: { projectId: id } }) and returns those comments. The new tests exercise comment POST privacy but not GET.",
+      "baseline_status": "new"
+    },
+    {
+      "severity": "low",
+      "file": "src/components/project/ProjectCard.tsx; src/app/projects/[id]/page.tsx",
+      "line": "ProjectCard.tsx:126,143-163; page.tsx:342-358",
+      "type": "UI consistency",
+      "description": "Newly surfaced draft cards and draft detail pages retain bookmark/save controls even though the existing save API rejects unpublished projects.",
+      "impact": "Every draft presents its owner with an action guaranteed to fail, causing avoidable error feedback and making the private-draft interface confusing.",
+      "evidence": "The profile API now returns drafts and ProjectCard explicitly renders DRAFT status, but neither draft card nor draft detail hides or disables the save control. tests-output.txt:71 confirms that unpublished projects cannot be saved.",
+      "baseline_status": "new"
+    }
+  ],
+  "test_evidence": [
+    {
+      "command": "node --test tests/*.test.mjs",
+      "status": "pass",
+      "exit_code": 0,
+      "evidence": "tests-output.txt reports 47 tests, 47 passed, 0 failed, including the new draft/publish suite."
+    },
+    {
+      "command": "npm run lint",
+      "status": "pass",
+      "exit_code": 0,
+      "evidence": "evidence.json checks.lint reports passed=true and exit_code=0."
+    },
+    {
+      "command": "npm run build",
+      "status": "pass",
+      "exit_code": 0,
+      "evidence": "evidence.json checks.build reports passed=true and exit_code=0."
+    }
+  ],
+  "decision": "changes_required",
+  "limitations": [
+    "No builds, tests, or browser checks were executed by this reviewer; execution outcomes are taken from the supplied bundle.",
+    "Keyboard and responsive behavior were assessed from source and the supplied independent acceptance summary, not independently exercised.",
+    "The four pre-existing Sonar MAJOR issues were supplied only as aggregate counts and are excluded from new-code findings."
+  ]
+}

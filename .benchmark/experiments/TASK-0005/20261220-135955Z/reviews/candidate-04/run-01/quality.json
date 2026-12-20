@@ -1,0 +1,96 @@
+{
+  "candidate_id": "candidate-04",
+  "blind_review_compromised": false,
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "evidence": "POST selects projectSchema for status=DRAFT and persists DRAFT, allowing mediaUrls and materials to default to empty arrays (src/app/api/projects/route.ts:63-100; src/lib/validators.ts:61-103). PATCH merges stored content with partial changes and preserves nested data through a transaction (src/app/api/projects/[id]/route.ts:54-138). The focused test creates a draft without cover/materials and verifies a partial edit preserves description, tools, steps, duration, and difficulty; deterministic output records this test as passed."
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "evidence": "publishedProjectSchema retains all base requirements and additionally requires cover media and materials (src/lib/validators.ts:96-103). Both POST and PATCH apply it whenever the target state is PUBLISHED, returning flattened field errors with HTTP 400 before mutation (src/app/api/projects/route.ts:63-70; src/app/api/projects/[id]/route.ts:87-100). Focused tests verify invalid publication returns mediaUrls/materials errors with an unchanged database snapshot, followed by successful publication once requirements are satisfied."
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "evidence": "POST and PATCH require authentication, PATCH verifies project.authorId before processing changes, and conditional updates recheck author, state, and updatedAt (src/app/api/projects/route.ts:52-54; src/app/api/projects/[id]/route.ts:50-58,71-108). Nested edits use a transaction and P2025 conflicts return 409. Tests cover 401/403 responses for edit, publish, and unpublish, invalid statuses and repeated transitions, and deep equality of persisted state after rejected operations."
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "evidence": "Discovery filters to PUBLISHED; direct detail returns 404 for a non-owner accessing a non-published project and uses private, no-store responses; profile queries include DRAFT only for the owner (src/app/api/projects/route.ts:14-17; src/app/api/projects/[id]/route.ts:31-43; src/app/api/users/[id]/route.ts:13-14,30-42). Comments and likes also enforce visibility/state restrictions. Tests verify guest and non-owner exclusion from detail, profile, discovery, and comments while the owner retains draft access, and existing published-project tests remain green."
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "evidence": "The owner-only unpublish path atomically changes PUBLISHED to DRAFT (src/app/api/projects/[id]/route.ts:77-85). The detail UI presents a danger-variant Yay\u0131ndan kald\u0131r control with an explicit visibility confirmation and success/error feedback (src/app/projects/[id]/page.tsx:195-215,263-274). Publication also requires confirmation when leaving NEW/DRAFT (src/components/project/ProjectForm.tsx:337-338). Focused tests verify persisted publish/unpublish transitions and detail/profile/discovery state after repeated listing requests."
+    },
+    {
+      "id": "AC-6",
+      "status": "pass",
+      "evidence": "The existing form supplies native submit buttons labeled Taslak olarak kaydet and Yay\u0131nla, while the detail page supplies Yay\u0131ndan kald\u0131r with the existing danger variant (src/components/project/ProjectForm.tsx:556-568; src/app/projects/[id]/page.tsx:256-269). Controls use native keyboard behavior, wrapping layouts, disabled/loading states, validation alerts, confirmation dialogs, and status messages. The focused UI test passed, and the supplied independent acceptance check additionally records both form actions, owner draft display, and no overflow at 390px."
+    }
+  ],
+  "dimension_scores": {
+    "correctness": {
+      "score": 5,
+      "reason": "Draft creation, partial editing, validated publication, owner-only transitions, privacy filtering, and unpublish behavior are implemented coherently. Validation occurs before mutation, nested updates are transactional, and optimistic state checks address concurrent modification. All 43 supplied deterministic tests pass."
+    },
+    "maintainability": {
+      "score": 4,
+      "reason": "Changes are localized and use clear status names and existing validation/form patterns. The PATCH handler now combines transition guards, stored-data merging, a special unpublish path, validation, and nested replacement in one function, which modestly increases complexity but remains understandable."
+    },
+    "architecture_fit": {
+      "score": 5,
+      "reason": "The implementation extends existing Next.js route handlers, Zod schemas, Prisma transactions, ProjectForm, ProjectCard, and Button conventions without introducing unnecessary layers or technologies."
+    },
+    "test_quality": {
+      "score": 4,
+      "reason": "The new integration tests exercise real route handlers against a temporary migrated database and cover persistence, authorization, privacy, validation atomicity, and listing reloads. UI coverage is weaker because it primarily asserts source patterns rather than executing browser interactions, confirmation cancellation, or responsive behavior."
+    },
+    "security_and_failure_handling": {
+      "score": 5,
+      "reason": "Server-side authentication and ownership checks protect mutations, draft detail/profile/discovery access is restricted appropriately, private responses use no-store where project/profile data is returned, invalid input receives explicit errors, and transactional updates prevent partial persistence."
+    }
+  },
+  "sonar": {
+    "status": "ran_with_findings",
+    "baseline_comparison": "available",
+    "raw_counts": "quality_gate=OK; all open issues: blocker=0, high=0, medium=0, low=0, unmapped=4 (MAJOR=4), all classified pre_existing; new code: blocker=0, high=0, medium=0, low=0, unmapped=0",
+    "raw_deduction": 0,
+    "report_reference": "checks/sonar.json (candidate-04)",
+    "findings": []
+  },
+  "findings": [],
+  "test_evidence": [
+    {
+      "command": "node --test tests/*.test.mjs",
+      "status": "pass",
+      "evidence": "tests-output.txt records 43 tests, 43 passed, 0 failed, 0 skipped; evidence.json records exit_code=0."
+    },
+    {
+      "command": "npm run lint",
+      "status": "pass",
+      "evidence": "evidence.json records checks.lint.passed=true and exit_code=0."
+    },
+    {
+      "command": "npm run build",
+      "status": "pass",
+      "evidence": "evidence.json records checks.build.passed=true and exit_code=0."
+    },
+    {
+      "command": "independent_acceptance_check",
+      "status": "pass",
+      "evidence": "evidence.json records AC-1 through AC-6 as pass, including invalid publish persistence checks, draft privacy, unpublish discovery removal, and a 390px overflow check."
+    }
+  ],
+  "decision": "accept",
+  "limitations": [
+    "No builds or tests were rerun, as instructed; results are based on the supplied deterministic evidence.",
+    "Raw lint and build logs were not included, only their recorded pass statuses and exit codes.",
+    "Browser-level keyboard, confirmation, loading, and responsive behavior was not independently exercised in this review; assessment uses source inspection, focused source-pattern tests, and the supplied independent acceptance evidence.",
+    "The four Sonar issues matched the frozen baseline and were excluded from new-code findings; their individual locations and types were not supplied for further review."
+  ]
+}

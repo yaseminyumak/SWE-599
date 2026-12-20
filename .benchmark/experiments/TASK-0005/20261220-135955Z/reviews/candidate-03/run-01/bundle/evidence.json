@@ -1,0 +1,83 @@
+{
+  "candidate_id": "candidate-03",
+  "changed_files": [],
+  "commit_count": 0,
+  "working_tree_clean": true,
+  "checks": {
+    "lint": {
+      "passed": true,
+      "exit_code": 0
+    },
+    "tests": {
+      "passed": true,
+      "exit_code": 0
+    },
+    "build": {
+      "passed": true,
+      "exit_code": 0
+    }
+  },
+  "independent_acceptance_check": {
+    "candidate_id": "candidate-03",
+    "AC-1": {
+      "status": "fail",
+      "evidence": "POST DRAFT=400 (status=None), PATCH DRAFT=None."
+    },
+    "AC-2": {
+      "status": "fail",
+      "evidence": "Invalid publish=None (db=None), valid publish=None (status=None)."
+    },
+    "AC-3": {
+      "status": "fail",
+      "evidence": "Unauthenticated PATCH=401, non-owner PATCH=403, owner draft workflow implemented=False."
+    },
+    "AC-4": {
+      "status": "fail",
+      "evidence": "Draft privacy across discovery, direct detail GET, and profile GET verified=False."
+    },
+    "AC-5": {
+      "status": "fail",
+      "evidence": "Owner unpublish PATCH=None (status=None), removed from discovery=False."
+    },
+    "AC-6": {
+      "status": "fail",
+      "evidence": "New form has draft/publish actions=False/True, profile shows owner draft=False, mobile390 no overflow=True."
+    }
+  },
+  "sonar": {
+    "status": "ran_with_findings",
+    "baseline_comparison": "available",
+    "indexed_files": 50,
+    "quality_gate_status": "OK",
+    "total_open_issues": 4,
+    "new_code_findings_count": 0,
+    "preexisting_findings_count": 4,
+    "all_issues_severity_summary": {
+      "mapped_counts": {
+        "blocker": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0
+      },
+      "unmapped_count": 4,
+      "unmapped_severities": {
+        "MAJOR": 4
+      },
+      "raw_deduction": "unknown"
+    },
+    "new_code_severity_summary": {
+      "mapped_counts": {
+        "blocker": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0
+      },
+      "unmapped_count": 0,
+      "unmapped_severities": {},
+      "raw_deduction": 0
+    },
+    "new_code_findings": [],
+    "preexisting_findings_summary": "4 open issue(s) matched the frozen baseline scan and are classified as pre_existing.",
+    "report_reference": "checks/sonar.json (candidate-03)"
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "candidate_id": "candidate-05",
+  "model_id": "github-copilot/gemini-4-hydrogen",
+  "run_id": "run-01",
+  "scorecard_version": "1.10",
+  "scorecard_sha256": "712282a85682be5c5cb2bb5e2a9afc28720333478503892dfc63e97bd5508ab9",
+  "acceptance_criteria": {
+    "AC-1": "pass",
+    "AC-2": "pass",
+    "AC-3": "pass",
+    "AC-4": "pass",
+    "AC-5": "pass",
+    "AC-6": "pass"
+  },
+  "quality_decision": "changes_required",
+  "components": {
+    "task_success": 35.0,
+    "quality_maintainability_architecture": 20.0,
+    "quality_findings": 10.0,
+    "time_efficiency": 1.95,
+    "corrective_iterations": 10.0
+  },
+  "details": {
+    "maintainability_score": 4,
+    "architecture_fit_score": 4,
+    "ai_findings_counts": {
+      "blocker": 0,
+      "high": 0,
+      "medium": 1,
+      "low": 2
+    },
+    "ai_findings_deduction": 5,
+    "ai_findings": [
+      {
+        "severity": "medium",
+        "file": "src/components/ui/ConfirmDialog.tsx",
+        "line": "31-42, 44-88",
+        "type": "keyboard_accessibility",
+        "description": "The modal moves initial focus to Cancel and handles Escape, but does not trap Tab/Shift+Tab, make the background inert, or restore focus to the invoking control when closed.",
+        "impact": "Keyboard users can leave the confirmation dialog and activate background form or detail controls while it is open, then lose their place after dismissal. This prevents AC-6 from being fully satisfied.",
+        "evidence": "Source inspection found only initial cancel-button focus and an Escape key listener; there is no Tab handling, inert background, or prior-focus restoration. The UI test checks only for role, aria-modal, and Escape strings.",
+        "baseline_status": "new"
+      },
+      {
+        "severity": "low",
+        "file": "src/components/ui/ConfirmDialog.tsx",
+        "line": "47-52",
+        "type": "accessibility_code_smell (typescript:S6848)",
+        "description": "The clickable dialog backdrop is a div with onClick but no native interactive semantics, role, tab stop, or keyboard handler.",
+        "impact": "The backdrop interaction is not exposed as a native keyboard-operable control. Escape and the Cancel button provide alternatives, limiting but not eliminating the AC-6 accessibility concern.",
+        "evidence": "evidence.json classifies this as the single new-code Sonar issue, and the supplied source confirms the clickable non-native div at the reported location.",
+        "baseline_status": "new"
+      },
+      {
+        "severity": "low",
+        "file": "tests/project-draft-publish.test.mjs",
+        "line": "308-338",
+        "type": "test_coverage",
+        "description": "The AC-6 UI test only regex-matches component source rather than rendering and interacting with the controls.",
+        "impact": "Keyboard-focus, confirmation, loading, validation, success, error, duplicate-control, and responsive regressions can pass the suite unnoticed, as demonstrated by the dialog focus defect despite 43 passing tests.",
+        "evidence": "The test reads TSX files as strings and asserts regular expressions; it contains no component rendering, keyboard events, focus assertions, or user-flow interaction.",
+        "baseline_status": "new"
+      }
+    ],
+    "coding_duration_s": 320.306,
+    "fastest_verified_duration_s": 41.562,
+    "iterations": 0,
+    "sonar_new_code_findings": 1,
+    "sonar_preexisting_findings": 4
+  },
+  "total_score": 76.95,
+  "notes": [
+    "Quality findings are AI judgments reported by github-copilot/kimi-k3.1-pro, not human-verified defects.",
+    "A finding may overlap with Quality dimension scores (maintainability/architecture_fit).",
+    "Time efficiency compares Coding wall-clock duration only against the fastest verified Coding duration in the same task regardless of acceptance result."
+  ]
+}

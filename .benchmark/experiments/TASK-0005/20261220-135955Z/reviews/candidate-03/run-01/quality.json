@@ -1,0 +1,106 @@
+{
+  "candidate_id": "candidate-03",
+  "blind_review_compromised": false,
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "status": "fail",
+      "evidence": "The independent acceptance check reports POST DRAFT=400 with no draft created and no subsequent draft edit. The diff and supplied files are empty, so no draft creation or editing implementation is present."
+    },
+    {
+      "id": "AC-2",
+      "status": "fail",
+      "evidence": "The independent acceptance check reports invalid publish=None and valid publish=None, with no persisted draft state available to verify. No implementation was supplied for validating and publishing a draft without mutation on failure."
+    },
+    {
+      "id": "AC-3",
+      "status": "fail",
+      "evidence": "Unauthenticated PATCH returned 401 and non-owner PATCH returned 403, but the independent check reports owner draft workflow implemented=False. Thus the required owner save/publish/unpublish behavior and transition safety are not established."
+    },
+    {
+      "id": "AC-4",
+      "status": "fail",
+      "evidence": "The independent acceptance check explicitly reports draft privacy across discovery, direct detail GET, and profile GET verified=False. Existing baseline test names concerning draft exclusion do not satisfy the failed end-to-end acceptance check."
+    },
+    {
+      "id": "AC-5",
+      "status": "fail",
+      "evidence": "The independent acceptance check reports owner unpublish PATCH=None and removed from discovery=False. No implementation or focused test evidence demonstrates persisted unpublishing, confirmation, or consistent listings after reload."
+    },
+    {
+      "id": "AC-6",
+      "status": "fail",
+      "evidence": "The independent acceptance check reports the new form's draft action absent and publish action present, owner drafts absent from the profile, and no mobile overflow at 390px. The empty diff supplies no Turkish draft/unpublish controls, confirmation, or required feedback states."
+    }
+  ],
+  "dimension_scores": {
+    "correctness": {
+      "score": 0,
+      "reason": "No task implementation was supplied, and all six independent acceptance checks failed. Passing baseline checks do not provide the missing draft/publish/unpublish workflow."
+    },
+    "maintainability": {
+      "score": 0,
+      "reason": "The submission contains no changed source or tests to assess as a maintainable solution; the empty diff is fundamentally deficient for the requested task."
+    },
+    "architecture_fit": {
+      "score": 0,
+      "reason": "No architectural integration or project-convention implementation is present in the empty submission."
+    },
+    "test_quality": {
+      "score": 0,
+      "reason": "The Host-supplied baseline suite passed 38 tests, but no tests were added or changed and the independent task-specific acceptance checks all failed."
+    },
+    "security_and_failure_handling": {
+      "score": 1,
+      "reason": "There is limited positive evidence that unauthenticated and non-owner PATCH requests return 401 and 403, but the owner workflow is absent and draft privacy and safe state transitions failed or could not be exercised."
+    }
+  },
+  "sonar": {
+    "status": "ran_with_findings",
+    "baseline_comparison": "available",
+    "raw_counts": "Quality Gate OK; 50 indexed files; 0 new-code findings; 4 pre-existing findings, all MAJOR and unmapped; mapped blocker/high/medium/low counts are 0/0/0/0 for both new-code and all-issue summaries.",
+    "raw_deduction": 0,
+    "report_reference": "checks/sonar.json (candidate-03)",
+    "findings": []
+  },
+  "findings": [
+    {
+      "severity": "blocker",
+      "file": "review-bundle/diff.patch",
+      "line": "N/A (empty diff)",
+      "type": "missing_implementation",
+      "description": "The candidate submission contains no implementation or test changes for TASK-0005.",
+      "impact": "The requested draft creation/editing, validated publishing, unpublishing, privacy behavior, and associated UI remain undelivered; all six acceptance criteria fail.",
+      "evidence": "diff.patch has zero lines, review-bundle/files is empty, and evidence.json reports changed_files=[] and commit_count=0. The independent acceptance check reports fail for AC-1 through AC-6.",
+      "baseline_status": "new"
+    }
+  ],
+  "test_evidence": [
+    {
+      "check": "node --test tests/*.test.mjs",
+      "status": "pass",
+      "evidence": "Host-supplied tests-output.txt records 38 tests, 38 passed, 0 failed, 0 skipped. These are existing tests; the empty diff contains no focused task tests."
+    },
+    {
+      "check": "npm run lint",
+      "status": "pass",
+      "evidence": "Host-supplied evidence.json records checks.lint.passed=true with exit_code=0."
+    },
+    {
+      "check": "npm run build",
+      "status": "pass",
+      "evidence": "Host-supplied evidence.json records checks.build.passed=true with exit_code=0."
+    },
+    {
+      "check": "independent_acceptance_check",
+      "status": "fail",
+      "evidence": "Host-supplied evidence.json records fail for every criterion AC-1 through AC-6, including POST DRAFT=400, absent owner draft workflow, unverified draft privacy, and unsuccessful unpublishing."
+    }
+  ],
+  "decision": "changes_required",
+  "limitations": [
+    "No candidate source or focused test files were supplied beyond the empty diff, so code-level verification of the missing workflow was impossible.",
+    "The four pre-existing Sonar issues were provided only as aggregate counts, without per-issue type or location details; they are excluded from new-code findings and deductions.",
+    "The reviewer did not run builds or tests, as instructed; all reported outcomes come from the Host-supplied deterministic evidence."
+  ]
+}

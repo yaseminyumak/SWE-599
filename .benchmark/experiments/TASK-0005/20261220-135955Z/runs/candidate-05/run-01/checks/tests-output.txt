@@ -1,0 +1,79 @@
+(node:88751) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///private/tmp/swe599-TASK-0005-20261220-135955Z/workspaces/candidate-05/src/lib/auth.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /private/tmp/swe599-TASK-0005-20261220-135955Z/workspaces/candidate-05/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ logout revokes the active token without revoking another session (5.286125ms)
+✔ logout revokes existing tokens issued without a session ID (0.43125ms)
+✔ a revocation failure does not clear the session cookie (0.415917ms)
+✔ the auth module rejects a missing JWT secret (156.086625ms)
+✔ delete comment API rejects unauthenticated with 401 (14.988333ms)
+✔ delete comment API rejects non-owner with 403 (7.766917ms)
+✔ delete comment API deletes by id for owner (0.677458ms)
+✔ project detail renders delete control only for comment owner (1.037541ms)
+✔ project detail deletes comment then reloads, keeping count in sync (0.369625ms)
+✔ comment author names link to the public profile route by comment user id (3.814959ms)
+✔ comment content and displayed date rendering remain unchanged (0.568084ms)
+✔ comment render order remains mapped directly from project.comments (0.535ms)
+(node:88754) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///private/tmp/swe599-TASK-0005-20261220-135955Z/workspaces/candidate-05/src/app/api/projects/route.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /private/tmp/swe599-TASK-0005-20261220-135955Z/workspaces/candidate-05/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ publishing requires authentication and valid cover, material, and project details (256.650833ms)
+✔ published project persists optional details and ordered images and steps (19.019083ms)
+✔ publishing permits optional fields to be omitted (5.002333ms)
+✔ editing preserves validation and optional fields without losing existing data (21.737167ms)
+✔ editing rolls back if ownership changes during the transaction (21.381875ms)
+✔ failed nested updates roll back the original project and its children (9.826417ms)
+✔ only the owner can delete a project and its related records (13.614541ms)
+✔ discovery searches material names and excludes drafts with or without filters (26.987709ms)
+(node:88755) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///private/tmp/swe599-TASK-0005-20261220-135955Z/workspaces/candidate-05/src/lib/difficulty.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /private/tmp/swe599-TASK-0005-20261220-135955Z/workspaces/candidate-05/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ difficulty values map to Turkish labels and others are omitted (0.590625ms)
+✔ difficulty filter composes with category and sort, and clearing restores results (0.808875ms)
+✔ keyword search API keeps returning difficulty and the card links to the detail page (16.370959ms)
+(node:88756) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///private/tmp/swe599-TASK-0005-20261220-135955Z/workspaces/candidate-05/src/app/api/projects/route.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /private/tmp/swe599-TASK-0005-20261220-135955Z/workspaces/candidate-05/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ authenticated user can create a DRAFT without publication-only fields and edit it without data loss (181.583208ms)
+✔ drafts are hidden from discovery, non-owner/guest profiles, and direct public detail, but visible to owner (83.251875ms)
+✔ authorization and invalid state transitions reject without partial mutation (19.2965ms)
+✔ invalid publication attempt returns 400 and leaves draft unchanged; valid draft can be published and unpublished (35.57775ms)
+✔ UI components provide accessible Turkish draft/publish/unpublish controls and confirmation warning (2.116ms)
+(node:88757) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///private/tmp/swe599-TASK-0005-20261220-135955Z/workspaces/candidate-05/src/app/api/users/%5Bid%5D/route.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /private/tmp/swe599-TASK-0005-20261220-135955Z/workspaces/candidate-05/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ public profile excludes private fields and drafts while showing interests and follow counts (165.633167ms)
+✔ follow actions reject guests, self-following, and missing accounts (5.659417ms)
+✔ following and unfollowing are idempotent and update both profile counts (40.886708ms)
+✔ profile returns empty collections and zero counts, or 404 for a missing user (2.247125ms)
+✔ biography editing remains restricted to the profile owner (6.400709ms)
+✔ avatar uploads can only update the owner's profile and must refer to an existing upload (22.457375ms)
+(node:88758) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///private/tmp/swe599-TASK-0005-20261220-135955Z/workspaces/candidate-05/src/lib/validators.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /private/tmp/swe599-TASK-0005-20261220-135955Z/workspaces/candidate-05/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ registration requires a username even when a name is supplied (47.031834ms)
+✔ registration requires an email and password (0.307625ms)
+✔ registration normalizes usernames and preserves supported name fields (0.180083ms)
+(node:88760) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///private/tmp/swe599-TASK-0005-20261220-135955Z/workspaces/candidate-05/src/app/api/projects/%5Bid%5D/save/route.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /private/tmp/swe599-TASK-0005-20261220-135955Z/workspaces/candidate-05/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ unauthenticated and invalid-session save/unsave requests are rejected with 401 (329.424542ms)
+✔ unpublished and non-existent projects cannot be saved (7.023292ms)
+✔ saving and unsaving a published project is idempotent and isolated per user (18.473542ms)
+✔ saved projects are returned only in the owner's private profile and exclude unpublished or deleted projects (29.23575ms)
+✔ project list and detail endpoints return accurate savedByMe state per user (7.927667ms)
+✔ card, detail page, and profile page implement accessible save controls and private Kaydedilenler section (3.486125ms)
+ℹ tests 43
+ℹ suites 0
+ℹ pass 43
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2967.519666

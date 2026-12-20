@@ -1,0 +1,54 @@
+
+> elce@0.1.0 build
+> next build
+
+▲ Next.js 16.5.3 (Turbopack)
+- Environments: .env
+✓ Running next.config.ts took 1428ms
+- Cache Components enabled
+- Partial Prefetching enabled
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 2.2s
+  Running TypeScript ...
+  Finished TypeScript in 2.3s ...
+  Collecting page data using 9 workers ...
+  Generating static pages using 9 workers (0/17) ...
+  Generating static pages using 9 workers (4/17) 
+  Generating static pages using 9 workers (8/17) 
+  Generating static pages using 9 workers (12/17) 
+✓ Generating static pages using 9 workers (17/17) in 355ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ƒ /api/auth/login
+├ ƒ /api/auth/logout
+├ ƒ /api/auth/me
+├ ƒ /api/auth/register
+├ ƒ /api/projects
+├ ƒ /api/projects/[id]
+├ ƒ /api/projects/[id]/comments
+├ ƒ /api/projects/[id]/like
+├ ƒ /api/projects/[id]/save
+├ ƒ /api/uploads
+├ ƒ /api/uploads/[filename]
+├ ƒ /api/users/[id]
+├ ƒ /api/users/[id]/follow
+├ ○ /icon.svg
+├ ○ /login
+├   /profile/[id]
+│ └ ◐ /profile/[id]
+├   /projects/[id]
+│ └ ◐ /projects/[id]
+├   /projects/[id]/edit
+│ └ ◐ /projects/[id]/edit
+├ ○ /projects/new
+└ ○ /register
+
+
+○  (Static)             prerendered as static content
+◐  (Partial Prerender)  prerendered as static HTML with dynamic server-streamed content
+ƒ  (Dynamic)            server-rendered on demand
+

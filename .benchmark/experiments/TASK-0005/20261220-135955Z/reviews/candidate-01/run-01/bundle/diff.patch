@@ -1,0 +1,658 @@
+diff --git a/src/app/api/projects/[id]/comments/route.ts b/src/app/api/projects/[id]/comments/route.ts
+index fbbf00b..02e9b72 100644
+--- a/src/app/api/projects/[id]/comments/route.ts
++++ b/src/app/api/projects/[id]/comments/route.ts
+@@ -30,7 +30,7 @@ export async function POST(
+   }
+ 
+   const project = await prisma.craftProject.findUnique({ where: { id } });
+-  if (!project) return NextResponse.json({ error: "Not found" }, { status: 404 });
++  if (!project || (project.status !== "PUBLISHED" && project.authorId !== auth.sub)) return NextResponse.json({ error: "Not found" }, { status: 404 });
+ 
+   const comment = await prisma.comment.create({
+     data: { content, userId: auth.sub, projectId: id },
+diff --git a/src/app/api/projects/[id]/like/route.ts b/src/app/api/projects/[id]/like/route.ts
+index dc24432..91c5ee2 100644
+--- a/src/app/api/projects/[id]/like/route.ts
++++ b/src/app/api/projects/[id]/like/route.ts
+@@ -11,7 +11,7 @@ export async function POST(
+   if (!auth) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+ 
+   const project = await prisma.craftProject.findUnique({ where: { id } });
+-  if (!project) return NextResponse.json({ error: "Not found" }, { status: 404 });
++  if (!project || (project.status !== "PUBLISHED" && project.authorId !== auth.sub)) return NextResponse.json({ error: "Not found" }, { status: 404 });
+ 
+   const existing = await prisma.like.findUnique({
+     where: { userId_projectId: { userId: auth.sub, projectId: id } },
+diff --git a/src/app/api/projects/[id]/route.ts b/src/app/api/projects/[id]/route.ts
+index 9ddf160..ec5784c 100644
+--- a/src/app/api/projects/[id]/route.ts
++++ b/src/app/api/projects/[id]/route.ts
+@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
+ import { Prisma } from "@prisma/client";
+ import { prisma } from "@/lib/prisma";
+ import { getAuthUser } from "@/lib/auth";
+-import { projectSchema, publishedProjectSchema } from "@/lib/validators";
++import { projectSchema, projectStatusSchema, publishedProjectSchema } from "@/lib/validators";
+ 
+ export async function GET(
+   _req: NextRequest,
+@@ -28,7 +28,9 @@ export async function GET(
+     },
+   });
+ 
+-  if (!project) return NextResponse.json({ error: "Not found" }, { status: 404 });
++  if (!project || (project.status !== "PUBLISHED" && project.authorId !== auth?.sub)) {
++    return NextResponse.json({ error: "Not found" }, { status: 404 });
++  }
+ 
+   const data = {
+     ...project,
+@@ -41,6 +43,49 @@ export async function GET(
+   return NextResponse.json({ project: data });
+ }
+ 
++const projectInclude = {
++  author: { select: { id: true, name: true, avatarUrl: true } },
++  materials: true,
++  tools: true,
++  steps: { orderBy: { order: "asc" } },
++  _count: { select: { likes: true, comments: true } },
++} satisfies Prisma.CraftProjectInclude;
++
++async function changeStatus(id: string, authorId: string, current: string, next: "DRAFT" | "PUBLISHED") {
++  if (current !== next && next === "PUBLISHED") {
++    const stored = await prisma.craftProject.findUnique({
++      where: { id },
++      include: { materials: true, tools: true, steps: true },
++    });
++    if (!stored) return NextResponse.json({ error: "Not found" }, { status: 404 });
++    const parsed = publishedProjectSchema.safeParse({
++      title: stored.title,
++      description: stored.description,
++      category: stored.category,
++      mediaUrls: JSON.parse(stored.mediaUrls),
++      estimatedDuration: stored.estimatedDuration,
++      difficulty: stored.difficulty,
++      materials: stored.materials.map(({ name, quantity, unit }) => ({ name, quantity, unit })),
++      tools: stored.tools.map(({ name }) => ({ name })),
++      steps: stored.steps.map(({ order, title, description, imageUrl }) => ({
++        order, title, description, imageUrl: imageUrl ?? undefined,
++      })),
++    });
++    if (!parsed.success) {
++      return NextResponse.json({ error: parsed.error.flatten().fieldErrors }, { status: 400 });
++    }
++  }
++  const result = await prisma.craftProject.updateMany({
++    where: { id, authorId, status: current },
++    data: { status: next },
++  });
++  if (!result.count) {
++    return NextResponse.json({ error: "Project changed or no longer exists" }, { status: 409 });
++  }
++  const project = await prisma.craftProject.findUnique({ where: { id }, include: projectInclude });
++  return NextResponse.json({ project });
++}
++
+ export async function PATCH(
+   req: NextRequest,
+   { params }: { params: Promise<{ id: string }> }
+@@ -62,7 +107,16 @@ export async function PATCH(
+     } catch {
+       return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+     }
+-    const parsed = (project.status === "PUBLISHED" ? publishedProjectSchema : projectSchema).safeParse(body);
++    const statusOnly = projectStatusSchema.safeParse(body);
++    if (statusOnly.success) {
++      return changeStatus(id, auth.sub, project.status, statusOnly.data.status);
++    }
++    const requestedStatus =
++      typeof body === "object" && body !== null && "status" in body ? body.status : project.status;
++    if (requestedStatus !== "DRAFT" && requestedStatus !== "PUBLISHED") {
++      return NextResponse.json({ error: { status: ["Invalid status"] } }, { status: 400 });
++    }
++    const parsed = (requestedStatus === "PUBLISHED" ? publishedProjectSchema : projectSchema).safeParse(body);
+     if (!parsed.success) {
+       return NextResponse.json(
+         { error: parsed.error.flatten().fieldErrors },
+@@ -84,6 +138,7 @@ export async function PATCH(
+           mediaUrls: JSON.stringify(data.mediaUrls),
+           estimatedDuration: data.estimatedDuration,
+           difficulty: data.difficulty,
++          status: requestedStatus,
+           materials: { create: data.materials.map((material) => ({ ...material, unit: material.unit || null })) },
+           tools: { create: data.tools },
+           steps: {
+diff --git a/src/app/api/projects/route.ts b/src/app/api/projects/route.ts
+index 4ce0c6d..65c3c72 100644
+--- a/src/app/api/projects/route.ts
++++ b/src/app/api/projects/route.ts
+@@ -1,7 +1,7 @@
+ import { NextRequest, NextResponse } from "next/server";
+ import { prisma } from "@/lib/prisma";
+ import { getAuthUser } from "@/lib/auth";
+-import { publishedProjectSchema } from "@/lib/validators";
++import { projectSchema, publishedProjectSchema } from "@/lib/validators";
+ 
+ export async function GET(req: NextRequest) {
+   const { searchParams } = new URL(req.url);
+@@ -60,7 +60,8 @@ export async function POST(req: NextRequest) {
+     } catch {
+       return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+     }
+-    const parsed = publishedProjectSchema.safeParse(body);
++    const isDraft = typeof body === "object" && body !== null && "status" in body && body.status === "DRAFT";
++    const parsed = (isDraft ? projectSchema : publishedProjectSchema).safeParse(body);
+     if (!parsed.success) {
+       return NextResponse.json(
+         { error: parsed.error.flatten().fieldErrors },
+@@ -75,7 +76,7 @@ export async function POST(req: NextRequest) {
+         description: data.description,
+         category: data.category,
+         mediaUrls: JSON.stringify(data.mediaUrls),
+-        status: "PUBLISHED",
++        status: isDraft ? "DRAFT" : "PUBLISHED",
+         estimatedDuration: data.estimatedDuration ?? null,
+         difficulty: data.difficulty ?? null,
+         authorId: auth.sub,
+diff --git a/src/app/api/users/[id]/route.ts b/src/app/api/users/[id]/route.ts
+index f9ff227..df5b48a 100644
+--- a/src/app/api/users/[id]/route.ts
++++ b/src/app/api/users/[id]/route.ts
+@@ -28,7 +28,7 @@ export async function GET(
+       },
+       _count: { select: { followers: true, following: true } },
+       projects: {
+-        where: { status: "PUBLISHED" },
++        where: isOwner ? {} : { status: "PUBLISHED" },
+         orderBy: { createdAt: "desc" },
+         include: {
+           _count: { select: { likes: true, comments: true } },
+diff --git a/src/app/profile/[id]/page.tsx b/src/app/profile/[id]/page.tsx
+index 29ca981..ce3ff16 100644
+--- a/src/app/profile/[id]/page.tsx
++++ b/src/app/profile/[id]/page.tsx
+@@ -33,6 +33,7 @@ type Profile = {
+     category: string;
+     difficulty?: string | null;
+     mediaUrls: string;
++    status?: string;
+     createdAt: string;
+     _count: { likes: number; comments: number };
+     likedByMe?: boolean;
+@@ -143,8 +144,9 @@ function ProfilePage() {
+         ) : (
+           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+             {profile.projects.map((p) => (
++              <div key={p.id} className="space-y-1">
++                {p.status === "DRAFT" && <p className="inline-block border border-border bg-surface px-2 py-1 text-xs font-medium">Taslak · yalnızca sen görebilirsin</p>}
+               <ProjectCard
+-                key={p.id}
+                 project={{
+                   ...p,
+                   author: { id: profile.id, name: profile.name, avatarUrl: profile.avatarUrl },
+@@ -153,6 +155,7 @@ function ProfilePage() {
+                 } satisfies ProjectCardData}
+                 onSaveChange={handleSaveChange}
+               />
++              </div>
+             ))}
+           </div>
+         )}
+diff --git a/src/app/projects/[id]/edit/page.tsx b/src/app/projects/[id]/edit/page.tsx
+index 47f1215..6ed5e63 100644
+--- a/src/app/projects/[id]/edit/page.tsx
++++ b/src/app/projects/[id]/edit/page.tsx
+@@ -90,11 +90,12 @@ function EditProjectPage() {
+   if (loadError) return <div role="alert"><p>{loadError}</p><Button className="mt-4" onClick={() => setRetry((value) => value + 1)}>Tekrar Dene</Button></div>;
+   if (!initial) return <p className="text-foreground/60">Yükleniyor...</p>;
+ 
+-  const submit = async (values: ProjectFormValues) => {
++  const isDraft = !requirePublicationFields;
++  const save = async (values: ProjectFormValues, status: "DRAFT" | "PUBLISHED") => {
+     const res = await fetch(`/api/projects/${id}`, {
+       method: "PATCH",
+       headers: { "Content-Type": "application/json" },
+-      body: JSON.stringify(values),
++      body: JSON.stringify({ ...values, status }),
+     }).catch((err) => {
+       console.error(err);
+       throw new Error("Bağlantı kurulamadı. Lütfen tekrar deneyin.");
+@@ -104,10 +105,16 @@ function EditProjectPage() {
+     router.push(`/projects/${id}`);
+   };
+ 
++  const submit = async (values: ProjectFormValues) => {
++    if (isDraft && !confirm("Bu proje yayınlanacak ve herkese görünür olacak. Devam etmek istiyor musunuz?")) return;
++    await save(values, "PUBLISHED");
++  };
++  const saveDraft = (values: ProjectFormValues) => save(values, "DRAFT");
++
+   return (
+     <div className="mx-auto max-w-2xl">
+       <h1 className="mb-4 font-serif text-2xl text-foreground">Projeyi Düzenle</h1>
+-      <ProjectForm initial={initial} onSubmit={submit} submitLabel="Değişiklikleri Kaydet" requirePublicationFields={requirePublicationFields} />
++      <ProjectForm initial={initial} onSubmit={submit} onSaveDraft={isDraft ? saveDraft : undefined} submitLabel={isDraft ? "Yayınla" : "Değişiklikleri Kaydet"} requirePublicationFields={requirePublicationFields} />
+     </div>
+   );
+ }
+diff --git a/src/app/projects/[id]/page.tsx b/src/app/projects/[id]/page.tsx
+index 644a4b9..57f1987 100644
+--- a/src/app/projects/[id]/page.tsx
++++ b/src/app/projects/[id]/page.tsx
+@@ -9,6 +9,7 @@ import { Bookmark, LoaderCircle } from "lucide-react";
+ import { useAuth } from "@/components/AuthProvider";
+ import { Button } from "@/components/ui/Button";
+ import { Card, CardContent, CardHeader } from "@/components/ui/Card";
++import { getUiError } from "@/lib/ui-errors";
+ import { formatDate, getCategoryLabel } from "@/lib/utils";
+ import { Avatar } from "@/components/ui/Avatar";
+ 
+@@ -33,6 +34,7 @@ type Project = {
+   _count: { likes: number; comments: number };
+   likedByMe: boolean;
+   savedByMe: boolean;
++  status: string;
+   createdAt: string;
+ };
+ 
+@@ -174,6 +176,35 @@ function ProjectDetailPage() {
+     }
+   };
+ 
++  const changeStatus = async (status: "DRAFT" | "PUBLISHED") => {
++    const message = status === "DRAFT"
++      ? "Bu proje yayından kaldırılacak ve keşfet ile profilinde görünmeyecek. Devam etmek istiyor musunuz?"
++      : "Bu proje yayınlanacak ve herkese görünür olacak. Devam etmek istiyor musunuz?";
++    if (!confirm(message)) return;
++    setActionLoading(true);
++    setActionError(null);
++    try {
++      const res = await fetch(`/api/projects/${id}`, {
++        method: "PATCH",
++        headers: { "Content-Type": "application/json" },
++        body: JSON.stringify({ status }),
++      });
++      if (!res.ok) {
++        const data = await res.json().catch(() => null);
++        setActionError(status === "PUBLISHED" && res.status === 400
++          ? "Yayınlamak için kapak görseli ve en az bir malzeme ekleyip projeyi düzenle."
++          : getUiError(data?.error, "Proje durumu değiştirilemedi. Lütfen tekrar deneyin."));
++        return;
++      }
++      await load();
++    } catch (err) {
++      console.error(err);
++      setActionError("Proje durumu değiştirilemedi. Lütfen tekrar deneyin.");
++    } finally {
++      setActionLoading(false);
++    }
++  };
++
+   const deleteProject = async () => {
+     if (!confirm("Bu projeyi silmek istiyor musunuz?")) return;
+     setActionLoading(true);
+@@ -223,17 +254,27 @@ function ProjectDetailPage() {
+         <div>
+           <p className="text-xs font-medium uppercase tracking-wider text-foreground/70">{getCategoryLabel(project.category)} · {formatDate(project.createdAt)}</p>
+           <h1 className="mt-3 font-serif text-4xl text-foreground">{project.title}</h1>
++          {project.status !== "PUBLISHED" && <p className="mt-2 inline-block border border-border bg-surface px-2 py-1 text-xs font-medium">Taslak · yalnızca sen görebilirsin</p>}
+           <Link href={`/profile/${project.author.id}`} className="mt-4 inline-flex items-center gap-2 text-sm font-medium hover:underline">
+             <Avatar name={project.author.name} src={project.author.avatarUrl} /> {project.author.name}
+           </Link>
+         </div>
+         {isAuthor && (
+-          <div className="flex gap-2">
++          <div className="flex flex-wrap gap-2">
+             <Link href={`/projects/${id}/edit`}>
+               <Button variant="secondary" size="sm">
+                 Düzenle
+               </Button>
+             </Link>
++            {project.status === "PUBLISHED" ? (
++              <Button variant="secondary" size="sm" disabled={actionLoading} onClick={() => changeStatus("DRAFT")}>
++                Yayından kaldır
++              </Button>
++            ) : (
++              <Button size="sm" disabled={actionLoading} onClick={() => changeStatus("PUBLISHED")}>
++                Yayınla
++              </Button>
++            )}
+             <Button variant="danger" size="sm" disabled={actionLoading} onClick={deleteProject}>
+               Sil
+             </Button>
+diff --git a/src/app/projects/new/page.tsx b/src/app/projects/new/page.tsx
+index 525c5dd..3405d6f 100644
+--- a/src/app/projects/new/page.tsx
++++ b/src/app/projects/new/page.tsx
+@@ -16,11 +16,11 @@ export default function NewProjectPage() {
+ 
+   if (loading || !user) return <p className="text-foreground/60">Yükleniyor...</p>;
+ 
+-  const submit = async (values: ProjectFormValues) => {
++  const create = async (values: ProjectFormValues, status: "DRAFT" | "PUBLISHED") => {
+     const res = await fetch("/api/projects", {
+       method: "POST",
+       headers: { "Content-Type": "application/json" },
+-      body: JSON.stringify(values),
++      body: JSON.stringify({ ...values, status }),
+     }).catch((err) => {
+       console.error(err);
+       throw new Error("Bağlantı kurulamadı. Lütfen tekrar deneyin.");
+@@ -30,10 +30,13 @@ export default function NewProjectPage() {
+     router.push(`/projects/${data.project.id}`);
+   };
+ 
++  const submit = (values: ProjectFormValues) => create(values, "PUBLISHED");
++  const saveDraft = (values: ProjectFormValues) => create(values, "DRAFT");
++
+   return (
+     <div className="mx-auto max-w-2xl">
+       <h1 className="mb-4 font-serif text-3xl text-foreground">Yeni Proje Oluştur</h1>
+-      <ProjectForm onSubmit={submit} submitLabel="Yayınla" />
++      <ProjectForm onSubmit={submit} onSaveDraft={saveDraft} submitLabel="Yayınla" />
+     </div>
+   );
+ }
+\ No newline at end of file
+diff --git a/src/components/project/ProjectCard.tsx b/src/components/project/ProjectCard.tsx
+index 99c3591..db057d0 100644
+--- a/src/components/project/ProjectCard.tsx
++++ b/src/components/project/ProjectCard.tsx
+@@ -20,6 +20,7 @@ export type ProjectCardData = {
+   _count: { likes: number; comments: number };
+   likedByMe?: boolean;
+   savedByMe?: boolean;
++  status?: string;
+   createdAt: string;
+ };
+ 
+diff --git a/src/components/project/ProjectForm.tsx b/src/components/project/ProjectForm.tsx
+index cd3f15b..d3723b3 100644
+--- a/src/components/project/ProjectForm.tsx
++++ b/src/components/project/ProjectForm.tsx
+@@ -181,11 +181,13 @@ export type ProjectFormValues = {
+ export function ProjectForm({
+   initial,
+   onSubmit,
++  onSaveDraft,
+   submitLabel,
+   requirePublicationFields = true,
+ }: {
+   initial?: Partial<ProjectFormValues>;
+   onSubmit: (values: ProjectFormValues) => Promise<void>;
++  onSaveDraft?: (values: ProjectFormValues) => Promise<void>;
+   submitLabel: string;
+   requirePublicationFields?: boolean;
+ }) {
+@@ -302,18 +304,25 @@ export function ProjectForm({
+       : step));
+   };
+ 
++  const [pendingAction, setPendingAction] = useState<"publish" | "draft">("publish");
++
+   const submit = async (e: React.FormEvent) => {
+     e.preventDefault();
++    await save(pendingAction === "draft" && onSaveDraft ? "draft" : "publish");
++  };
++
++  const save = async (action: "publish" | "draft") => {
++    const requireFields = requirePublicationFields && action === "publish";
+     setError(null);
+     if (title.trim().length < 3 || description.trim().length < 10) {
+       setError("Başlık en az 3, açıklama en az 10 karakter olmalı.");
+       return;
+     }
+-    if (requirePublicationFields && mediaUrls.length + pendingImages.length === 0) {
++    if (requireFields && mediaUrls.length + pendingImages.length === 0) {
+       setError("Yayınlamak için en az bir kapak görseli ekle.");
+       return;
+     }
+-    if ((requirePublicationFields && materials.length === 0) ||
++    if ((requireFields && materials.length === 0) ||
+         materials.some((material) => !material.name.trim() || !material.quantity.trim())) {
+       setError("En az bir malzeme ekle; malzeme adını ve miktarını doldur.");
+       return;
+@@ -364,7 +373,7 @@ export function ProjectForm({
+         estimatedDuration: duration,
+         difficulty: difficulty || null,
+       };
+-      await onSubmit(values);
++      await (action === "draft" && onSaveDraft ? onSaveDraft(values) : onSubmit(values));
+     } catch (err) {
+       setError(err instanceof Error ? err.message : "İşlem tamamlanamadı.");
+     } finally {
+@@ -550,10 +559,15 @@ export function ProjectForm({
+ 
+       {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+ 
+-      <div className="flex gap-2">
+-        <Button type="submit" disabled={loading}>
+-          {loading ? "Kaydediliyor..." : submitLabel}
++      <div className="flex flex-wrap gap-2">
++        <Button type="submit" disabled={loading} onClick={() => setPendingAction("publish")}>
++          {loading && pendingAction === "publish" ? "Kaydediliyor..." : submitLabel}
+         </Button>
++        {onSaveDraft && (
++          <Button type="submit" variant="secondary" disabled={loading} onClick={() => setPendingAction("draft")}>
++            {loading && pendingAction === "draft" ? "Taslak kaydediliyor..." : "Taslak olarak kaydet"}
++          </Button>
++        )}
+         <Button type="button" variant="ghost" onClick={() => router.back()}>
+           İptal
+         </Button>
+diff --git a/src/lib/validators.ts b/src/lib/validators.ts
+index 21f6c8b..4363996 100644
+--- a/src/lib/validators.ts
++++ b/src/lib/validators.ts
+@@ -84,7 +84,7 @@ export const projectSchema = z.object({
+   materials: z.array(materialSchema).default([]),
+   tools: z.array(toolSchema).default([]),
+   steps: z.array(stepSchema).default([]),
+-  status: z.literal("PUBLISHED").optional(),
++  status: z.enum(["DRAFT", "PUBLISHED"]).optional(),
+   estimatedDuration: z.number().int().positive().max(2147483647).nullable().optional(),
+   difficulty: difficultySchema.nullable().optional(),
+ }).superRefine((data, ctx) => {
+@@ -102,6 +102,8 @@ export const publishedProjectSchema = projectSchema.superRefine((data, ctx) => {
+   }
+ });
+ 
++export const projectStatusSchema = z.strictObject({ status: z.enum(["DRAFT", "PUBLISHED"]) });
++
+ export type ProjectInput = z.infer<typeof projectSchema>;
+ export type RegisterInput = z.infer<typeof registerSchema>;
+ export type LoginInput = z.infer<typeof loginSchema>;
+\ No newline at end of file
+diff --git a/tests/project-creation.test.mjs b/tests/project-creation.test.mjs
+index 7eedf6c..e433d1a 100644
+--- a/tests/project-creation.test.mjs
++++ b/tests/project-creation.test.mjs
+@@ -91,7 +91,7 @@ test("publishing requires authentication and valid cover, material, and project
+     { estimatedDuration: 0 },
+     { estimatedDuration: 1.5 },
+     { difficulty: "unknown" },
+-    { status: "DRAFT" },
++    { status: "ARCHIVED" },
+     { steps: [{ order: 1, description: "One" }, { order: 1, description: "Two" }] },
+   ];
+   for (const changes of invalid) {
+diff --git a/tests/project-drafts.test.mjs b/tests/project-drafts.test.mjs
+new file mode 100644
+index 0000000..0fca9ed
+--- /dev/null
++++ b/tests/project-drafts.test.mjs
+@@ -0,0 +1,172 @@
++import assert from "node:assert/strict";
++import { spawnSync } from "node:child_process";
++import { mkdtemp, rm } from "node:fs/promises";
++import { registerHooks } from "node:module";
++import { tmpdir } from "node:os";
++import { join } from "node:path";
++import { fileURLToPath } from "node:url";
++import { after, before, test } from "node:test";
++import { PrismaClient } from "@prisma/client";
++
++const root = fileURLToPath(new URL("..", import.meta.url));
++const prismaCli = fileURLToPath(new URL("../node_modules/prisma/build/index.js", import.meta.url));
++const directory = await mkdtemp(join(tmpdir(), "elce-draft-test-"));
++let prisma;
++let auth = null;
++let routes;
++
++globalThis.draftTest = { getAuthUser: async () => auth };
++registerHooks({
++  resolve(specifier, context, nextResolve) {
++    const mocks = {
++      "next/server": "next/server.js",
++      "@/lib/prisma": "data:text/javascript,export const prisma = globalThis.draftTest.prisma",
++      "@/lib/auth": "data:text/javascript,export const getAuthUser = globalThis.draftTest.getAuthUser",
++      "@/lib/validators": new URL("../src/lib/validators.ts", import.meta.url).href,
++      "@/lib/uploads": new URL("../src/lib/uploads.ts", import.meta.url).href,
++    };
++    return nextResolve(mocks[specifier] ?? specifier, context);
++  },
++});
++
++before(async () => {
++  const databaseUrl = `file:${join(directory, "test.db")}`;
++  const migration = spawnSync(process.execPath, [prismaCli, "migrate", "deploy"], {
++    cwd: root,
++    env: { ...process.env, DATABASE_URL: databaseUrl },
++    encoding: "utf8",
++  });
++  assert.equal(migration.status, 0, migration.stderr || migration.stdout);
++  prisma = new PrismaClient({ datasourceUrl: databaseUrl });
++  globalThis.draftTest.prisma = prisma;
++  const collection = await import("../src/app/api/projects/route.ts");
++  const item = await import("../src/app/api/projects/[id]/route.ts");
++  const profile = await import("../src/app/api/users/[id]/route.ts");
++  routes = { list: collection.GET, create: collection.POST, get: item.GET, patch: item.PATCH, profile: profile.GET };
++  await prisma.user.createMany({ data: [
++    { id: "owner", name: "Owner", email: "owner@example.test", password: "hash" },
++    { id: "other", name: "Other", email: "other@example.test", password: "hash" },
++  ] });
++});
++
++after(async () => {
++  await prisma?.$disconnect();
++  await rm(directory, { recursive: true, force: true });
++});
++
++const params = (id) => ({ params: Promise.resolve({ id }) });
++const request = (method, body) => new Request("http://localhost/api/projects", {
++  method,
++  headers: { "Content-Type": "application/json" },
++  body: JSON.stringify(body),
++});
++const draftBody = () => ({
++  status: "DRAFT",
++  title: "Draft project",
++  description: "A project still in progress",
++  category: "pottery",
++  tools: [{ name: "Brush" }],
++  steps: [{ order: 1, description: "First step" }],
++});
++const full = { mediaUrls: ["https://example.test/cover.jpg"], materials: [{ name: "Clay", quantity: "1" }] };
++const patch = (id, body) => routes.patch(request("PATCH", body), params(id));
++const ids = async (response) => (await response.json()).projects.map((p) => p.id);
++const profileIds = async (id) =>
++  (await (await routes.profile(new Request("http://localhost"), params(id))).json()).user.projects.map((p) => p.id);
++const stored = (id) => prisma.craftProject.findUnique({ where: { id }, include: { materials: true, tools: true, steps: true } });
++
++async function createDraft() {
++  auth = { sub: "owner" };
++  const response = await routes.create(request("POST", draftBody()));
++  assert.equal(response.status, 201);
++  return (await response.json()).project;
++}
++
++test("owner creates and edits a draft without publication fields and keeps content", async () => {
++  const created = await createDraft();
++  assert.equal(created.status, "DRAFT");
++  assert.deepEqual(created.materials, []);
++  const edited = await patch(created.id, { ...draftBody(), title: "Renamed draft" });
++  assert.equal(edited.status, 200);
++  const row = await stored(created.id);
++  assert.equal(row.status, "DRAFT");
++  assert.equal(row.title, "Renamed draft");
++  assert.equal(row.tools[0].name, "Brush");
++  assert.equal(row.steps[0].description, "First step");
++  auth = { sub: "owner" };
++  assert.equal((await routes.create(request("POST", { ...draftBody(), title: "x" }))).status, 400);
++});
++
++test("publishing an invalid draft returns 400 and leaves it unchanged; valid draft publishes", async () => {
++  const { id } = await createDraft();
++  const before = await stored(id);
++  for (const body of [{ status: "PUBLISHED" }, { ...draftBody(), status: "PUBLISHED" }]) {
++    const response = await patch(id, body);
++    assert.equal(response.status, 400);
++    assert.ok((await response.json()).error);
++  }
++  assert.deepEqual(await stored(id), before);
++
++  assert.equal((await patch(id, { ...draftBody(), ...full, status: "PUBLISHED" })).status, 200);
++  const row = await stored(id);
++  assert.equal(row.status, "PUBLISHED");
++  assert.equal(row.materials.length, 1);
++
++  const second = await createDraft();
++  await patch(second.id, { ...draftBody(), ...full });
++  assert.equal((await patch(second.id, { status: "PUBLISHED" })).status, 200);
++  assert.equal((await stored(second.id)).status, "PUBLISHED");
++});
++
++test("only the owner can change a project; failures do not mutate it", async () => {
++  const { id } = await createDraft();
++  await patch(id, { ...draftBody(), ...full });
++  const before = await stored(id);
++  auth = null;
++  assert.equal((await patch(id, { status: "PUBLISHED" })).status, 401);
++  assert.equal((await patch(id, { ...draftBody(), title: "Hijack" })).status, 401);
++  assert.equal((await routes.create(request("POST", draftBody()))).status, 401);
++  auth = { sub: "other" };
++  assert.equal((await patch(id, { status: "PUBLISHED" })).status, 403);
++  assert.equal((await patch(id, { status: "DRAFT" })).status, 403);
++  auth = { sub: "owner" };
++  assert.equal((await patch(id, { status: "ARCHIVED" })).status, 400);
++  assert.equal((await patch(id, { ...draftBody(), status: "BOGUS" })).status, 400);
++  assert.deepEqual(await stored(id), before);
++});
++
++test("drafts are hidden from discovery, public profiles and detail but visible to the owner", async () => {
++  const { id } = await createDraft();
++  for (const session of [null, { sub: "other" }]) {
++    auth = session;
++    assert.ok(!(await ids(await routes.list(new Request("http://localhost/api/projects")))).includes(id));
++    assert.ok(!(await profileIds("owner")).includes(id));
++    assert.equal((await routes.get(new Request("http://localhost"), params(id))).status, 404);
++  }
++  auth = { sub: "owner" };
++  assert.ok((await profileIds("owner")).includes(id));
++  assert.equal((await routes.get(new Request("http://localhost"), params(id))).status, 200);
++  assert.ok(!(await ids(await routes.list(new Request("http://localhost/api/projects")))).includes(id));
++});
++
++test("unpublishing keeps content, hides the project and is consistent after reload", async () => {
++  auth = { sub: "owner" };
++  const created = await routes.create(request("POST", { ...draftBody(), ...full, status: "PUBLISHED" }));
++  const { id } = (await created.json()).project;
++  auth = null;
++  assert.ok((await ids(await routes.list(new Request("http://localhost/api/projects")))).includes(id));
++  assert.ok((await profileIds("owner")).includes(id));
++  assert.equal((await routes.get(new Request("http://localhost"), params(id))).status, 200);
++
++  auth = { sub: "owner" };
++  const response = await patch(id, { status: "DRAFT" });
++  assert.equal(response.status, 200);
++  assert.equal((await response.json()).project.status, "DRAFT");
++  const row = await stored(id);
++  assert.equal(row.status, "DRAFT");
++  assert.equal(row.materials.length, 1);
++  auth = null;
++  assert.ok(!(await ids(await routes.list(new Request("http://localhost/api/projects")))).includes(id));
++  assert.ok(!(await profileIds("owner")).includes(id));
++  assert.equal((await routes.get(new Request("http://localhost"), params(id))).status, 404);
++});

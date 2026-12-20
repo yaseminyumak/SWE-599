@@ -1,0 +1,27 @@
+{
+  "candidate_id": "candidate-02",
+  "AC-1": {
+    "status": "pass",
+    "evidence": "POST DRAFT=201 (status=DRAFT), PATCH DRAFT=200."
+  },
+  "AC-2": {
+    "status": "pass",
+    "evidence": "Invalid publish=400 (db=DRAFT), valid publish=200 (status=PUBLISHED)."
+  },
+  "AC-3": {
+    "status": "pass",
+    "evidence": "Unauthenticated PATCH=401, non-owner PATCH=403, owner draft workflow implemented=True."
+  },
+  "AC-4": {
+    "status": "pass",
+    "evidence": "Draft privacy across discovery, direct detail GET, and profile GET verified=True."
+  },
+  "AC-5": {
+    "status": "pass",
+    "evidence": "Owner unpublish PATCH=200 (status=DRAFT), removed from discovery=True."
+  },
+  "AC-6": {
+    "status": "pass",
+    "evidence": "New form has draft/publish actions=True/True, profile shows owner draft=True, mobile390 no overflow=True."
+  }
+}

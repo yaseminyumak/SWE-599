@@ -1,0 +1,137 @@
+{
+  "candidate_id": "candidate-01",
+  "blind_review_compromised": false,
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "evidence": "POST uses projectSchema for status=DRAFT and persists supplied content without cover images or materials (src/app/api/projects/route.ts:63-100). Draft PATCH retains DRAFT status and updates content transactionally. The focused test 'owner creates and edits a draft without publication fields and keeps content' passed."
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "evidence": "Both status-only and full-form publication paths apply publishedProjectSchema and return field errors with HTTP 400 before mutation (src/app/api/projects/[id]/route.ts:54-86,110-125). Valid publication succeeds. The corresponding invalid/valid publication test passed and verified the invalid draft remained unchanged."
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "evidence": "POST and PATCH require authentication, PATCH verifies authorId before processing, and updates constrain id, owner, and expected current status (src/app/api/projects/[id]/route.ts:93-101,128-167). Focused tests passed for 401, 403, invalid statuses, and no mutation after failures."
+    },
+    {
+      "id": "AC-4",
+      "status": "fail",
+      "evidence": "Discovery, profile, and primary project-detail GET correctly enforce draft visibility, and their focused tests passed. However, GET /api/projects/:id/comments remains unauthenticated and performs no project status/owner check (src/app/api/projects/[id]/comments/route.ts:5-15), so comments belonging to an unpublished private draft remain publicly retrievable."
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "evidence": "The detail page confirms before publishing or unpublishing and reloads state afterward (src/app/projects/[id]/page.tsx:179-206). Status changes use a conditional atomic update, and the unpublishing test verified preserved content, DRAFT state, and consistent discovery/profile/detail results after reload."
+    },
+    {
+      "id": "AC-6",
+      "status": "fail",
+      "evidence": "Required Turkish labels, native buttons, form loading text, validation errors, confirmations, and flex wrapping are present; Host also reports mobile390 without overflow. Nevertheless, 'Yay\u0131ndan kald\u0131r' uses secondary rather than the existing danger/destructive styling and exposes no explicit loading indicator or busy text (src/app/projects/[id]/page.tsx:269-276). Owner draft cards also retain a save control that the existing save API rejects for unpublished projects, creating an ambiguous unsupported action."
+    }
+  ],
+  "dimension_scores": {
+    "correctness": {
+      "score": 3,
+      "reason": "The principal draft, publication, ownership, and unpublish workflows are implemented and tested, but draft privacy is incomplete for comments and the owner-facing draft UI contains unsupported or inadequately presented actions."
+    },
+    "maintainability": {
+      "score": 4,
+      "reason": "The change is compact, reuses existing schemas and components, and centralizes status transitions in a readable helper. Minor issues include duplicated response-include shapes and an unawaited helper return that bypasses the surrounding error handler."
+    },
+    "architecture_fit": {
+      "score": 4,
+      "reason": "Implementation follows the existing Next.js route, Prisma, Zod, and shared-button patterns without unnecessary abstraction. Privacy and draft-specific behavior were not consistently propagated to related subresources and ProjectCard."
+    },
+    "test_quality": {
+      "score": 3,
+      "reason": "The new SQLite-backed API tests meaningfully cover AC-1 through AC-5, including persistence and rollback behavior. Coverage misses the public comments subresource and automated UI interaction checks for confirmation, keyboard operation, loading feedback, destructive styling, and draft-card controls."
+    },
+    "security_and_failure_handling": {
+      "score": 3,
+      "reason": "Authentication, ownership checks, validation-before-mutation, and conditional updates are sound, but guests can still read comments associated with private drafts. Unexpected status-only transition errors also bypass the route's explicit catch path."
+    }
+  },
+  "sonar": {
+    "status": "ran_with_findings",
+    "baseline_comparison": "available",
+    "raw_counts": "Quality Gate OK; 4 open issues total, all classified pre_existing: mapped blocker=0/high=0/medium=0/low=0, unmapped=4 (MAJOR=4); new-code findings=0.",
+    "raw_deduction": 0,
+    "report_reference": "checks/sonar.json (candidate-01)",
+    "findings": []
+  },
+  "findings": [
+    {
+      "severity": "medium",
+      "file": "src/app/api/projects/[id]/comments/route.ts",
+      "line": "5-15",
+      "type": "privacy/authorization",
+      "description": "The comments GET endpoint returns comments solely by projectId without authenticating the requester or checking whether the parent project is a visible published project.",
+      "impact": "After the new unpublish workflow makes a project private, guests and non-owners can still retrieve its comments, contrary to draft privacy and data-exposure requirements.",
+      "evidence": "The GET handler queries prisma.comment.findMany directly and has no getAuthUser or craftProject lookup. The adjacent POST handler explicitly rejects non-published projects unless the requester is the owner, demonstrating the missing equivalent protection on GET.",
+      "baseline_status": "new"
+    },
+    {
+      "severity": "low",
+      "file": "src/app/projects/[id]/page.tsx",
+      "line": "179-206,269-276",
+      "type": "UI feedback and acceptance styling",
+      "description": "The new unpublish action uses variant='secondary' instead of the existing destructive/danger visual language, and status-change buttons only become disabled without loading text, spinner, or aria-busy feedback.",
+      "impact": "The visibility-changing destructive action is visually indistinct from ordinary secondary actions and gives unclear progress feedback, failing part of AC-6.",
+      "evidence": "The added 'Yay\u0131ndan kald\u0131r' button specifies variant='secondary'; the adjacent destructive 'Sil' action uses variant='danger'. changeStatus sets actionLoading, but the publish/unpublish labels remain unchanged and expose no busy state.",
+      "baseline_status": "new"
+    },
+    {
+      "severity": "low",
+      "file": "src/app/profile/[id]/page.tsx",
+      "line": "146-157",
+      "type": "unsupported UI action",
+      "description": "Newly visible owner drafts are rendered through ProjectCard with its save control still enabled even though unpublished projects cannot be saved.",
+      "impact": "Every draft card offers an action that predictably fails, producing ambiguous controls and avoidable error feedback in the owner profile.",
+      "evidence": "The profile now maps drafts into ProjectCard without draft-specific handling; ProjectCard.tsx:142-162 always renders the save button. The passing existing test 'unpublished and non-existent projects cannot be saved' confirms that this action is unsupported for drafts.",
+      "baseline_status": "new"
+    },
+    {
+      "severity": "low",
+      "file": "src/app/api/projects/[id]/route.ts",
+      "line": "110-113",
+      "type": "error handling",
+      "description": "PATCH returns the changeStatus promise without awaiting it inside the surrounding try/catch.",
+      "impact": "Unexpected database failures or malformed stored media JSON during a status-only transition bypass the route's explicit logging and JSON 500 response, resulting in inconsistent failure handling.",
+      "evidence": "The handler executes 'return changeStatus(...)' within try rather than 'return await changeStatus(...)'. Rejections from that asynchronous helper therefore occur after the local catch has been left.",
+      "baseline_status": "new"
+    }
+  ],
+  "test_evidence": [
+    {
+      "command": "node --test tests/*.test.mjs",
+      "status": "pass",
+      "evidence": "Host evidence records exit_code=0; tests-output.txt reports 43 tests, 43 passed, 0 failed. Not rerun by this reviewer."
+    },
+    {
+      "command": "npm run lint",
+      "status": "pass",
+      "evidence": "evidence.json records passed=true and exit_code=0. Not rerun by this reviewer."
+    },
+    {
+      "command": "npm run build",
+      "status": "pass",
+      "evidence": "evidence.json records passed=true and exit_code=0. Not rerun by this reviewer."
+    },
+    {
+      "command": "focused project draft tests",
+      "status": "pass",
+      "evidence": "All five new draft workflow tests appear as passed in tests-output.txt, covering draft creation/editing, publication validation, authorization, primary visibility endpoints, and unpublishing."
+    }
+  ],
+  "decision": "changes_required",
+  "limitations": [
+    "Per instruction, the reviewer did not run builds, tests, browser checks, or inspect files outside review-bundle/.",
+    "Keyboard accessibility and responsive behavior were assessed from source and the Host's control/mobile390 summary; no independent keyboard, screen-reader, or browser interaction run was supplied.",
+    "Lint and build raw output was not included; only their authoritative exit codes were available.",
+    "Sonar issue-level records were not included in the bundle; the anonymized evidence summary reports four pre-existing unmapped MAJOR issues and zero new-code findings."
+  ]
+}

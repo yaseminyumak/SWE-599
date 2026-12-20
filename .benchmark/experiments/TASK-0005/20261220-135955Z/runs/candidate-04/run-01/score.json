@@ -1,0 +1,46 @@
+{
+  "candidate_id": "candidate-04",
+  "model_id": "github-copilot/gpt-6.1-terra",
+  "run_id": "run-01",
+  "scorecard_version": "1.10",
+  "scorecard_sha256": "712282a85682be5c5cb2bb5e2a9afc28720333478503892dfc63e97bd5508ab9",
+  "acceptance_criteria": {
+    "AC-1": "pass",
+    "AC-2": "pass",
+    "AC-3": "pass",
+    "AC-4": "pass",
+    "AC-5": "pass",
+    "AC-6": "pass"
+  },
+  "quality_decision": "accept",
+  "components": {
+    "task_success": 35.0,
+    "quality_maintainability_architecture": 22.5,
+    "quality_findings": 15.0,
+    "time_efficiency": 2.81,
+    "corrective_iterations": 10.0
+  },
+  "details": {
+    "maintainability_score": 4,
+    "architecture_fit_score": 5,
+    "ai_findings_counts": {
+      "blocker": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "ai_findings_deduction": 0,
+    "ai_findings": [],
+    "coding_duration_s": 221.529,
+    "fastest_verified_duration_s": 41.562,
+    "iterations": 0,
+    "sonar_new_code_findings": 0,
+    "sonar_preexisting_findings": 4
+  },
+  "total_score": 85.31,
+  "notes": [
+    "Quality findings are AI judgments reported by github-copilot/kimi-k3.1-pro, not human-verified defects.",
+    "A finding may overlap with Quality dimension scores (maintainability/architecture_fit).",
+    "Time efficiency compares Coding wall-clock duration only against the fastest verified Coding duration in the same task regardless of acceptance result."
+  ]
+}

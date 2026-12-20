@@ -1,0 +1,79 @@
+(node:[pid]) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///<workspace>/src/lib/auth.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to <workspace>/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ logout revokes the active token without revoking another session
+✔ logout revokes existing tokens issued without a session ID
+✔ a revocation failure does not clear the session cookie
+✔ the auth module rejects a missing JWT secret
+✔ delete comment API rejects unauthenticated with 401
+✔ delete comment API rejects non-owner with 403
+✔ delete comment API deletes by id for owner
+✔ project detail renders delete control only for comment owner
+✔ project detail deletes comment then reloads, keeping count in sync
+✔ comment author names link to the public profile route by comment user id
+✔ comment content and displayed date rendering remain unchanged
+✔ comment render order remains mapped directly from project.comments
+(node:[pid]) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///<workspace>/src/app/api/projects/route.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to <workspace>/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ publishing requires authentication and valid cover, material, and project details
+✔ published project persists optional details and ordered images and steps
+✔ publishing permits optional fields to be omitted
+✔ editing preserves validation and optional fields without losing existing data
+✔ editing rolls back if ownership changes during the transaction
+✔ failed nested updates roll back the original project and its children
+✔ only the owner can delete a project and its related records
+✔ discovery searches material names and excludes drafts with or without filters
+(node:[pid]) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///<workspace>/src/lib/difficulty.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to <workspace>/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ difficulty values map to Turkish labels and others are omitted
+✔ difficulty filter composes with category and sort, and clearing restores results
+✔ keyword search API keeps returning difficulty and the card links to the detail page
+(node:[pid]) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///<workspace>/src/app/api/projects/route.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to <workspace>/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ authenticated user can create a DRAFT without publication-only fields and edit it without data loss
+✔ drafts are hidden from discovery, non-owner/guest profiles, and direct public detail, but visible to owner
+✔ authorization and invalid state transitions reject without partial mutation
+✔ invalid publication attempt returns 400 and leaves draft unchanged; valid draft can be published and unpublished
+✔ UI components provide accessible Turkish draft/publish/unpublish controls and confirmation warning
+(node:[pid]) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///<workspace>/src/app/api/users/%5Bid%5D/route.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to <workspace>/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ public profile excludes private fields and drafts while showing interests and follow counts
+✔ follow actions reject guests, self-following, and missing accounts
+✔ following and unfollowing are idempotent and update both profile counts
+✔ profile returns empty collections and zero counts, or 404 for a missing user
+✔ biography editing remains restricted to the profile owner
+✔ avatar uploads can only update the owner's profile and must refer to an existing upload
+(node:[pid]) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///<workspace>/src/lib/validators.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to <workspace>/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ registration requires a username even when a name is supplied
+✔ registration requires an email and password
+✔ registration normalizes usernames and preserves supported name fields
+(node:[pid]) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///<workspace>/src/app/api/projects/%5Bid%5D/save/route.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to <workspace>/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ unauthenticated and invalid-session save/unsave requests are rejected with 401
+✔ unpublished and non-existent projects cannot be saved
+✔ saving and unsaving a published project is idempotent and isolated per user
+✔ saved projects are returned only in the owner's private profile and exclude unpublished or deleted projects
+✔ project list and detail endpoints return accurate savedByMe state per user
+✔ card, detail page, and profile page implement accessible save controls and private Kaydedilenler section
+ℹ tests 43
+ℹ suites 0
+ℹ pass 43
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms [redacted]

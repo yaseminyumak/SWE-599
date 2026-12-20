@@ -1,0 +1,22 @@
+{
+  "candidate_id": "candidate-01",
+  "expected_model": "github-copilot/kimi-k3.1-pro",
+  "parent_session_id": "ses_d6c35178affes6qCjhh9qhHJTv",
+  "child_session_id": "ses_d6c34fb5affeX8qaFKSwfQqLxh",
+  "observed_child_models": [
+    "github-copilot/kimi-k3.1-pro"
+  ],
+  "model_verified": true,
+  "children": [
+    {
+      "child_session_id": "ses_d6c34fb5affeX8qaFKSwfQqLxh",
+      "agent": "quality",
+      "directory": "/private/tmp/swe599-TASK-0005-20261220-135955Z/workspaces/review-candidate-01",
+      "observed_models": [
+        "github-copilot/kimi-k3.1-pro"
+      ],
+      "tokens_input": 65299,
+      "tokens_output": 3251
+    }
+  ]
+}

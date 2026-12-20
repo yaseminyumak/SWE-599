@@ -1,0 +1,57 @@
+{
+  "candidate_id": "candidate-03",
+  "model_id": "github-copilot/gpt-5.3-codex",
+  "run_id": "run-01",
+  "scorecard_version": "1.10",
+  "scorecard_sha256": "712282a85682be5c5cb2bb5e2a9afc28720333478503892dfc63e97bd5508ab9",
+  "acceptance_criteria": {
+    "AC-1": "fail",
+    "AC-2": "fail",
+    "AC-3": "fail",
+    "AC-4": "fail",
+    "AC-5": "fail",
+    "AC-6": "fail"
+  },
+  "quality_decision": "changes_required",
+  "components": {
+    "task_success": 0.0,
+    "quality_maintainability_architecture": 0.0,
+    "quality_findings": 0.0,
+    "time_efficiency": 15.0,
+    "corrective_iterations": 7.0
+  },
+  "details": {
+    "maintainability_score": 0,
+    "architecture_fit_score": 0,
+    "ai_findings_counts": {
+      "blocker": 1,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "ai_findings_deduction": 15,
+    "ai_findings": [
+      {
+        "severity": "blocker",
+        "file": "review-bundle/diff.patch",
+        "line": "N/A (empty diff)",
+        "type": "missing_implementation",
+        "description": "The candidate submission contains no implementation or test changes for TASK-0005.",
+        "impact": "The requested draft creation/editing, validated publishing, unpublishing, privacy behavior, and associated UI remain undelivered; all six acceptance criteria fail.",
+        "evidence": "diff.patch has zero lines, review-bundle/files is empty, and evidence.json reports changed_files=[] and commit_count=0. The independent acceptance check reports fail for AC-1 through AC-6.",
+        "baseline_status": "new"
+      }
+    ],
+    "coding_duration_s": 41.562,
+    "fastest_verified_duration_s": 41.562,
+    "iterations": 1,
+    "sonar_new_code_findings": 0,
+    "sonar_preexisting_findings": 4
+  },
+  "total_score": 0.0,
+  "notes": [
+    "Quality findings are AI judgments reported by github-copilot/kimi-k3.1-pro, not human-verified defects.",
+    "A finding may overlap with Quality dimension scores (maintainability/architecture_fit).",
+    "Time efficiency compares Coding wall-clock duration only against the fastest verified Coding duration in the same task regardless of acceptance result."
+  ]
+}

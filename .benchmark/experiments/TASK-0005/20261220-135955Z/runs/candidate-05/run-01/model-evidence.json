@@ -1,0 +1,24 @@
+{
+  "candidate_id": "candidate-05",
+  "expected_model": "github-copilot/gemini-4-hydrogen",
+  "parent_session_id": "ses_d6c3e91e3ffe4JJfk1WnbE2lyO",
+  "child_session_id": "ses_d6c3e6d34ffem9jmeNL6rUIAJO",
+  "observed_child_models": [
+    "github-copilot/gemini-4-hydrogen"
+  ],
+  "model_verified": true,
+  "children": [
+    {
+      "child_session_id": "ses_d6c3e6d34ffem9jmeNL6rUIAJO",
+      "agent": "coding",
+      "directory": "/private/tmp/swe599-TASK-0005-20261220-135955Z/workspaces/candidate-05",
+      "observed_models": [
+        "github-copilot/gemini-4-hydrogen"
+      ],
+      "tokens_input": 153330,
+      "tokens_output": 24735,
+      "time_created": 1797775266511,
+      "time_updated": 1797775566661
+    }
+  ]
+}
