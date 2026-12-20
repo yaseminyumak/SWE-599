@@ -3,7 +3,7 @@
 
 import { Suspense } from "react";
 import { useEffect, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Bookmark, LoaderCircle } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
@@ -17,6 +17,7 @@ type Project = {
   title: string;
   description: string;
   category: string;
+  status: string;
   mediaUrls: string;
   author: { id: string; name: string; avatarUrl?: string | null; bio?: string | null };
   estimatedDuration: number | null;
@@ -40,6 +41,7 @@ function ProjectDetailPage() {
   const params = useParams<{ id: string }>();
   const id = params.id;
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { user } = useAuth();
   const [project, setProject] = useState<Project | null>(null);
   const [loading, setLoading] = useState(true);
@@ -52,6 +54,7 @@ function ProjectDetailPage() {
   const [actionLoading, setActionLoading] = useState(false);
   const [saveLoading, setSaveLoading] = useState(false);
   const [saveStatus, setSaveStatus] = useState("");
+  const [visibilityStatus, setVisibilityStatus] = useState("");
 
   const load = async () => {
     setLoading(true);
@@ -189,6 +192,28 @@ function ProjectDetailPage() {
     }
   };
 
+  const unpublishProject = async () => {
+    if (!confirm("Proje yayından kaldırılacak ve artık başkaları tarafından görülemeyecek. Devam etmek istiyor musun?")) return;
+    setActionLoading(true);
+    setActionError(null);
+    setVisibilityStatus("");
+    try {
+      const res = await fetch(`/api/projects/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: "DRAFT" }),
+      });
+      if (!res.ok) throw new Error(`Unpublish request failed: ${res.status}`);
+      setProject((current) => current ? { ...current, status: "DRAFT" } : current);
+      setVisibilityStatus("Proje yayından kaldırıldı ve taslak olarak kaydedildi.");
+    } catch (err) {
+      console.error(err);
+      setActionError("Proje yayından kaldırılamadı. Lütfen tekrar deneyin.");
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
   const deleteComment = async (commentId: string) => {
     setActionLoading(true);
     setActionError(null);
@@ -223,23 +248,30 @@ function ProjectDetailPage() {
         <div>
           <p className="text-xs font-medium uppercase tracking-wider text-foreground/70">{getCategoryLabel(project.category)} · {formatDate(project.createdAt)}</p>
           <h1 className="mt-3 font-serif text-4xl text-foreground">{project.title}</h1>
+          {project.status === "DRAFT" && <p className="mt-2 text-sm font-medium">Taslak · Yalnızca sen görebilirsin</p>}
           <Link href={`/profile/${project.author.id}`} className="mt-4 inline-flex items-center gap-2 text-sm font-medium hover:underline">
             <Avatar name={project.author.name} src={project.author.avatarUrl} /> {project.author.name}
           </Link>
         </div>
         {isAuthor && (
-          <div className="flex gap-2">
+          <div className="flex flex-wrap justify-end gap-2">
             <Link href={`/projects/${id}/edit`}>
               <Button variant="secondary" size="sm">
                 Düzenle
               </Button>
             </Link>
+            {project.status === "PUBLISHED" && <Button variant="danger" size="sm" disabled={actionLoading} onClick={unpublishProject}>
+              {actionLoading ? "İşleniyor..." : "Yayından kaldır"}
+            </Button>}
             <Button variant="danger" size="sm" disabled={actionLoading} onClick={deleteProject}>
               Sil
             </Button>
           </div>
         )}
       </div>
+      {isAuthor && (visibilityStatus || searchParams.get("saved") === project.status) && (
+        <p role="status" className="text-sm text-foreground/80">{visibilityStatus || (project.status === "DRAFT" ? "Taslak kaydedildi." : "Proje kaydedildi ve yayınlandı.")}</p>
+      )}
 
       {(project.estimatedDuration !== null || (project.difficulty && difficultyLabels[project.difficulty])) && (
         <div className="flex flex-wrap gap-4 text-sm text-foreground/70">
@@ -329,7 +361,7 @@ function ProjectDetailPage() {
         </CardContent>
       </Card>
 
-      <div className="flex flex-wrap items-center gap-3">
+      {project.status === "PUBLISHED" && <div className="flex flex-wrap items-center gap-3">
         <Button variant={liked ? "secondary" : "primary"} aria-pressed={liked} disabled={actionLoading} onClick={toggleLike} className="min-h-11">
           {liked ? "Beğenmekten vazgeç" : "Beğen"} · {likes}
         </Button>
@@ -350,7 +382,7 @@ function ProjectDetailPage() {
           )}
           <span>{saveLoading ? "Güncelleniyor..." : saved ? "Kaydedildi" : "Kaydet"}</span>
         </Button>
-      </div>
+      </div>}
       <p role="status" className="sr-only">
         {saveLoading ? "Kaydetme durumu güncelleniyor." : saveStatus}
       </p>

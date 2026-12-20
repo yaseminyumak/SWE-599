@@ -28,7 +28,7 @@ export async function GET(
       },
       _count: { select: { followers: true, following: true } },
       projects: {
-        where: { status: "PUBLISHED" },
+        where: isOwner ? { status: { in: ["PUBLISHED", "DRAFT"] } } : { status: "PUBLISHED" },
         orderBy: { createdAt: "desc" },
         include: {
           _count: { select: { likes: true, comments: true } },

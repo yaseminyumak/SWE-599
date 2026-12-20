@@ -28,7 +28,9 @@ export async function GET(
     },
   });
 
-  if (!project) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  if (!project || (project.status !== "PUBLISHED" && project.authorId !== auth?.sub)) {
+    return NextResponse.json({ error: "Not found" }, { status: 404, headers: { "Cache-Control": "private, no-store" } });
+  }
 
   const data = {
     ...project,
@@ -38,7 +40,7 @@ export async function GET(
     savedProjects: undefined,
   };
 
-  return NextResponse.json({ project: data });
+  return NextResponse.json({ project: data }, { headers: { "Cache-Control": "private, no-store" } });
 }
 
 export async function PATCH(
@@ -49,7 +51,7 @@ export async function PATCH(
   const auth = await getAuthUser();
   if (!auth) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const project = await prisma.craftProject.findUnique({ where: { id } });
+  const project = await prisma.craftProject.findUnique({ where: { id }, include: { materials: true, tools: true, steps: true } });
   if (!project) return NextResponse.json({ error: "Not found" }, { status: 404 });
   if (project.authorId !== auth.sub) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
@@ -62,7 +64,34 @@ export async function PATCH(
     } catch {
       return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
     }
-    const parsed = (project.status === "PUBLISHED" ? publishedProjectSchema : projectSchema).safeParse(body);
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return NextResponse.json({ error: "Invalid project" }, { status: 400 });
+    }
+    const changes = body as Record<string, unknown>;
+    if (changes.status !== undefined && changes.status !== "DRAFT" && changes.status !== "PUBLISHED") {
+      return NextResponse.json({ error: { status: ["Invalid status"] } }, { status: 400 });
+    }
+    if (project.status !== "DRAFT" && project.status !== "PUBLISHED") {
+      return NextResponse.json({ error: "Invalid project state" }, { status: 409 });
+    }
+    if (Object.keys(changes).length === 1 && changes.status === project.status) {
+      return NextResponse.json({ error: "Project is already in this state" }, { status: 409 });
+    }
+    if (Object.keys(changes).length === 1 && changes.status === "DRAFT") {
+      const updated = await prisma.craftProject.update({
+        where: { id, authorId: auth.sub, status: "PUBLISHED", updatedAt: project.updatedAt },
+        data: { status: "DRAFT" },
+      });
+      return NextResponse.json({ project: updated });
+    }
+    const status = changes.status ?? project.status;
+    const parsed = (status === "PUBLISHED" ? publishedProjectSchema : projectSchema).safeParse({
+      ...project,
+      mediaUrls: JSON.parse(project.mediaUrls),
+      steps: project.steps.map((step) => ({ ...step, imageUrl: step.imageUrl ?? "" })),
+      ...changes,
+      status,
+    });
     if (!parsed.success) {
       return NextResponse.json(
         { error: parsed.error.flatten().fieldErrors },
@@ -76,11 +105,12 @@ export async function PATCH(
       await tx.tool.deleteMany({ where: { projectId: id } });
       await tx.step.deleteMany({ where: { projectId: id } });
       return tx.craftProject.update({
-        where: { id, authorId: auth.sub, status: project.status },
+        where: { id, authorId: auth.sub, status: project.status, updatedAt: project.updatedAt },
         data: {
           title: data.title,
           description: data.description,
           category: data.category,
+          status: data.status,
           mediaUrls: JSON.stringify(data.mediaUrls),
           estimatedDuration: data.estimatedDuration,
           difficulty: data.difficulty,

@@ -84,7 +84,7 @@ export const projectSchema = z.object({
   materials: z.array(materialSchema).default([]),
   tools: z.array(toolSchema).default([]),
   steps: z.array(stepSchema).default([]),
-  status: z.literal("PUBLISHED").optional(),
+  status: z.enum(["DRAFT", "PUBLISHED"]).optional(),
   estimatedDuration: z.number().int().positive().max(2147483647).nullable().optional(),
   difficulty: difficultySchema.nullable().optional(),
 }).superRefine((data, ctx) => {

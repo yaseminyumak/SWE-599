@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useAuth } from "@/components/AuthProvider";
-import { ProjectForm, ProjectFormValues } from "@/components/project/ProjectForm";
+import { ProjectForm, ProjectFormValues, ProjectStatus } from "@/components/project/ProjectForm";
 import { getUiError } from "@/lib/ui-errors";
 import { Button } from "@/components/ui/Button";
 
@@ -16,7 +16,7 @@ function EditProjectPage() {
   const { user, loading: authLoading } = useAuth();
   const [initial, setInitial] = useState<Partial<ProjectFormValues> | null>(null);
   const [loading, setLoading] = useState(true);
-  const [requirePublicationFields, setRequirePublicationFields] = useState(true);
+  const [status, setStatus] = useState<ProjectStatus>("PUBLISHED");
   const [loadError, setLoadError] = useState<string | null>(null);
   const [retry, setRetry] = useState(0);
 
@@ -72,7 +72,7 @@ function EditProjectPage() {
             imageUrl: s.imageUrl ?? "",
           })),
         });
-        setRequirePublicationFields(p.status === "PUBLISHED");
+        setStatus(p.status === "DRAFT" ? "DRAFT" : "PUBLISHED");
       } catch (error) {
         if (!controller.signal.aborted) {
           console.error("Unable to load project for editing", error);
@@ -90,24 +90,24 @@ function EditProjectPage() {
   if (loadError) return <div role="alert"><p>{loadError}</p><Button className="mt-4" onClick={() => setRetry((value) => value + 1)}>Tekrar Dene</Button></div>;
   if (!initial) return <p className="text-foreground/60">Yükleniyor...</p>;
 
-  const submit = async (values: ProjectFormValues) => {
+  const submit = async (values: ProjectFormValues, nextStatus: ProjectStatus) => {
     const res = await fetch(`/api/projects/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(values),
+      body: JSON.stringify({ ...values, status: nextStatus }),
     }).catch((err) => {
       console.error(err);
       throw new Error("Bağlantı kurulamadı. Lütfen tekrar deneyin.");
     });
     const data = await res.json();
     if (!res.ok) throw new Error(getUiError(data.error, "Proje güncellenemedi. Lütfen tekrar deneyin."));
-    router.push(`/projects/${id}`);
+    router.push(`/projects/${id}?saved=${nextStatus}`);
   };
 
   return (
     <div className="mx-auto max-w-2xl">
       <h1 className="mb-4 font-serif text-2xl text-foreground">Projeyi Düzenle</h1>
-      <ProjectForm initial={initial} onSubmit={submit} submitLabel="Değişiklikleri Kaydet" requirePublicationFields={requirePublicationFields} />
+      <ProjectForm initial={initial} onSubmit={submit} status={status} />
     </div>
   );
 }

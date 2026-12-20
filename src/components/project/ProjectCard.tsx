@@ -20,6 +20,7 @@ export type ProjectCardData = {
   _count: { likes: number; comments: number };
   likedByMe?: boolean;
   savedByMe?: boolean;
+  status?: string;
   createdAt: string;
 };
 
@@ -122,6 +123,7 @@ export function ProjectCard({
         <div className="flex items-start justify-between gap-3 text-xs text-foreground/70">
           <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
             <span>{getCategoryLabel(project.category)}</span>
+            {project.status === "DRAFT" && <span className="rounded-full border border-border bg-blush/60 px-2 py-0.5 font-medium">Taslak</span>}
             {difficultyLabel && <span className="rounded-full border border-border bg-blush/60 px-2 py-0.5 font-medium" data-testid="difficulty-label">{difficultyLabel}</span>}
           </span>
           <span className="shrink-0">{formatDate(project.createdAt)}</span>
@@ -138,7 +140,7 @@ export function ProjectCard({
           <div className="flex shrink-0 items-center gap-2 text-foreground/75">
             <span className="flex items-center gap-1" aria-label={`${project._count.likes} beğeni`}><Heart size={15} aria-hidden="true" />{project._count.likes}</span>
             <span className="flex items-center gap-1" aria-label={`${project._count.comments} yorum`}><MessageCircle size={15} aria-hidden="true" />{project._count.comments}</span>
-            <button
+            {project.status !== "DRAFT" && <button
               type="button"
               onClick={() => void toggleSave()}
               disabled={authLoading || saving}
@@ -158,7 +160,7 @@ export function ProjectCard({
               ) : (
                 <Bookmark size={16} className={saved ? "fill-current" : undefined} aria-hidden="true" />
               )}
-            </button>
+            </button>}
           </div>
         </div>
         <p role="status" className="sr-only">

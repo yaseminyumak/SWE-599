@@ -11,7 +11,7 @@ export async function POST(
   if (!auth) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const project = await prisma.craftProject.findUnique({ where: { id } });
-  if (!project) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  if (!project || project.status !== "PUBLISHED") return NextResponse.json({ error: "Not found" }, { status: 404 });
 
   const existing = await prisma.like.findUnique({
     where: { userId_projectId: { userId: auth.sub, projectId: id } },

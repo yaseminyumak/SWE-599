@@ -178,16 +178,16 @@ export type ProjectFormValues = {
   difficulty: Difficulty | null;
 };
 
+export type ProjectStatus = "DRAFT" | "PUBLISHED";
+
 export function ProjectForm({
   initial,
   onSubmit,
-  submitLabel,
-  requirePublicationFields = true,
+  status,
 }: {
   initial?: Partial<ProjectFormValues>;
-  onSubmit: (values: ProjectFormValues) => Promise<void>;
-  submitLabel: string;
-  requirePublicationFields?: boolean;
+  onSubmit: (values: ProjectFormValues, status: ProjectStatus) => Promise<void>;
+  status: ProjectStatus | "NEW";
 }) {
   const router = useRouter();
   const [title, setTitle] = useState(initial?.title ?? "");
@@ -304,6 +304,9 @@ export function ProjectForm({
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const submitter = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
+    const targetStatus: ProjectStatus = submitter?.value === "DRAFT" ? "DRAFT" : "PUBLISHED";
+    const requirePublicationFields = targetStatus === "PUBLISHED";
     setError(null);
     if (title.trim().length < 3 || description.trim().length < 10) {
       setError("Başlık en az 3, açıklama en az 10 karakter olmalı.");
@@ -331,6 +334,8 @@ export function ProjectForm({
       setError("Tahmini süre pozitif tam dakika olmalı.");
       return;
     }
+    if (targetStatus === "PUBLISHED" && status !== "PUBLISHED" &&
+        !confirm("Projen yayınlandığında herkes tarafından görülebilecek. Yayınlamak istiyor musun?")) return;
     setLoading(true);
     const savedMediaUrls = [...mediaUrls];
     try {
@@ -364,7 +369,7 @@ export function ProjectForm({
         estimatedDuration: duration,
         difficulty: difficulty || null,
       };
-      await onSubmit(values);
+      await onSubmit(values, targetStatus);
     } catch (err) {
       setError(err instanceof Error ? err.message : "İşlem tamamlanamadı.");
     } finally {
@@ -550,9 +555,12 @@ export function ProjectForm({
 
       {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
 
-      <div className="flex gap-2">
-        <Button type="submit" disabled={loading}>
-          {loading ? "Kaydediliyor..." : submitLabel}
+      <div className="flex flex-wrap gap-2">
+        {status !== "PUBLISHED" && <Button type="submit" name="status" value="DRAFT" variant="secondary" disabled={loading}>
+          {loading ? "Kaydediliyor..." : "Taslak olarak kaydet"}
+        </Button>}
+        <Button type="submit" name="status" value="PUBLISHED" disabled={loading}>
+          {loading ? "Kaydediliyor..." : status === "PUBLISHED" ? "Değişiklikleri Kaydet" : "Yayınla"}
         </Button>
         <Button type="button" variant="ghost" onClick={() => router.back()}>
           İptal

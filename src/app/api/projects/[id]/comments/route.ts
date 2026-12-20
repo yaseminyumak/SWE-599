@@ -7,6 +7,11 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
+  const auth = await getAuthUser();
+  const project = await prisma.craftProject.findUnique({ where: { id }, select: { status: true, authorId: true } });
+  if (!project || (project.status !== "PUBLISHED" && project.authorId !== auth?.sub)) {
+    return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
   const comments = await prisma.comment.findMany({
     where: { projectId: id },
     orderBy: { createdAt: "desc" },
@@ -30,7 +35,7 @@ export async function POST(
   }
 
   const project = await prisma.craftProject.findUnique({ where: { id } });
-  if (!project) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  if (!project || (project.status !== "PUBLISHED" && project.authorId !== auth.sub)) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
   const comment = await prisma.comment.create({
     data: { content, userId: auth.sub, projectId: id },

@@ -91,7 +91,7 @@ test("publishing requires authentication and valid cover, material, and project 
     { estimatedDuration: 0 },
     { estimatedDuration: 1.5 },
     { difficulty: "unknown" },
-    { status: "DRAFT" },
+    { status: "INVALID" },
     { steps: [{ order: 1, description: "One" }, { order: 1, description: "Two" }] },
   ];
   for (const changes of invalid) {

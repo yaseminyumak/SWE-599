@@ -37,6 +37,7 @@ type Profile = {
     _count: { likes: number; comments: number };
     likedByMe?: boolean;
     savedByMe?: boolean;
+    status: string;
   }[];
   savedProjects?: ProjectCardData[];
 };
@@ -138,11 +139,11 @@ function ProfilePage() {
       />
       <section aria-labelledby="profile-projects-heading" className="space-y-4">
         <h2 id="profile-projects-heading" className="font-serif text-xl text-foreground">Yayınlanan Projeler</h2>
-        {profile.projects.length === 0 ? (
+        {profile.projects.filter((p) => p.status !== "DRAFT").length === 0 ? (
           <p className="text-foreground/60">Henüz yayınlanmış proje yok.</p>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {profile.projects.map((p) => (
+            {profile.projects.filter((p) => p.status !== "DRAFT").map((p) => (
               <ProjectCard
                 key={p.id}
                 project={{
@@ -157,6 +158,18 @@ function ProfilePage() {
           </div>
         )}
       </section>
+      {isOwner && (
+        <section aria-labelledby="profile-drafts-heading" className="space-y-4 border-t border-border pt-6">
+          <h2 id="profile-drafts-heading" className="font-serif text-xl text-foreground">Taslaklar</h2>
+          {!profile.projects.some((p) => p.status === "DRAFT") ? <p className="text-foreground/60">Henüz taslak proje yok.</p> : (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {profile.projects.filter((p) => p.status === "DRAFT").map((p) => (
+                <ProjectCard key={p.id} project={{ ...p, author: { id: profile.id, name: profile.name, avatarUrl: profile.avatarUrl } }} />
+              ))}
+            </div>
+          )}
+        </section>
+      )}
       {isOwner && (
         <section aria-labelledby="profile-saved-heading" className="space-y-4 border-t border-border pt-6">
           <h2 id="profile-saved-heading" className="font-serif text-xl text-foreground">Kaydedilenler</h2>

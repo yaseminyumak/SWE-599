@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getAuthUser } from "@/lib/auth";
-import { publishedProjectSchema } from "@/lib/validators";
+import { projectSchema, publishedProjectSchema } from "@/lib/validators";
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
@@ -60,7 +60,8 @@ export async function POST(req: NextRequest) {
     } catch {
       return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
     }
-    const parsed = publishedProjectSchema.safeParse(body);
+    const isDraft = body !== null && typeof body === "object" && "status" in body && body.status === "DRAFT";
+    const parsed = (isDraft ? projectSchema : publishedProjectSchema).safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
         { error: parsed.error.flatten().fieldErrors },
@@ -75,7 +76,7 @@ export async function POST(req: NextRequest) {
         description: data.description,
         category: data.category,
         mediaUrls: JSON.stringify(data.mediaUrls),
-        status: "PUBLISHED",
+        status: data.status ?? "PUBLISHED",
         estimatedDuration: data.estimatedDuration ?? null,
         difficulty: data.difficulty ?? null,
         authorId: auth.sub,
