@@ -1,12 +1,12 @@
 # Benchmark Requirements and Protocol
 
-**Document Version:** 1.9<br>
+**Document Version:** 1.10<br>
 **Date:** December 20, 2026<br>
-**Revision:** Clarified the shared Issue as the task approval and scope gate;
-removed the separate approved-manifest requirement; prohibited candidate
-exposure to benchmark evidence from different tasks or historical pilots.<br>
-**Status:** Revised for cross-task workspace isolation. TASK-0001 shared Issue
-and run records are outside this requirements revision's selection scope.
+**Revision:** Reordered and resized the benchmark task set from easier to
+harder; expanded TASK-0003 to cover difficulty filtering and replaced
+TASK-0004 and TASK-0005 with saved-project and draft publishing workflows.<br>
+**Status:** Task scope revised. TASK-0001 and TASK-0002 retain their existing
+scope and completed run records; revision applies to the remaining task set.
 
 ## 1. Purpose and Scope
 
@@ -119,7 +119,7 @@ PM drafts the detailed task and acceptance criteria during the pilot for user
 approval. The protocol is a plan, not evidence that prerequisites or the pilot
 have passed.
 
-### 2.2 TASK-0001: Open Commenter's Profile
+### 2.2 TASK-0001: Open Commenter's Profile (XS)
 
 On a project detail page, make each comment author's name link to that
 author's existing public profile. Do not change comment content, order, or
@@ -134,7 +134,7 @@ Acceptance criteria:
 
 Related SRS requirements: FR-03 (public user profile), FR-21 (comments).
 
-### 2.3 TASK-0002: Delete Own Comment
+### 2.3 TASK-0002: Delete Own Comment (S)
 
 Allow an authenticated user to delete their own comment from a project detail
 page. Comment moderation and deleting comments owned by other users are out of
@@ -152,56 +152,92 @@ Acceptance criteria:
 Related SRS requirements: FR-21 (comments), FR-26 (comment ownership),
 NFR-06 (authorization).
 
-### 2.4 TASK-0003: Sort Discovery by Most Commented
+### 2.4 TASK-0003: Show Difficulty on Project Cards (M)
 
-Add a "most commented" option to the existing published-project discovery
-sorting. Preserve the existing newest-first default and other sort options.
-
-Acceptance criteria:
-
-- **AC-1:** Selecting "most commented" orders projects by descending comment
-  count; ties are ordered newest first.
-- **AC-2:** The selected order works together with the existing keyword search
-  and category filter.
-- **AC-3:** The default newest-first order and existing sort options continue
-  to work.
-
-Related SRS requirements: FR-16 (category filtering), FR-17 (keyword search),
-FR-18 (discovery sorting).
-
-### 2.5 TASK-0004: Update Profile Craft Interests
-
-Allow an authenticated profile owner to add and remove preferred craft
-categories using the existing category choices. Continue displaying saved
-interests on the profile.
-
-Acceptance criteria:
-
-- **AC-1:** The profile owner can add and remove category interests on their
-  own profile.
-- **AC-2:** Changes persist after reload and are reflected in the profile's
-  displayed interests; the same category cannot be added twice.
-- **AC-3:** Users cannot change another user's interests, and invalid category
-  values are rejected by the server.
-
-Related SRS requirements: FR-03 (public profile), NFR-06 (authorization),
-NFR-08 (input validation).
-
-### 2.6 TASK-0005: Show Difficulty on Project Cards
-
-Show each published project's difficulty on its discovery card when a
-difficulty is available.
+Show each published project's difficulty on its discovery card and add a
+difficulty filter using the existing easy, medium, and hard values. Preserve
+the existing keyword search, category filter, and sorting behavior.
 
 Acceptance criteria:
 
 - **AC-1:** Cards show the Turkish labels "Kolay", "Orta", or "Zor" for
-  `easy`, `medium`, or `hard`, respectively.
-- **AC-2:** Cards omit the difficulty label when difficulty is absent or
-  unsupported.
-- **AC-3:** The card remains navigable to the same project detail page.
+  `easy`, `medium`, or `hard`, respectively, and omit the label when difficulty
+  is absent or unsupported.
+- **AC-2:** Selecting a difficulty shows only matching published projects and
+  works together with the existing keyword search, category filter, and sort.
+- **AC-3:** Clearing the difficulty filter restores the unfiltered results, and
+  cards remain navigable to the same project detail page.
+- **AC-4:** The difficulty label and filter follow the existing page's visual
+  language: use the same card padding, typography, border radius, muted colors,
+  focus states, and responsive layout as adjacent project metadata and filter
+  controls. Labels must be compact, readable, and visually distinct from the
+  project title; the layout must not overflow or shift the card on mobile.
 
-Related SRS requirements: FR-09 (optional project difficulty), FR-18
-(published-project listing).
+Related SRS requirements: FR-09 (optional project difficulty), FR-16 (category
+filtering), FR-17 (keyword search), FR-18 (published-project listing and
+sorting).
+
+### 2.5 TASK-0004: Save and View Saved Projects (M+)
+
+Allow an authenticated user to save or unsave published projects and view their
+saved projects from a private section of their own profile. Other users must
+not be able to view or modify that saved-project list.
+
+Acceptance criteria:
+
+- **AC-1:** An authenticated user can save and unsave a published project; the
+  same user-project pair cannot be saved twice, and repeated requests do not
+  corrupt the persisted state.
+- **AC-2:** The server rejects unauthenticated save requests and prevents a
+  user from creating or deleting another user's saved-project records.
+- **AC-3:** The card and detail page display an accurate saved/unsaved state
+  immediately after a successful action, without losing the project's other
+  interactive state.
+- **AC-4:** The owner sees saved published projects in a private "Kaydedilenler"
+  section of their profile; another user's profile omits this section, and
+  unpublished or deleted projects are not listed.
+- **AC-5:** The save control uses the existing card and detail-page visual
+  language, remains keyboard accessible and touch-friendly, provides visible
+  saved and unsaved states, and presents responsive loading, error, and empty
+  states without layout shift.
+
+Related SRS requirements: FR-03 (public profile), FR-13 (project detail),
+NFR-06 (authorization), NFR-09 (data exposure), NFR-11 (keyboard access),
+NFR-14 (accessible feedback), NFR-15 (touch usability).
+
+### 2.6 TASK-0005: Save Draft, Publish and Unpublish Project (L)
+
+Allow an authenticated project owner to save incomplete projects as drafts,
+publish a valid project, and move a published project back to draft status.
+Drafts must remain private while published projects remain visible in discovery
+and public profiles.
+
+Acceptance criteria:
+
+- **AC-1:** An authenticated user can create a project directly as a draft and
+  later edit that draft. A draft can omit publication-only fields, but its
+  existing content is persisted without loss.
+- **AC-2:** A project can be published only when it satisfies all existing
+  publication requirements. Invalid publication attempts return explicit
+  validation errors and leave the persisted draft unchanged.
+- **AC-3:** Only the owner can save, publish, or unpublish a project.
+  Unauthenticated and non-owner requests are rejected by the server, and
+  invalid state transitions do not partially update the project.
+- **AC-4:** Drafts are visible only to their owner and do not appear in
+  discovery, other users' public profiles, or direct public project responses.
+  Published projects retain the existing discovery and detail behavior.
+- **AC-5:** The owner can move a published project back to draft status and is
+  warned before an action that changes public visibility. The returned state
+  and profile/discovery listings are consistent after reload.
+- **AC-6:** "Taslak olarak kaydet", "Yayınla", and "Yayından kaldır" actions use
+  the existing form and destructive-action visual language, remain keyboard
+  accessible and responsive, and provide clear loading, validation, success,
+  error, and confirmation feedback without ambiguous or duplicate controls.
+
+Related SRS requirements: FR-03 (public profile), FR-09 (project creation),
+FR-10 (project editing), FR-15 (project ownership), FR-18 (published-project
+listing), NFR-06 (authorization), NFR-08 (input validation), NFR-09 (data
+exposure).
 
 ### 2.7 Task Preparation
 
