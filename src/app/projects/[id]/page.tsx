@@ -141,6 +141,21 @@ function ProjectDetailPage() {
     }
   };
 
+  const deleteComment = async (commentId: string) => {
+    setActionLoading(true);
+    setActionError(null);
+    try {
+      const res = await fetch(`/api/projects/${commentId}/comments`, { method: "DELETE" });
+      if (!res.ok) throw new Error(`Delete comment request failed: ${res.status}`);
+      await load();
+    } catch (err) {
+      console.error(err);
+      setActionError("Yorum silinemedi. Lütfen tekrar deneyin.");
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
   if (loading) return <p className="text-foreground/60">Yükleniyor...</p>;
   if (loadError) return <div role="alert"><p>{loadError}</p><Button className="mt-4" onClick={load}>Tekrar Dene</Button></div>;
   if (!project) return <p className="text-foreground/60">Bulunamadı.</p>;
@@ -300,7 +315,14 @@ function ProjectDetailPage() {
               <div key={c.id} className="border-b border-border pb-2">
                 <div className="flex items-center justify-between text-sm">
                   <Link href={`/profile/${c.user.id}`} className="font-medium hover:underline">{c.user.name}</Link>
-                  <span className="text-foreground/60">{formatDate(c.createdAt)}</span>
+                  <div className="flex items-center gap-2">
+                    <span className="text-foreground/60">{formatDate(c.createdAt)}</span>
+                    {user?.id === c.user.id && (
+                      <Button size="sm" variant="secondary" onClick={() => deleteComment(c.id)} disabled={actionLoading}>
+                        Sil
+                      </Button>
+                    )}
+                  </div>
                 </div>
                 <p className="text-sm text-foreground/80">{c.content}</p>
               </div>
