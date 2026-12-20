@@ -1,0 +1,120 @@
+diff --git a/src/app/api/projects/[id]/comments/route.ts b/src/app/api/projects/[id]/comments/route.ts
+index [redacted]
+--- a/src/app/api/projects/[id]/comments/route.ts
++++ b/src/app/api/projects/[id]/comments/route.ts
+@@ -38,4 +38,22 @@ export async function POST(
+   });
+ 
+   return NextResponse.json({ comment }, { status: 201 });
+-}
+\ No newline at end of file
++}
++
++export async function DELETE(
++  _req: NextRequest,
++  { params }: { params: Promise<{ id: string }> }
++) {
++  const { id } = await params;
++  const auth = await getAuthUser();
++  if (!auth) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
++
++  const existing = await prisma.comment.findUnique({ where: { id } });
++  if (!existing) return NextResponse.json({ error: "Not found" }, { status: 404 });
++  if (existing.userId !== auth.sub) {
++    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
++  }
++
++  await prisma.comment.delete({ where: { id } });
++  return NextResponse.json({ ok: true });
++}
+diff --git a/src/app/projects/[id]/page.tsx b/src/app/projects/[id]/page.tsx
+index [redacted]
+--- a/src/app/projects/[id]/page.tsx
++++ b/src/app/projects/[id]/page.tsx
+@@ -141,6 +141,21 @@ function ProjectDetailPage() {
+     }
+   };
+ 
++  const deleteComment = async (commentId: string) => {
++    setActionLoading(true);
++    setActionError(null);
++    try {
++      const res = await fetch(`/api/projects/${commentId}/comments`, { method: "DELETE" });
++      if (!res.ok) throw new Error(`Delete comment request failed: ${res.status}`);
++      await load();
++    } catch (err) {
++      console.error(err);
++      setActionError("Yorum silinemedi. Lütfen tekrar deneyin.");
++    } finally {
++      setActionLoading(false);
++    }
++  };
++
+   if (loading) return <p className="text-foreground/60">Yükleniyor...</p>;
+   if (loadError) return <div role="alert"><p>{loadError}</p><Button className="mt-4" onClick={load}>Tekrar Dene</Button></div>;
+   if (!project) return <p className="text-foreground/60">Bulunamadı.</p>;
+@@ -300,7 +315,14 @@ function ProjectDetailPage() {
+               <div key={c.id} className="border-b border-border pb-2">
+                 <div className="flex items-center justify-between text-sm">
+                   <Link href={`/profile/${c.user.id}`} className="font-medium hover:underline">{c.user.name}</Link>
+-                  <span className="text-foreground/60">{formatDate(c.createdAt)}</span>
++                  <div className="flex items-center gap-2">
++                    <span className="text-foreground/60">{formatDate(c.createdAt)}</span>
++                    {user?.id === c.user.id && (
++                      <Button size="sm" variant="secondary" onClick={() => deleteComment(c.id)} disabled={actionLoading}>
++                        Sil
++                      </Button>
++                    )}
++                  </div>
+                 </div>
+                 <p className="text-sm text-foreground/80">{c.content}</p>
+               </div>
+diff --git a/tests/comment-delete.test.mjs b/tests/comment-delete.test.mjs
+new file mode 100644
+index [redacted]
+--- /dev/null
++++ b/tests/comment-delete.test.mjs
+@@ -0,0 +1,43 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import { readFile } from "node:fs/promises";
++import { resolve } from "node:path";
++
++const apiPath = resolve(process.cwd(), "src/app/api/projects/[id]/comments/route.ts");
++const pagePath = resolve(process.cwd(), "src/app/projects/[id]/page.tsx");
++
++async function readApiSource() {
++  return readFile(apiPath, "utf8");
++}
++
++async function readPageSource() {
++  return readFile(pagePath, "utf8");
++}
++
++test("delete comment API rejects unauthenticated with 401", async () => {
++  const source = await readApiSource();
++  assert.match(source, /if \(!auth\) return NextResponse\.json\(\{ error: "Unauthorized" \}, \{ status: 401 \}\);/);
++});
++
++test("delete comment API rejects non-owner with 403", async () => {
++  const source = await readApiSource();
++  assert.match(source, /if \(existing\.userId !== auth\.sub\) \{\s*return NextResponse\.json\(\{ error: "Forbidden" \}, \{ status: 403 \}\);\s*\}/);
++});
++
++test("delete comment API deletes by id for owner", async () => {
++  const source = await readApiSource();
++  assert.match(source, /await prisma\.comment\.delete\(\{ where: \{ id \} \}\);/);
++});
++
++test("project detail renders delete control only for comment owner", async () => {
++  const source = await readPageSource();
++  assert.match(source, /\{user\?\.id === c\.user\.id && \(/);
++});
++
++test("project detail deletes comment then reloads, keeping count in sync", async () => {
++  const source = await readPageSource();
++  assert.match(source, /const deleteComment = async \(commentId: string\) => \{/);
++  assert.match(source, /fetch\(`\/api\/projects\/\$\{commentId\}\/comments`, \{ method: "DELETE" \}\)/);
++  assert.match(source, /await load\(\);/);
++  assert.match(source, /Yorumlar \(\{project\.comments\.length\}\)/);
++});

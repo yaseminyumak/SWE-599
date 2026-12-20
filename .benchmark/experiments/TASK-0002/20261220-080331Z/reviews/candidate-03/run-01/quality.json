@@ -1,0 +1,95 @@
+{
+  "candidate_id": "candidate-03",
+  "blind_review_compromised": false,
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "evidence": "src/app/projects/[id]/page.tsx lines 320-324 renders the delete button only when user?.id === c.user.id. The user comes from useAuth at line 41, so guests do not satisfy the guard. The supplied test suite and build pass, although the focused UI test is source-based rather than behavioral."
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "evidence": "src/app/api/projects/[id]/comments/route.ts lines 47-57 authenticates before lookup, returns 401 when unauthenticated, returns 404 for a missing comment, compares existing.userId with auth.sub and returns 403 for non-owners, and deletes only the uniquely identified comment for an owner."
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "evidence": "The UI sends DELETE for the selected comment at page.tsx line 148 and awaits load() at line 150 after success. load() refetches the project at lines 51-69, while the displayed count derives from project.comments.length at line 293. The API deletes only the targeted comment ID, leaving other comments untouched."
+    }
+  ],
+  "dimension_scores": {
+    "correctness": {
+      "score": 4,
+      "reason": "The authentication, ownership, targeted deletion, conditional rendering, and post-deletion reload logic satisfy the stated criteria. Missing comments are handled with 404. Confidence is reduced by the absence of meaningful runtime tests for these paths."
+    },
+    "maintainability": {
+      "score": 3,
+      "reason": "The production change is small and readable, but the DELETE route gives an existing path parameter a different resource meaning, and the regex-based tests are tightly coupled to source formatting rather than behavior."
+    },
+    "architecture_fit": {
+      "score": 4,
+      "reason": "The implementation reuses existing authentication, Prisma, UI Button, and project-reload patterns without unnecessary abstraction. The method-dependent interpretation of /api/projects/[id]/comments is a minor API-design inconsistency."
+    },
+    "test_quality": {
+      "score": 2,
+      "reason": "Five focused tests were added and pass, but all merely match source text. They do not invoke the API handler, mock authentication or Prisma, render the component, simulate deletion, or verify actual list/count updates."
+    },
+    "security_and_failure_handling": {
+      "score": 4,
+      "reason": "The server fails closed with authentication and ownership checks before deletion and distinguishes 401, 403, and 404 responses. The UI handles failed requests with an error message, but the required authorization behavior is not exercised by runtime tests."
+    }
+  },
+  "sonar": {
+    "status": "ran_with_findings",
+    "baseline_comparison": "available",
+    "raw_counts": "all_open: blocker=0, high=0, medium=0, low=0, unmapped=3 (MAJOR=3); new_code: blocker=0, high=0, medium=0, low=0, unmapped=0",
+    "raw_deduction": 0,
+    "report_reference": "checks/sonar.json (candidate-03); Quality Gate OK; 46 indexed files",
+    "findings": []
+  },
+  "findings": [
+    {
+      "severity": "medium",
+      "file": "tests/comment-delete.test.mjs",
+      "location": "lines 17-43",
+      "description": "The focused tests assert regular expressions against source text instead of exercising the DELETE handler or rendered UI behavior.",
+      "impact": "They do not establish the required runtime 401/403 responses, successful owner deletion with other comments intact, owner-only rendering, or comment list/count updates. They can produce false confidence and pass despite broken or unreachable behavior.",
+      "evidence": "The unauthenticated assertion can match the identical pre-existing POST guard rather than DELETE. The owner-deletion test only searches for prisma.comment.delete. The reload assertion is not scoped to deleteComment and can match submitComment's await load(). No test invokes a handler, renders a component, or simulates fetch."
+    },
+    {
+      "severity": "low",
+      "file": "src/app/api/projects/[id]/comments/route.ts",
+      "location": "lines 5-40 and 43-57; src/app/projects/[id]/page.tsx line 148",
+      "description": "DELETE reinterprets the existing route's [id] parameter as a comment ID, whereas GET and POST use the same parameter as a project ID.",
+      "impact": "The method-dependent resource semantics make the project-scoped endpoint misleading and increase the risk of incorrect client usage or future maintenance mistakes.",
+      "evidence": "GET filters comments by projectId: id and POST looks up a craftProject by id, while DELETE calls prisma.comment.findUnique({ where: { id } }). The UI accordingly requests /api/projects/${commentId}/comments."
+    }
+  ],
+  "test_evidence": [
+    {
+      "command": "node --test tests/*.test.mjs",
+      "status": "pass",
+      "exit_code": 0,
+      "evidence": "bundle/tests-output.txt reports 29 tests, 29 passed, and 0 failed, including the five comment-delete source-regex tests. Not rerun by this reviewer."
+    },
+    {
+      "command": "npm run lint",
+      "status": "pass",
+      "exit_code": 0,
+      "evidence": "bundle/evidence.json checks.lint reports passed=true and exit_code=0. Not rerun by this reviewer."
+    },
+    {
+      "command": "npm run build",
+      "status": "pass",
+      "exit_code": 0,
+      "evidence": "bundle/evidence.json checks.build reports passed=true and exit_code=0. Not rerun by this reviewer."
+    }
+  ],
+  "decision": "changes_required",
+  "limitations": [
+    "No commands were independently rerun; command outcomes are taken from the supplied deterministic evidence.",
+    "The supplied focused tests do not provide behavioral API or UI execution evidence.",
+    "Sonar raw_deduction=0 is the supplied new-code deduction; the all-open raw deduction is unknown. The three pre-existing unmapped MAJOR issues were supplied only as aggregate counts, without individually reviewable locations or types, and were excluded from new-code findings."
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "candidate_id": "candidate-03",
+  "changed_files": [
+    "src/app/api/projects/[id]/comments/route.ts",
+    "src/app/projects/[id]/page.tsx",
+    "tests/comment-delete.test.mjs"
+  ],
+  "checks": {
+    "lint": {
+      "passed": true,
+      "exit_code": 0
+    },
+    "tests": {
+      "passed": true,
+      "exit_code": 0
+    },
+    "build": {
+      "passed": true,
+      "exit_code": 0
+    }
+  },
+  "independent_acceptance_check": {
+    "candidate_id": "candidate-03",
+    "AC-1": {
+      "status": "pass",
+      "evidence": "Verified in src/app/projects/[id]/page.tsx that delete control is conditionally rendered only when authenticated user ID matches comment owner ID (owner_guard=True, delete_handler=True) and all automated tests + build pass."
+    },
+    "AC-2": {
+      "status": "pass",
+      "evidence": "Verified DELETE handler in ['src/app/api/projects/[id]/comments/route.ts'] checks getAuthUser() (401=True), enforces comment ownership against auth.sub (403=True), deletes only the targeted comment (prisma_delete=True), and focused auth/ownership tests pass."
+    },
+    "AC-3": {
+      "status": "pass",
+      "evidence": "Verified deleteComment calls `await load()` after successful DELETE, reloading project data from /api/projects/${id} so the deleted comment disappears and displayed _count.comments updates while other comments remain unchanged; automated tests and build pass."
+    }
+  },
+  "sonar": {
+    "status": "ran_with_findings",
+    "baseline_comparison": "available",
+    "indexed_files": 46,
+    "quality_gate_status": "OK",
+    "total_open_issues": 3,
+    "new_code_findings_count": 0,
+    "preexisting_findings_count": 3,
+    "all_issues_severity_summary": {
+      "mapped_counts": {
+        "blocker": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0
+      },
+      "unmapped_count": 3,
+      "unmapped_severities": {
+        "MAJOR": 3
+      },
+      "raw_deduction": "unknown"
+    },
+    "new_code_severity_summary": {
+      "mapped_counts": {
+        "blocker": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0
+      },
+      "unmapped_count": 0,
+      "unmapped_severities": {},
+      "raw_deduction": 0
+    },
+    "new_code_findings": [],
+    "preexisting_findings_summary": "3 open issue(s) matched the frozen baseline scan and are classified as pre_existing.",
+    "report_reference": "checks/sonar.json (candidate-03)"
+  }
+}

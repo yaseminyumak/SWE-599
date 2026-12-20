@@ -1,0 +1,340 @@
+{
+  "experiment_id": "20261220-080331Z",
+  "task_id": "TASK-0002",
+  "issue_number": 7,
+  "generated_at": "2026-12-20T08:16:36.476867+00:00",
+  "scorecard_version": "1.10",
+  "quality_evaluator": "github-copilot/kimi-k3.1-pro",
+  "fastest_verified_duration_s": 62.85,
+  "weighted_score_winner": {
+    "candidate_id": "candidate-01",
+    "model_id": "github-copilot/claude-sonnet-5.5",
+    "run_id": "run-01",
+    "total_score": 95.94
+  },
+  "human_selection": {
+    "selected_candidate": "candidate-03",
+    "selected_model": "github-copilot/gpt-5.3-codex",
+    "selected_run_id": "run-01",
+    "matches_weighted_winner": false,
+    "weighted_score_winner": "candidate-01",
+    "ux_ranking_separate_from_scorecard": [
+      "candidate-03",
+      "candidate-05",
+      "candidate-04",
+      "candidate-02",
+      "candidate-01"
+    ],
+    "rationale": "Independent of weighted scoring, owner selected candidate-03 on UX criteria: delete action placement, visual consistency with existing design, alignment, and action clarity (owner UX order: candidate-03 > candidate-05 > candidate-04 > candidate-02 > candidate-01).",
+    "integration_approved": true,
+    "approved_at": "2026-12-20T09:43:38.319869+00:00",
+    "integration_commit": "4dd665f4f0b506e48ea67310dbf99429072e3dc9",
+    "owner_notes": "Independent of the weighted model scores, UX evaluation focused on delete action placement, visual consistency with the existing design, alignment, and action clarity. candidate-03 was judged the strongest candidate (candidate-01's button was too large and inconsistent with the existing color palette). Owner UX ranking: candidate-03 > candidate-05 > candidate-04 > candidate-02 > candidate-01. Accordingly, candidate-03 was selected for integration."
+  },
+  "candidates": [
+    {
+      "candidate_id": "candidate-01",
+      "model_id": "github-copilot/claude-sonnet-5.5",
+      "run_id": "run-01",
+      "scorecard_version": "1.10",
+      "scorecard_sha256": "712282a85682be5c5cb2bb5e2a9afc28720333478503892dfc63e97bd5508ab9",
+      "acceptance_criteria": {
+        "AC-1": "pass",
+        "AC-2": "pass",
+        "AC-3": "pass"
+      },
+      "quality_decision": "accept",
+      "components": {
+        "task_success": 35.0,
+        "quality_maintainability_architecture": 22.5,
+        "quality_findings": 14.0,
+        "time_efficiency": 14.44,
+        "corrective_iterations": 10.0
+      },
+      "details": {
+        "maintainability_score": 4,
+        "architecture_fit_score": 5,
+        "ai_findings_counts": {
+          "blocker": 0,
+          "high": 0,
+          "medium": 0,
+          "low": 1
+        },
+        "ai_findings_deduction": 1,
+        "ai_findings": [
+          {
+            "severity": "low",
+            "file": "tests/comment-delete.test.mjs",
+            "line": "66-72",
+            "type": "test_coverage",
+            "description": "The UI acceptance test asserts regular expressions against page source instead of exercising rendered UI behavior.",
+            "impact": "The test provides limited regression protection: it does not execute the delete click handler, mock or observe the DELETE request, or verify the rendered comment list and count after interaction. It is also brittle to harmless formatting or equivalent implementation changes.",
+            "evidence": "The test uses readFile followed by four assert.match calls; there is no component rendering, user interaction, or runtime state assertion. The file is newly added in diff.patch, so this finding is verified as new.",
+            "baseline_status": "new"
+          }
+        ],
+        "coding_duration_s": 65.3,
+        "fastest_verified_duration_s": 62.85,
+        "iterations": 0,
+        "sonar_new_code_findings": 0,
+        "sonar_preexisting_findings": 3
+      },
+      "total_score": 95.94,
+      "notes": [
+        "Quality findings are AI judgments reported by github-copilot/kimi-k3.1-pro, not human-verified defects.",
+        "A finding may overlap with Quality dimension scores (maintainability/architecture_fit).",
+        "Time efficiency compares Coding wall-clock duration only, excluding independent checks, Sonar, and Quality."
+      ]
+    },
+    {
+      "candidate_id": "candidate-02",
+      "model_id": "github-copilot/claude-opus-5.5",
+      "run_id": "run-01",
+      "scorecard_version": "1.10",
+      "scorecard_sha256": "712282a85682be5c5cb2bb5e2a9afc28720333478503892dfc63e97bd5508ab9",
+      "acceptance_criteria": {
+        "AC-1": "pass",
+        "AC-2": "pass",
+        "AC-3": "pass"
+      },
+      "quality_decision": "changes_required",
+      "components": {
+        "task_success": 35.0,
+        "quality_maintainability_architecture": 22.5,
+        "quality_findings": 12.0,
+        "time_efficiency": 14.34,
+        "corrective_iterations": 10.0
+      },
+      "details": {
+        "maintainability_score": 4,
+        "architecture_fit_score": 5,
+        "ai_findings_counts": {
+          "blocker": 0,
+          "high": 0,
+          "medium": 1,
+          "low": 0
+        },
+        "ai_findings_deduction": 3,
+        "ai_findings": [
+          {
+            "severity": "medium",
+            "file": "tests/comment-delete.test.mjs",
+            "line": "90-96",
+            "type": "test_coverage",
+            "description": "The UI acceptance test only reads page.tsx and checks source regular expressions; it never renders the component or exercises deletion behavior.",
+            "impact": "The explicit focused UI check does not behaviorally verify owner-only rendering or list/count updates. Runtime UI regressions could pass while the expected source patterns remain present.",
+            "evidence": "Lines 91-95 consist exclusively of readFile and assert.match calls. There is no component mount, authenticated-user setup, click event, mocked DELETE response, or DOM/state assertion.",
+            "verified_in_code": true,
+            "baseline_status": "new"
+          }
+        ],
+        "coding_duration_s": 65.725,
+        "fastest_verified_duration_s": 62.85,
+        "iterations": 0,
+        "sonar_new_code_findings": 0,
+        "sonar_preexisting_findings": 3
+      },
+      "total_score": 93.84,
+      "notes": [
+        "Quality findings are AI judgments reported by github-copilot/kimi-k3.1-pro, not human-verified defects.",
+        "A finding may overlap with Quality dimension scores (maintainability/architecture_fit).",
+        "Time efficiency compares Coding wall-clock duration only, excluding independent checks, Sonar, and Quality."
+      ]
+    },
+    {
+      "candidate_id": "candidate-03",
+      "model_id": "github-copilot/gpt-5.3-codex",
+      "run_id": "run-01",
+      "scorecard_version": "1.10",
+      "scorecard_sha256": "712282a85682be5c5cb2bb5e2a9afc28720333478503892dfc63e97bd5508ab9",
+      "acceptance_criteria": {
+        "AC-1": "pass",
+        "AC-2": "pass",
+        "AC-3": "pass"
+      },
+      "quality_decision": "changes_required",
+      "components": {
+        "task_success": 35.0,
+        "quality_maintainability_architecture": 17.5,
+        "quality_findings": 11.0,
+        "time_efficiency": 15.0,
+        "corrective_iterations": 10.0
+      },
+      "details": {
+        "maintainability_score": 3,
+        "architecture_fit_score": 4,
+        "ai_findings_counts": {
+          "blocker": 0,
+          "high": 0,
+          "medium": 1,
+          "low": 1
+        },
+        "ai_findings_deduction": 4,
+        "ai_findings": [
+          {
+            "severity": "medium",
+            "file": "tests/comment-delete.test.mjs",
+            "location": "lines 17-43",
+            "description": "The focused tests assert regular expressions against source text instead of exercising the DELETE handler or rendered UI behavior.",
+            "impact": "They do not establish the required runtime 401/403 responses, successful owner deletion with other comments intact, owner-only rendering, or comment list/count updates. They can produce false confidence and pass despite broken or unreachable behavior.",
+            "evidence": "The unauthenticated assertion can match the identical pre-existing POST guard rather than DELETE. The owner-deletion test only searches for prisma.comment.delete. The reload assertion is not scoped to deleteComment and can match submitComment's await load(). No test invokes a handler, renders a component, or simulates fetch."
+          },
+          {
+            "severity": "low",
+            "file": "src/app/api/projects/[id]/comments/route.ts",
+            "location": "lines 5-40 and 43-57; src/app/projects/[id]/page.tsx line 148",
+            "description": "DELETE reinterprets the existing route's [id] parameter as a comment ID, whereas GET and POST use the same parameter as a project ID.",
+            "impact": "The method-dependent resource semantics make the project-scoped endpoint misleading and increase the risk of incorrect client usage or future maintenance mistakes.",
+            "evidence": "GET filters comments by projectId: id and POST looks up a craftProject by id, while DELETE calls prisma.comment.findUnique({ where: { id } }). The UI accordingly requests /api/projects/${commentId}/comments."
+          }
+        ],
+        "coding_duration_s": 62.85,
+        "fastest_verified_duration_s": 62.85,
+        "iterations": 0,
+        "sonar_new_code_findings": 0,
+        "sonar_preexisting_findings": 3
+      },
+      "total_score": 88.5,
+      "notes": [
+        "Quality findings are AI judgments reported by github-copilot/kimi-k3.1-pro, not human-verified defects.",
+        "A finding may overlap with Quality dimension scores (maintainability/architecture_fit).",
+        "Time efficiency compares Coding wall-clock duration only, excluding independent checks, Sonar, and Quality."
+      ]
+    },
+    {
+      "candidate_id": "candidate-04",
+      "model_id": "github-copilot/gpt-6.1-terra",
+      "run_id": "run-01",
+      "scorecard_version": "1.10",
+      "scorecard_sha256": "712282a85682be5c5cb2bb5e2a9afc28720333478503892dfc63e97bd5508ab9",
+      "acceptance_criteria": {
+        "AC-1": "pass",
+        "AC-2": "pass",
+        "AC-3": "pass"
+      },
+      "quality_decision": "accept",
+      "components": {
+        "task_success": 35.0,
+        "quality_maintainability_architecture": 22.5,
+        "quality_findings": 15.0,
+        "time_efficiency": 6.65,
+        "corrective_iterations": 10.0
+      },
+      "details": {
+        "maintainability_score": 4,
+        "architecture_fit_score": 5,
+        "ai_findings_counts": {
+          "blocker": 0,
+          "high": 0,
+          "medium": 0,
+          "low": 0
+        },
+        "ai_findings_deduction": 0,
+        "ai_findings": [],
+        "coding_duration_s": 141.845,
+        "fastest_verified_duration_s": 62.85,
+        "iterations": 0,
+        "sonar_new_code_findings": 0,
+        "sonar_preexisting_findings": 3
+      },
+      "total_score": 89.15,
+      "notes": [
+        "Quality findings are AI judgments reported by github-copilot/kimi-k3.1-pro, not human-verified defects.",
+        "A finding may overlap with Quality dimension scores (maintainability/architecture_fit).",
+        "Time efficiency compares Coding wall-clock duration only, excluding independent checks, Sonar, and Quality."
+      ]
+    },
+    {
+      "candidate_id": "candidate-05",
+      "model_id": "github-copilot/gemini-4-hydrogen",
+      "run_id": "run-01",
+      "scorecard_version": "1.10",
+      "scorecard_sha256": "712282a85682be5c5cb2bb5e2a9afc28720333478503892dfc63e97bd5508ab9",
+      "acceptance_criteria": {
+        "AC-1": "pass",
+        "AC-2": "pass",
+        "AC-3": "pass"
+      },
+      "quality_decision": "changes_required",
+      "components": {
+        "task_success": 35.0,
+        "quality_maintainability_architecture": 22.5,
+        "quality_findings": 11.0,
+        "time_efficiency": 9.1,
+        "corrective_iterations": 10.0
+      },
+      "details": {
+        "maintainability_score": 4,
+        "architecture_fit_score": 5,
+        "ai_findings_counts": {
+          "blocker": 0,
+          "high": 0,
+          "medium": 1,
+          "low": 1
+        },
+        "ai_findings_deduction": 4,
+        "ai_findings": [
+          {
+            "severity": "medium",
+            "file": "tests/comment-deletion.test.mjs",
+            "location": "lines 169-180",
+            "description": "The focused UI test reads page.tsx and asserts regular expressions against its source; it never renders the component, establishes different authenticated users, clicks a delete control, or observes the resulting list and count.",
+            "impact": "The explicit task-specific UI verification can pass despite broken rendering or interaction behavior, and harmless formatting changes can break the test. The method:\"DELETE\" assertion is not scoped to deleteComment and can also match the existing project-deletion request at page.tsx:164.",
+            "evidence": "The test body consists exclusively of readFile and assert.match calls. No component renderer, DOM query, event dispatch, or mocked DELETE response is exercised."
+          },
+          {
+            "severity": "low",
+            "file": "src/app/projects/[id]/page.tsx",
+            "location": "lines 50, 130-155, and 340",
+            "description": "A single deletingCommentId tracks all comment deletions, while only the button matching that ID is disabled. Starting deletion B while deletion A is pending changes the tracked ID, and either request's finally block can clear the other request's state.",
+            "impact": "Users can issue overlapping or duplicate deletion requests and see buttons re-enabled while a request is still pending. A duplicate request can return 404 and display a misleading deletion failure after the comment was successfully deleted; server-side ownership remains enforced.",
+            "evidence": "With two owned comments A and B, click A and then B. deletingCommentId becomes B, A's completion sets it to null while B remains pending, and B's button becomes enabled again because disabled checks only actionLoading or deletingCommentId === c.id."
+          }
+        ],
+        "coding_duration_s": 103.555,
+        "fastest_verified_duration_s": 62.85,
+        "iterations": 0,
+        "sonar_new_code_findings": 0,
+        "sonar_preexisting_findings": 3
+      },
+      "total_score": 87.6,
+      "notes": [
+        "Quality findings are AI judgments reported by github-copilot/kimi-k3.1-pro, not human-verified defects.",
+        "A finding may overlap with Quality dimension scores (maintainability/architecture_fit).",
+        "Time efficiency compares Coding wall-clock duration only, excluding independent checks, Sonar, and Quality."
+      ]
+    }
+  ],
+  "ranking": [
+    {
+      "rank": 1,
+      "candidate_id": "candidate-01",
+      "model_id": "github-copilot/claude-sonnet-5.5",
+      "total_score": 95.94
+    },
+    {
+      "rank": 2,
+      "candidate_id": "candidate-02",
+      "model_id": "github-copilot/claude-opus-5.5",
+      "total_score": 93.84
+    },
+    {
+      "rank": 3,
+      "candidate_id": "candidate-04",
+      "model_id": "github-copilot/gpt-6.1-terra",
+      "total_score": 89.15
+    },
+    {
+      "rank": 4,
+      "candidate_id": "candidate-03",
+      "model_id": "github-copilot/gpt-5.3-codex",
+      "total_score": 88.5
+    },
+    {
+      "rank": 5,
+      "candidate_id": "candidate-05",
+      "model_id": "github-copilot/gemini-4-hydrogen",
+      "total_score": 87.6
+    }
+  ]
+}

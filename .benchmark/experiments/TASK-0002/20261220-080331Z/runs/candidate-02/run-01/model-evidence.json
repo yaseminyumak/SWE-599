@@ -1,0 +1,24 @@
+{
+  "candidate_id": "candidate-02",
+  "expected_model": "github-copilot/claude-opus-5.5",
+  "parent_session_id": "ses_d6d8433d9ffeGnleKlflvBeLcy",
+  "child_session_id": "ses_d6d841308ffeP9iYRQMoiJwQi2",
+  "observed_child_models": [
+    "github-copilot/claude-opus-5.5"
+  ],
+  "model_verified": true,
+  "children": [
+    {
+      "child_session_id": "ses_d6d841308ffeP9iYRQMoiJwQi2",
+      "agent": "coding",
+      "directory": "/private/tmp/swe599-TASK-0002-20261220-080331Z/workspaces/candidate-02",
+      "observed_models": [
+        "github-copilot/claude-opus-5.5"
+      ],
+      "tokens_input": 18,
+      "tokens_output": 4517,
+      "time_created": 1797753924857,
+      "time_updated": 1797753975357
+    }
+  ]
+}

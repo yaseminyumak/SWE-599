@@ -1,0 +1,54 @@
+{
+  "candidate_id": "candidate-01",
+  "model_id": "github-copilot/claude-sonnet-5.5",
+  "run_id": "run-01",
+  "scorecard_version": "1.10",
+  "scorecard_sha256": "712282a85682be5c5cb2bb5e2a9afc28720333478503892dfc63e97bd5508ab9",
+  "acceptance_criteria": {
+    "AC-1": "pass",
+    "AC-2": "pass",
+    "AC-3": "pass"
+  },
+  "quality_decision": "accept",
+  "components": {
+    "task_success": 35.0,
+    "quality_maintainability_architecture": 22.5,
+    "quality_findings": 14.0,
+    "time_efficiency": 14.44,
+    "corrective_iterations": 10.0
+  },
+  "details": {
+    "maintainability_score": 4,
+    "architecture_fit_score": 5,
+    "ai_findings_counts": {
+      "blocker": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 1
+    },
+    "ai_findings_deduction": 1,
+    "ai_findings": [
+      {
+        "severity": "low",
+        "file": "tests/comment-delete.test.mjs",
+        "line": "66-72",
+        "type": "test_coverage",
+        "description": "The UI acceptance test asserts regular expressions against page source instead of exercising rendered UI behavior.",
+        "impact": "The test provides limited regression protection: it does not execute the delete click handler, mock or observe the DELETE request, or verify the rendered comment list and count after interaction. It is also brittle to harmless formatting or equivalent implementation changes.",
+        "evidence": "The test uses readFile followed by four assert.match calls; there is no component rendering, user interaction, or runtime state assertion. The file is newly added in diff.patch, so this finding is verified as new.",
+        "baseline_status": "new"
+      }
+    ],
+    "coding_duration_s": 65.3,
+    "fastest_verified_duration_s": 62.85,
+    "iterations": 0,
+    "sonar_new_code_findings": 0,
+    "sonar_preexisting_findings": 3
+  },
+  "total_score": 95.94,
+  "notes": [
+    "Quality findings are AI judgments reported by github-copilot/kimi-k3.1-pro, not human-verified defects.",
+    "A finding may overlap with Quality dimension scores (maintainability/architecture_fit).",
+    "Time efficiency compares Coding wall-clock duration only, excluding independent checks, Sonar, and Quality."
+  ]
+}

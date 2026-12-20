@@ -1,0 +1,60 @@
+{
+  "candidate_id": "candidate-03",
+  "model_id": "github-copilot/gpt-5.3-codex",
+  "run_id": "run-01",
+  "scorecard_version": "1.10",
+  "scorecard_sha256": "712282a85682be5c5cb2bb5e2a9afc28720333478503892dfc63e97bd5508ab9",
+  "acceptance_criteria": {
+    "AC-1": "pass",
+    "AC-2": "pass",
+    "AC-3": "pass"
+  },
+  "quality_decision": "changes_required",
+  "components": {
+    "task_success": 35.0,
+    "quality_maintainability_architecture": 17.5,
+    "quality_findings": 11.0,
+    "time_efficiency": 15.0,
+    "corrective_iterations": 10.0
+  },
+  "details": {
+    "maintainability_score": 3,
+    "architecture_fit_score": 4,
+    "ai_findings_counts": {
+      "blocker": 0,
+      "high": 0,
+      "medium": 1,
+      "low": 1
+    },
+    "ai_findings_deduction": 4,
+    "ai_findings": [
+      {
+        "severity": "medium",
+        "file": "tests/comment-delete.test.mjs",
+        "location": "lines 17-43",
+        "description": "The focused tests assert regular expressions against source text instead of exercising the DELETE handler or rendered UI behavior.",
+        "impact": "They do not establish the required runtime 401/403 responses, successful owner deletion with other comments intact, owner-only rendering, or comment list/count updates. They can produce false confidence and pass despite broken or unreachable behavior.",
+        "evidence": "The unauthenticated assertion can match the identical pre-existing POST guard rather than DELETE. The owner-deletion test only searches for prisma.comment.delete. The reload assertion is not scoped to deleteComment and can match submitComment's await load(). No test invokes a handler, renders a component, or simulates fetch."
+      },
+      {
+        "severity": "low",
+        "file": "src/app/api/projects/[id]/comments/route.ts",
+        "location": "lines 5-40 and 43-57; src/app/projects/[id]/page.tsx line 148",
+        "description": "DELETE reinterprets the existing route's [id] parameter as a comment ID, whereas GET and POST use the same parameter as a project ID.",
+        "impact": "The method-dependent resource semantics make the project-scoped endpoint misleading and increase the risk of incorrect client usage or future maintenance mistakes.",
+        "evidence": "GET filters comments by projectId: id and POST looks up a craftProject by id, while DELETE calls prisma.comment.findUnique({ where: { id } }). The UI accordingly requests /api/projects/${commentId}/comments."
+      }
+    ],
+    "coding_duration_s": 62.85,
+    "fastest_verified_duration_s": 62.85,
+    "iterations": 0,
+    "sonar_new_code_findings": 0,
+    "sonar_preexisting_findings": 3
+  },
+  "total_score": 88.5,
+  "notes": [
+    "Quality findings are AI judgments reported by github-copilot/kimi-k3.1-pro, not human-verified defects.",
+    "A finding may overlap with Quality dimension scores (maintainability/architecture_fit).",
+    "Time efficiency compares Coding wall-clock duration only, excluding independent checks, Sonar, and Quality."
+  ]
+}

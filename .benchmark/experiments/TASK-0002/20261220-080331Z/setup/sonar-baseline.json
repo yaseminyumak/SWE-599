@@ -1,0 +1,76 @@
+{
+  "label": "baseline",
+  "project_key": "swe599-TASK-0002-20261220-080331Z-baseline",
+  "commit_sha": "e902c872872908ffa44e4cac97021c4431ff742f",
+  "sonar_config_sha256": "f13f14ee56a392dbbe1a533bc333fbd12e572c0b2e123a93a40da01a0c6c6354",
+  "started_at": "2026-12-20T08:11:05.729357+00:00",
+  "ended_at": "2026-12-20T08:11:24.348775+00:00",
+  "duration_s": 18.619,
+  "scanner_exit_code": 0,
+  "indexed_files": 45,
+  "ce_task_id": "9a952086-1d1c-4ade-98f7-3427d048202e",
+  "ce_status": "SUCCESS",
+  "quality_gate_status": "OK",
+  "sonar_status": "ran_with_findings",
+  "total_open_issues": 3,
+  "issues": [
+    {
+      "key": "c211de32-20ed-4fb7-95ad-5a941bddbd58",
+      "rule": "typescript:S9383",
+      "severity": "MAJOR",
+      "type": "BUG",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "path": "src/app/page.tsx",
+      "line": 49,
+      "message": "Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator."
+    },
+    {
+      "key": "a1864cbd-14d5-418e-8533-68a329306043",
+      "rule": "typescript:S9383",
+      "severity": "MAJOR",
+      "type": "BUG",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "path": "src/app/profile/[id]/page.tsx",
+      "line": 72,
+      "message": "Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator."
+    },
+    {
+      "key": "7caf56bf-d9ee-4e40-ab19-c13b3c640393",
+      "rule": "typescript:S9383",
+      "severity": "MAJOR",
+      "type": "BUG",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "path": "src/app/projects/[id]/page.tsx",
+      "line": 75,
+      "message": "Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator."
+    }
+  ],
+  "severity_summary": {
+    "mapped_counts": {
+      "blocker": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "unmapped_count": 3,
+    "unmapped_severities": {
+      "MAJOR": 3
+    },
+    "raw_deduction": "unknown"
+  }
+}

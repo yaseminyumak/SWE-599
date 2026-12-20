@@ -1,0 +1,303 @@
+diff --git a/src/app/api/projects/[id]/comments/[commentId]/route.ts b/src/app/api/projects/[id]/comments/[commentId]/route.ts
+new file mode 100644
+index [redacted]
+--- /dev/null
++++ b/src/app/api/projects/[id]/comments/[commentId]/route.ts
+@@ -0,0 +1,32 @@
++import { NextRequest, NextResponse } from "next/server";
++import { prisma } from "@/lib/prisma";
++import { getAuthUser } from "@/lib/auth";
++
++export async function DELETE(
++  _req: NextRequest,
++  { params }: { params: Promise<{ id: string; commentId: string }> }
++) {
++  const auth = await getAuthUser();
++  if (!auth) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
++
++  const { id, commentId } = await params;
++  try {
++    const comment = await prisma.comment.findFirst({
++      where: { id: commentId, projectId: id },
++      select: { userId: true },
++    });
++    if (!comment) return NextResponse.json({ error: "Not found" }, { status: 404 });
++    if (comment.userId !== auth.sub) {
++      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
++    }
++
++    const result = await prisma.comment.deleteMany({
++      where: { id: commentId, projectId: id, userId: auth.sub },
++    });
++    if (!result.count) return NextResponse.json({ error: "Not found" }, { status: 404 });
++    return NextResponse.json({ ok: true });
++  } catch (err) {
++    console.error("Unable to delete comment", err);
++    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
++  }
++}
+diff --git a/src/app/projects/[id]/page.tsx b/src/app/projects/[id]/page.tsx
+index [redacted]
+--- a/src/app/projects/[id]/page.tsx
++++ b/src/app/projects/[id]/page.tsx
+@@ -141,6 +141,24 @@ function ProjectDetailPage() {
+     }
+   };
+ 
++  const deleteComment = async (commentId: string) => {
++    setActionLoading(true);
++    setActionError(null);
++    try {
++      const res = await fetch(`/api/projects/${id}/comments/${commentId}`, { method: "DELETE" });
++      if (!res.ok) throw new Error(`Delete comment request failed: ${res.status}`);
++      setProject((current) => current && {
++        ...current,
++        comments: current.comments.filter((item) => item.id !== commentId),
++      });
++    } catch (err) {
++      console.error(err);
++      setActionError("Yorum silinemedi. Lütfen tekrar deneyin.");
++    } finally {
++      setActionLoading(false);
++    }
++  };
++
+   if (loading) return <p className="text-foreground/60">Yükleniyor...</p>;
+   if (loadError) return <div role="alert"><p>{loadError}</p><Button className="mt-4" onClick={load}>Tekrar Dene</Button></div>;
+   if (!project) return <p className="text-foreground/60">Bulunamadı.</p>;
+@@ -303,6 +321,11 @@ function ProjectDetailPage() {
+                   <span className="text-foreground/60">{formatDate(c.createdAt)}</span>
+                 </div>
+                 <p className="text-sm text-foreground/80">{c.content}</p>
++                {user?.id === c.user.id && (
++                  <Button variant="ghost" size="sm" disabled={actionLoading} onClick={() => deleteComment(c.id)}>
++                    Yorumu Sil
++                  </Button>
++                )}
+               </div>
+             ))}
+             {project.comments.length === 0 && (
+diff --git a/tests/comment-deletion-ui.test.mjs b/tests/comment-deletion-ui.test.mjs
+new file mode 100644
+index [redacted]
+--- /dev/null
++++ b/tests/comment-deletion-ui.test.mjs
+@@ -0,0 +1,132 @@
++import assert from "node:assert/strict";
++import { readFileSync } from "node:fs";
++import { registerHooks } from "node:module";
++import { test } from "node:test";
++import ts from "typescript";
++
++// Render the page's actual JSX and exercise its handlers with a small hook harness.
++// This avoids requiring a browser or adding a DOM library to the project.
++const harness = {
++  states: [], index: 0, effects: [], mounted: false, user: null,
++  useState(initial) {
++    const index = this.index++;
++    if (!(index in this.states)) this.states[index] = initial;
++    return [this.states[index], (value) => {
++      this.states[index] = typeof value === "function" ? value(this.states[index]) : value;
++    }];
++  },
++  useEffect(effect) { if (!this.mounted) this.effects.push(effect); },
++};
++globalThis.commentUiTest = harness;
++
++const mock = (source) => `data:text/javascript,${encodeURIComponent(source)}`;
++registerHooks({
++  resolve(specifier, context, nextResolve) {
++    if (context.parentURL && decodeURIComponent(context.parentURL).endsWith("/src/app/projects/[id]/page.tsx")) {
++      const mocks = {
++        react: mock('export const Suspense = "suspense"; export const useState = (...args) => globalThis.commentUiTest.useState(...args); export const useEffect = (...args) => globalThis.commentUiTest.useEffect(...args);'),
++        "next/navigation": mock('export const useParams = () => ({ id: "project" }); export const useRouter = () => ({ push() {} });'),
++        "next/link": mock('export default "a";'),
++        "@/components/AuthProvider": mock('export const useAuth = () => ({ user: globalThis.commentUiTest.user });'),
++        "@/components/ui/Button": mock('export const Button = "button";'),
++        "@/components/ui/Card": mock('export const Card = "section", CardContent = "div", CardHeader = "header";'),
++        "@/components/ui/Avatar": mock('export const Avatar = "avatar";'),
++        "@/lib/utils": mock('export const formatDate = (date) => date; export const getCategoryLabel = (category) => category;'),
++      };
++      if (mocks[specifier]) return nextResolve(mocks[specifier], context);
++    }
++    return nextResolve(specifier, context);
++  },
++  load(url, context, nextLoad) {
++    if (decodeURIComponent(url).endsWith("/src/app/projects/[id]/page.tsx")) {
++      const source = ts.transpileModule(readFileSync(new URL(url), "utf8"), {
++        compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.ESNext },
++      }).outputText;
++      return { format: "module", source, shortCircuit: true };
++    }
++    return nextLoad(url, context);
++  },
++});
++
++const { default: PageWrapper } = await import("../src/app/projects/[id]/page.tsx");
++const Page = PageWrapper().props.children.type;
++const render = () => { harness.index = 0; return Page(); };
++const nodes = (node) => {
++  if (node == null || typeof node === "boolean") return [];
++  if (Array.isArray(node)) return node.flatMap(nodes);
++  if (typeof node !== "object") return [];
++  return [node, ...nodes(node.props?.children)];
++};
++const text = (node) => {
++  if (node == null || typeof node === "boolean") return "";
++  if (Array.isArray(node)) return node.map(text).join("");
++  return typeof node === "object" ? text(node.props?.children) : String(node);
++};
++const comments = [
++  { id: "mine", content: "Mine", createdAt: "today", user: { id: "owner", name: "Owner" } },
++  { id: "theirs", content: "Theirs", createdAt: "today", user: { id: "other", name: "Other" } },
++];
++const project = {
++  id: "project", title: "Project", description: "Test", category: "test", mediaUrls: "[]",
++  author: { id: "other", name: "Other" }, estimatedDuration: null, difficulty: null,
++  materials: [], tools: [], steps: [], comments, _count: { likes: 0, comments: 2 },
++  likedByMe: false, createdAt: "today",
++};
++const deleteButtons = (tree) => nodes(tree).filter((node) => node.type === "button" && text(node) === "Yorumu Sil");
++const heading = (tree) => nodes(tree).find((node) => node.type === "h2" && text(node).startsWith("Yorumlar"));
++
++async function mount(user = null) {
++  Object.assign(harness, { states: [], index: 0, effects: [], mounted: false, user });
++  render();
++  harness.mounted = true;
++  for (const effect of harness.effects) effect();
++  await new Promise((resolve) => setImmediate(resolve));
++  return render();
++}
++
++test("comment controls follow authentication and successful deletion updates the rendered list and count", async (t) => {
++  let resolveDelete;
++  const calls = [];
++  t.mock.method(globalThis, "fetch", async (url, options) => {
++    calls.push({ url, options });
++    if (options?.method === "DELETE") return new Promise((resolve) => { resolveDelete = resolve; });
++    return { ok: true, json: async () => ({ project }) };
++  });
++
++  let tree = await mount();
++  assert.equal(deleteButtons(tree).length, 0);
++  assert.equal(text(heading(tree)), "Yorumlar (2)");
++
++  harness.user = { id: "owner" };
++  tree = render();
++  assert.equal(deleteButtons(tree).length, 1);
++  const pending = deleteButtons(tree)[0].props.onClick();
++  tree = render();
++  assert.equal(deleteButtons(tree)[0].props.disabled, true);
++  assert.equal(text(heading(tree)), "Yorumlar (2)");
++  assert.deepEqual(calls.at(-1), { url: "/api/projects/project/comments/mine", options: { method: "DELETE" } });
++  resolveDelete({ ok: true });
++  await pending;
++  tree = render();
++  assert.equal(text(heading(tree)), "Yorumlar (1)");
++  assert.equal(deleteButtons(tree).length, 0);
++  assert.ok(!text(tree).includes("Mine"));
++  assert.ok(text(tree).includes("Theirs"));
++
++  harness.user = { id: "other" };
++  assert.equal(deleteButtons(render()).length, 1);
++});
++
++test("failed deletion preserves the comments and displays an error", async (t) => {
++  t.mock.method(globalThis, "fetch", async (_url, options) => options?.method === "DELETE"
++    ? { ok: false, status: 403 }
++    : { ok: true, json: async () => ({ project }) });
++  t.mock.method(console, "error", () => {});
++  const initial = await mount({ id: "owner" });
++  await deleteButtons(initial)[0].props.onClick();
++  const tree = render();
++  assert.equal(text(heading(tree)), "Yorumlar (2)");
++  assert.ok(text(tree).includes("Mine"));
++  assert.ok(text(tree).includes("Theirs"));
++  assert.ok(text(tree).includes("Yorum silinemedi"));
++});
+diff --git a/tests/comment-deletion.test.mjs b/tests/comment-deletion.test.mjs
+new file mode 100644
+index [redacted]
+--- /dev/null
++++ b/tests/comment-deletion.test.mjs
+@@ -0,0 +1,80 @@
++import assert from "node:assert/strict";
++import { spawnSync } from "node:child_process";
++import { mkdtemp, rm } from "node:fs/promises";
++import { registerHooks } from "node:module";
++import { tmpdir } from "node:os";
++import { join } from "node:path";
++import { fileURLToPath } from "node:url";
++import { after, before, test } from "node:test";
++import { PrismaClient } from "@prisma/client";
++
++const root = fileURLToPath(new URL("..", import.meta.url));
++const prismaCli = fileURLToPath(new URL("../node_modules/prisma/build/index.js", import.meta.url));
++const directory = await mkdtemp(join(tmpdir(), "elce-comment-test-"));
++let prisma;
++let auth = null;
++let deleteComment;
++
++globalThis.commentTest = { getAuthUser: async () => auth };
++registerHooks({
++  resolve(specifier, context, nextResolve) {
++    const mocks = {
++      "next/server": "next/server.js",
++      "@/lib/prisma": "data:text/javascript,export const prisma = globalThis.commentTest.prisma",
++      "@/lib/auth": "data:text/javascript,export const getAuthUser = globalThis.commentTest.getAuthUser",
++    };
++    return nextResolve(mocks[specifier] ?? specifier, context);
++  },
++});
++
++before(async () => {
++  const databaseUrl = `file:${join(directory, "test.db")}`;
++  const migration = spawnSync(process.execPath, [prismaCli, "migrate", "deploy"], {
++    cwd: root, env: { ...process.env, DATABASE_URL: databaseUrl }, encoding: "utf8",
++  });
++  assert.equal(migration.status, 0, migration.stderr || migration.stdout);
++  prisma = new PrismaClient({ datasourceUrl: databaseUrl });
++  globalThis.commentTest.prisma = prisma;
++  ({ DELETE: deleteComment } = await import("../src/app/api/projects/[id]/comments/[commentId]/route.ts"));
++  await prisma.user.createMany({ data: [
++    { id: "owner", name: "Owner", email: "owner@example.test", password: "hash" },
++    { id: "other", name: "Other", email: "other@example.test", password: "hash" },
++  ] });
++  await prisma.craftProject.createMany({ data: [
++    { id: "project", title: "Project", description: "Test", category: "test", authorId: "other" },
++    { id: "another", title: "Another", description: "Test", category: "test", authorId: "other" },
++  ] });
++  await prisma.comment.createMany({ data: [
++    { id: "mine", projectId: "project", userId: "owner", content: "Mine" },
++    { id: "theirs", projectId: "project", userId: "other", content: "Theirs" },
++    { id: "elsewhere", projectId: "another", userId: "owner", content: "Elsewhere" },
++  ] });
++});
++
++after(async () => {
++  await prisma?.$disconnect();
++  await rm(directory, { recursive: true, force: true });
++});
++
++const remove = (id, commentId) => deleteComment(
++  new Request("http://localhost", { method: "DELETE" }),
++  { params: Promise.resolve({ id, commentId }) },
++);
++
++test("only the comment owner can delete it in its own project", async () => {
++  const before = await prisma.comment.findMany({ orderBy: { id: "asc" } });
++  auth = null;
++  assert.equal((await remove("project", "mine")).status, 401);
++  auth = { sub: "other" }; // Even the project author is not a comment moderator.
++  assert.equal((await remove("project", "mine")).status, 403);
++  auth = { sub: "owner" };
++  assert.equal((await remove("project", "elsewhere")).status, 404);
++  assert.equal((await remove("project", "missing")).status, 404);
++  assert.deepEqual(await prisma.comment.findMany({ orderBy: { id: "asc" } }), before);
++
++  const response = await remove("project", "mine");
++  assert.equal(response.status, 200);
++  assert.deepEqual(await response.json(), { ok: true });
++  assert.deepEqual(await prisma.comment.findMany({ orderBy: { id: "asc" } }), before.filter((c) => c.id !== "mine"));
++  assert.equal((await remove("project", "mine")).status, 404);
++});

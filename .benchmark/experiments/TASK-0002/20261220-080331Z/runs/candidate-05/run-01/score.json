@@ -1,0 +1,60 @@
+{
+  "candidate_id": "candidate-05",
+  "model_id": "github-copilot/gemini-4-hydrogen",
+  "run_id": "run-01",
+  "scorecard_version": "1.10",
+  "scorecard_sha256": "712282a85682be5c5cb2bb5e2a9afc28720333478503892dfc63e97bd5508ab9",
+  "acceptance_criteria": {
+    "AC-1": "pass",
+    "AC-2": "pass",
+    "AC-3": "pass"
+  },
+  "quality_decision": "changes_required",
+  "components": {
+    "task_success": 35.0,
+    "quality_maintainability_architecture": 22.5,
+    "quality_findings": 11.0,
+    "time_efficiency": 9.1,
+    "corrective_iterations": 10.0
+  },
+  "details": {
+    "maintainability_score": 4,
+    "architecture_fit_score": 5,
+    "ai_findings_counts": {
+      "blocker": 0,
+      "high": 0,
+      "medium": 1,
+      "low": 1
+    },
+    "ai_findings_deduction": 4,
+    "ai_findings": [
+      {
+        "severity": "medium",
+        "file": "tests/comment-deletion.test.mjs",
+        "location": "lines 169-180",
+        "description": "The focused UI test reads page.tsx and asserts regular expressions against its source; it never renders the component, establishes different authenticated users, clicks a delete control, or observes the resulting list and count.",
+        "impact": "The explicit task-specific UI verification can pass despite broken rendering or interaction behavior, and harmless formatting changes can break the test. The method:\"DELETE\" assertion is not scoped to deleteComment and can also match the existing project-deletion request at page.tsx:164.",
+        "evidence": "The test body consists exclusively of readFile and assert.match calls. No component renderer, DOM query, event dispatch, or mocked DELETE response is exercised."
+      },
+      {
+        "severity": "low",
+        "file": "src/app/projects/[id]/page.tsx",
+        "location": "lines 50, 130-155, and 340",
+        "description": "A single deletingCommentId tracks all comment deletions, while only the button matching that ID is disabled. Starting deletion B while deletion A is pending changes the tracked ID, and either request's finally block can clear the other request's state.",
+        "impact": "Users can issue overlapping or duplicate deletion requests and see buttons re-enabled while a request is still pending. A duplicate request can return 404 and display a misleading deletion failure after the comment was successfully deleted; server-side ownership remains enforced.",
+        "evidence": "With two owned comments A and B, click A and then B. deletingCommentId becomes B, A's completion sets it to null while B remains pending, and B's button becomes enabled again because disabled checks only actionLoading or deletingCommentId === c.id."
+      }
+    ],
+    "coding_duration_s": 103.555,
+    "fastest_verified_duration_s": 62.85,
+    "iterations": 0,
+    "sonar_new_code_findings": 0,
+    "sonar_preexisting_findings": 3
+  },
+  "total_score": 87.6,
+  "notes": [
+    "Quality findings are AI judgments reported by github-copilot/kimi-k3.1-pro, not human-verified defects.",
+    "A finding may overlap with Quality dimension scores (maintainability/architecture_fit).",
+    "Time efficiency compares Coding wall-clock duration only, excluding independent checks, Sonar, and Quality."
+  ]
+}

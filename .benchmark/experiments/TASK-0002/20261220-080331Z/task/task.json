@@ -1,0 +1,9 @@
+{
+  "task_id": "TASK-0002",
+  "issue_number": 7,
+  "title": "TASK-0002: Delete Own Comment",
+  "clean_base_sha": "e902c872872908ffa44e4cac97021c4431ff742f",
+  "prompt_sha256": "ee878c66ee44e49df3b9bdf5534105c297a13854321379cd6d768c31e1a6e583",
+  "run_limit_seconds": 1800,
+  "max_corrective_rounds": 1
+}
