@@ -1,0 +1,19 @@
+{
+  "candidate_id": "candidate-04",
+  "AC-1": {
+    "status": "pass",
+    "evidence": "Live Playwright check on seeded DB verified easy->'Kolay', medium->'Orta', hard->'Zor', while unsupported ('expert') and null difficulties omit the label."
+  },
+  "AC-2": {
+    "status": "pass",
+    "evidence": "Live Playwright check (select control) verified selecting 'Kolay' returned 2 matching projects, combined with category filter -> 1, combined with keyword search 'seramik' -> 1."
+  },
+  "AC-3": {
+    "status": "pass",
+    "evidence": "Clearing difficulty, category, and search filters restored all 20 published projects; card links remained '/projects/elce-demo-project-ceramics'."
+  },
+  "AC-4": {
+    "status": "pass",
+    "evidence": "Live Playwright check verified consistent filter/card styling, compact difficulty label distinct from title, and zero horizontal overflow on 390x844 mobile viewport (scrollWidth=390, clientWidth=390)."
+  }
+}

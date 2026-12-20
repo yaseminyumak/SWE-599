@@ -1,0 +1,96 @@
+{
+  "candidate_id": "candidate-01",
+  "blind_review_compromised": false,
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "evidence": "src/lib/difficulty.ts maps easy/medium/hard to Kolay/Orta/Zor and returns null for absent, empty, or unsupported values. ProjectCard.tsx conditionally renders that label. Focused tests passed, and the independent live Playwright check verified all three mappings and omission for expert/null."
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "evidence": "src/app/page.tsx applies difficulty filtering before the existing category filter and sort, while keyword search remains server-driven through the existing query effect. The independent live check verified difficulty-only results and composition with category and keyword search; the existing discovery test also confirms drafts remain excluded."
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "evidence": "The 'T\u00fcm zorluklar' control sets difficulty to an empty string, for which filterByDifficulty returns the original collection; the clear-filters action also resets difficulty. ProjectCard retains both /projects/<id> links. The independent live check verified restoration of all 20 published projects and the expected detail link."
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "evidence": "Difficulty controls reuse the category controls' pill, typography, color, spacing, and aria-pressed patterns without suppressing native focus indication. The card label uses compact metadata typography, rounded borders, muted colors, and wrapping with min-w-0. Independent Playwright evidence verified distinct compact labels and no horizontal overflow at 390x844 (scrollWidth=clientWidth=390)."
+    }
+  ],
+  "dimension_scores": {
+    "correctness": {
+      "score": 5,
+      "reason": "The implementation satisfies all four acceptance criteria, handles null/empty/undefined/unsupported difficulty values, preserves existing search/category/sort behavior, and is supported by passing build, lint, unit, and independent live acceptance evidence."
+    },
+    "maintainability": {
+      "score": 5,
+      "reason": "A small shared module centralizes the difficulty options, label mapping, and filtering logic. The page and card changes are concise, readable, and avoid unnecessary duplication or complexity."
+    },
+    "architecture_fit": {
+      "score": 5,
+      "reason": "The change follows the existing client-side discovery flow, ProjectCard data model, category-filter control pattern, and styling conventions without introducing new infrastructure or disproportionate abstractions."
+    },
+    "test_quality": {
+      "score": 3,
+      "reason": "Pure mapping/filtering behavior and composition with category and popular sort are tested, and all 32 tests pass. However, the candidate-added integration test relies on source-text regexes rather than exercising the API, rendered card, filter controls, or navigation, leaving meaningful regression-coverage gaps despite the independent Playwright acceptance checks."
+    },
+    "security_and_failure_handling": {
+      "score": 5,
+      "reason": "No security-sensitive boundary is expanded. Labels come from a fixed allowlist rather than rendering arbitrary difficulty text, filtering is non-mutating in the page's pipeline, and existing fetch abort/error handling and published-project restrictions remain intact."
+    }
+  },
+  "sonar": {
+    "status": "ran_with_findings",
+    "baseline_comparison": "available",
+    "raw_counts": "New code: blocker=0, high=0, medium=0, low=0, unmapped=0. All open issues: blocker=0, high=0, medium=0, low=0, unmapped=4 (MAJOR=4), all classified pre_existing. Quality Gate: OK; indexed_files=48.",
+    "raw_deduction": 0,
+    "report_reference": "checks/sonar.json (candidate-01)",
+    "findings": []
+  },
+  "findings": [
+    {
+      "severity": "low",
+      "file": "tests/project-difficulty.test.mjs",
+      "line": "6-37, especially 31-37",
+      "type": "test_coverage",
+      "description": "The added tests primarily exercise pure helpers, while the test named for keyword-search API and card-link behavior only reads source files and matches regular expressions. It never calls the keyword-search API, verifies that its response contains difficulty, renders card label omission, or interacts with the difficulty-clearing controls.",
+      "impact": "Regressions in API serialization, actual card rendering, UI clearing, or search/filter integration could pass the candidate-added suite. The independent Host Playwright checks establish current behavior but do not provide durable candidate-owned regression coverage.",
+      "evidence": "Lines 31-37 contain only readFile/assert.match checks; lines 20-29 cover category and sort composition but omit keyword search and UI clearing.",
+      "baseline_status": "new"
+    }
+  ],
+  "test_evidence": [
+    {
+      "check": "node --test tests/*.test.mjs",
+      "status": "pass",
+      "evidence": "evidence.json records exit_code=0; tests-output.txt reports 32 tests, 32 passed, 0 failed, including the three new difficulty tests."
+    },
+    {
+      "check": "npm run lint",
+      "status": "pass",
+      "evidence": "evidence.json records passed=true and exit_code=0; no separate raw lint log was supplied."
+    },
+    {
+      "check": "npm run build",
+      "status": "pass",
+      "evidence": "evidence.json records passed=true and exit_code=0; no separate raw build log was supplied."
+    },
+    {
+      "check": "independent_acceptance_check",
+      "status": "pass",
+      "evidence": "Host-supplied live Playwright checks passed AC-1 through AC-4, including label mappings/omission, combined difficulty/category/keyword filtering, clearing and detail navigation, and mobile overflow verification."
+    }
+  ],
+  "decision": "accept",
+  "limitations": [
+    "Per instructions, the reviewer did not run builds or tests and did not inspect anything outside review-bundle; reported command outcomes are Host-supplied evidence.",
+    "Only changed source files were included, so unchanged API/schema internals were not directly inspected; their required behavior is supported by the supplied existing tests and independent live acceptance checks.",
+    "Detailed locations for the four pre-existing Sonar MAJOR issues were not supplied. They were excluded from new-code findings and deductions; the all-issue raw Sonar deduction remains unknown, while the supplied new-code deduction is zero."
+  ]
+}

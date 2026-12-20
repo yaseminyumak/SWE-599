@@ -1,0 +1,99 @@
+{
+  "candidate_id": "candidate-05",
+  "blind_review_compromised": false,
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "evidence": "src/lib/utils.ts:47-56 maps easy/medium/hard to Kolay/Orta/Zor and returns null for absent or unsupported values. ProjectCard.tsx:25,51-55 conditionally renders that label. The mapping tests passed, and the Host-supplied Playwright check verified rendered labels and omission for null/unsupported values."
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "evidence": "page.tsx:54,109-126 wires difficulty selection into discovery filtering; utils.ts:58-67 composes category, difficulty, and popular/recent sorting without changing the fetched published-project set. API route.ts:9,19 also supports difficulty with the existing published/category/keyword constraints. Focused helper and API tests passed, and Playwright verified difficulty combined with category and keyword search."
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "evidence": "The T\u00fcm\u00fc control sets difficulty to an empty string, which utils.ts:66 treats as unfiltered; the clear-all control also resets difficulty alongside category and search. ProjectCard.tsx:36,59 preserves /projects/<id> links. Clearing and link checks passed in the supplied automated evidence, including restoration of all 20 published projects."
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "evidence": "The filter controls reuse the adjacent category controls' pill, border, color, typography, and state classes, with flex wrapping. The card label uses the existing Badge component, compact typography, muted colors, and a wrapping metadata row. The Host-supplied Playwright check verified compact/distinct styling and no horizontal overflow at 390x844 (scrollWidth=clientWidth=390)."
+    }
+  ],
+  "dimension_scores": {
+    "correctness": {
+      "score": 5,
+      "reason": "The implementation satisfies the requested mappings, conditional display, composable filtering, clearing, sorting, published-only behavior, and unchanged detail links. No correctness defect was identified in the new code."
+    },
+    "maintainability": {
+      "score": 5,
+      "reason": "Difficulty constants and label logic are centralized, the discovery helper is small and readable, and the page and card changes are straightforward with limited duplication."
+    },
+    "architecture_fit": {
+      "score": 5,
+      "reason": "The change follows existing client-state filtering, API query construction, shared utility, Badge, and Tailwind styling patterns without introducing unnecessary abstractions or architectural changes."
+    },
+    "test_quality": {
+      "score": 4,
+      "reason": "Coverage includes label edge cases, helper composition, real temporary-database API integration, and independent browser acceptance checks. However, two new UI tests rely on source-code regular expressions rather than behavioral rendering and interaction assertions."
+    },
+    "security_and_failure_handling": {
+      "score": 5,
+      "reason": "Unsupported difficulty values are handled safely, database filtering remains parameterized through Prisma, published-only constraints remain intact, and no new authentication, sensitive-data, or failure-handling exposure was introduced."
+    }
+  },
+  "sonar": {
+    "status": "ran_with_findings",
+    "baseline_comparison": "available",
+    "raw_counts": "All open issues: 4 pre-existing, unmapped MAJOR=4; mapped blocker=0, high=0, medium=0, low=0. New code: 0 findings across all severities. Quality Gate: OK; indexed files: 47.",
+    "raw_deduction": 0,
+    "report_reference": "checks/sonar.json (candidate-05)",
+    "findings": []
+  },
+  "findings": [
+    {
+      "severity": "low",
+      "file": "tests/project-difficulty-discovery.test.mjs",
+      "line": "116-122, 153-160",
+      "type": "test_design",
+      "description": "The ProjectCard and HomePage tests assert source-code patterns instead of exercising rendered output and user interactions, making them brittle to harmless refactoring and capable of missing some UI regressions.",
+      "impact": "Regression protection for actual label rendering and filter behavior is weaker than the test names suggest. Current correctness is mitigated by the independent Playwright acceptance evidence.",
+      "evidence": "Both tests read source files and use assert.match; they do not render the card, click difficulty controls, or assert resulting visible cards.",
+      "baseline_status": "new"
+    }
+  ],
+  "test_evidence": [
+    {
+      "check": "node --test tests/*.test.mjs",
+      "status": "pass",
+      "exit_code": 0,
+      "evidence": "tests-output.txt records 34 tests, 34 passed, and 0 failed, including all five new difficulty-discovery tests."
+    },
+    {
+      "check": "npm run lint",
+      "status": "pass",
+      "exit_code": 0,
+      "evidence": "evidence.json checks.lint reports passed=true and exit_code=0."
+    },
+    {
+      "check": "npm run build",
+      "status": "pass",
+      "exit_code": 0,
+      "evidence": "evidence.json checks.build reports passed=true and exit_code=0."
+    },
+    {
+      "check": "Independent Playwright acceptance check",
+      "status": "pass",
+      "evidence": "evidence.json reports AC-1 through AC-4 passing, including combined filters, filter clearing, project links, and mobile overflow verification."
+    }
+  ],
+  "decision": "accept",
+  "limitations": [
+    "The reviewer did not run builds, tests, or browser checks; all execution results are Host-supplied bundle evidence.",
+    "Raw lint and build logs were not included; their pass results and exit codes come from evidence.json.",
+    "Only summary information was supplied for the four pre-existing Sonar issues, so their individual locations and code relevance could not be reviewed."
+  ]
+}

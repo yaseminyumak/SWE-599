@@ -1,0 +1,106 @@
+{
+  "label": "candidate-05",
+  "project_key": "swe599-TASK-0003-20261220-112506Z-candidate-05-run-01",
+  "commit_sha": "c3d03360c3c8f2b26456b871adb9cf068351ff3e",
+  "sonar_config_sha256": "f13f14ee56a392dbbe1a533bc333fbd12e572c0b2e123a93a40da01a0c6c6354",
+  "started_at": "2026-12-20T11:32:28.834893+00:00",
+  "ended_at": "2026-12-20T11:32:40.659059+00:00",
+  "duration_s": 11.824,
+  "scanner_exit_code": 0,
+  "indexed_files": 47,
+  "ce_task_id": "2e4bac4c-03fd-4edf-913b-7746eb41000c",
+  "ce_status": "SUCCESS",
+  "quality_gate_status": "OK",
+  "sonar_status": "ran_with_findings",
+  "total_open_issues": 4,
+  "issues": [
+    {
+      "key": "6e1aaef7-068d-47a1-be6b-ea40c4082890",
+      "rule": "typescript:S9383",
+      "severity": "MAJOR",
+      "type": "BUG",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "path": "src/app/page.tsx",
+      "line": 50,
+      "message": "Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator."
+    },
+    {
+      "key": "5ea7b333-ae30-424e-939c-8b0a4b0513a7",
+      "rule": "typescript:S9383",
+      "severity": "MAJOR",
+      "type": "BUG",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "path": "src/app/profile/[id]/page.tsx",
+      "line": 72,
+      "message": "Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator."
+    },
+    {
+      "key": "a8492884-6607-4130-9d81-72a426ecae71",
+      "rule": "typescript:S9383",
+      "severity": "MAJOR",
+      "type": "BUG",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "path": "src/app/projects/[id]/page.tsx",
+      "line": 75,
+      "message": "Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator."
+    },
+    {
+      "key": "ec81887a-89f5-46dc-82c8-d92fca254d3f",
+      "rule": "typescript:S9383",
+      "severity": "MAJOR",
+      "type": "BUG",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "path": "src/components/AuthProvider.tsx",
+      "line": 53,
+      "message": "Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator."
+    }
+  ],
+  "baseline_comparison": "available",
+  "new_code_findings_count": 0,
+  "preexisting_findings_count": 4,
+  "new_code_findings": [],
+  "all_issues_severity_summary": {
+    "mapped_counts": {
+      "blocker": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "unmapped_count": 4,
+    "unmapped_severities": {
+      "MAJOR": 4
+    },
+    "raw_deduction": "unknown"
+  },
+  "new_code_severity_summary": {
+    "mapped_counts": {
+      "blocker": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "unmapped_count": 0,
+    "unmapped_severities": {},
+    "raw_deduction": 0
+  }
+}

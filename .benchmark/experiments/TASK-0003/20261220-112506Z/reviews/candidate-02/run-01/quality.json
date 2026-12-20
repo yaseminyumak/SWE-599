@@ -1,0 +1,96 @@
+{
+  "candidate_id": "candidate-02",
+  "blind_review_compromised": false,
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "evidence": "DIFFICULTIES and getDifficultyLabel map easy/medium/hard to Kolay/Orta/Zor and return null for absent, empty, or unsupported values. ProjectCard conditionally renders the result. Focused tests pass, and the independent Playwright check verified all three labels plus omission for expert and null."
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "evidence": "HomePage composes category, difficulty, and sort through filterProjects over the existing published-project API results, while keyword search remains server-side. Unit tests verify difficulty/category/sort composition with simulated keyword results; independent Playwright evidence verifies difficulty alone and combined with category and keyword search."
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "evidence": "The T\u00fcm zorluklar control sets difficulty to an empty string, and filterProjects then applies no difficulty restriction. The empty-state reset also clears difficulty while preserving the existing detail links. Focused clearing tests pass, and independent Playwright evidence reports all 20 published projects restored and /projects/elce-demo-project-ceramics retained."
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "evidence": "Difficulty controls reuse the adjacent category-control classes, including rounded borders, padding, typography, colors, and aria-pressed behavior. The compact card badge uses existing card colors and borders, with flex-wrap and min-w-0 for responsive metadata. Independent Playwright evidence reports consistent styling and no horizontal overflow at 390x844."
+    }
+  ],
+  "dimension_scores": {
+    "correctness": {
+      "score": 5,
+      "reason": "The implementation handles all required mappings and unsupported values, composes difficulty with existing filters and sorting, preserves recent ordering, resets empty states correctly, and retains detail navigation. Deterministic tests and independent acceptance checks support the behavior."
+    },
+    "maintainability": {
+      "score": 5,
+      "reason": "The change is small and readable, centralizes difficulty definitions and filtering, uses clear names, and avoids unnecessary abstraction or duplicated filtering logic."
+    },
+    "architecture_fit": {
+      "score": 5,
+      "reason": "The solution extends the existing client-side category/sort pipeline and shared utility module, reuses established card and filter styling, and requires no unnecessary API or architectural changes."
+    },
+    "test_quality": {
+      "score": 3,
+      "reason": "Core mapping and filtering logic have useful focused tests, but the card and page tests inspect source text rather than exercising rendered behavior, and keyword integration is simulated. Independent Playwright evidence strengthens acceptance verification but does not remove the committed tests' brittleness."
+    },
+    "security_and_failure_handling": {
+      "score": 5,
+      "reason": "No new authentication, backend-input, or untrusted-HTML surface is introduced. Labels are fixed text rendered through React, and existing fetch abort and error handling remain intact."
+    }
+  },
+  "sonar": {
+    "status": "ran_with_findings",
+    "baseline_comparison": "available",
+    "raw_counts": "All open issues: 4 pre-existing, with mapped blocker/high/medium/low counts 0/0/0/0 and 4 unmapped MAJOR issues; all-issue raw deduction unknown. New code: 0 findings, mapped counts 0/0/0/0, unmapped 0.",
+    "raw_deduction": 0,
+    "report_reference": "checks/sonar.json (candidate-02)",
+    "findings": []
+  },
+  "findings": [
+    {
+      "severity": "low",
+      "file": "tests/project-difficulty.test.mjs",
+      "line": "32-60",
+      "type": "test_quality",
+      "description": "The UI tests rely on source-text regular expressions, and the keyword combination test simulates the server result set instead of exercising page behavior.",
+      "impact": "The committed suite can pass despite broken rendering or click interactions and provides limited regression protection for the complete search/filter workflow and responsive presentation.",
+      "evidence": "Lines 48-60 use readFile and assert.match against ProjectCard.tsx and page.tsx rather than rendering components or dispatching events; lines 32-39 manually construct keywordResults.",
+      "baseline_status": "new"
+    }
+  ],
+  "test_evidence": [
+    {
+      "command": "node --test tests/*.test.mjs",
+      "status": "pass",
+      "evidence": "evidence.json reports exit_code 0; tests-output.txt reports 36 tests, 36 passed, and 0 failed, including the seven new difficulty-focused tests."
+    },
+    {
+      "command": "npm run lint",
+      "status": "pass",
+      "evidence": "evidence.json reports passed=true and exit_code=0; raw lint output was not included."
+    },
+    {
+      "command": "npm run build",
+      "status": "pass",
+      "evidence": "evidence.json reports passed=true and exit_code=0; raw build output was not included."
+    },
+    {
+      "command": "Independent Playwright acceptance check",
+      "status": "pass",
+      "evidence": "evidence.json records passes for AC-1 through AC-4, including combined filters, clearing and navigation, and a 390x844 mobile overflow check."
+    }
+  ],
+  "decision": "accept",
+  "limitations": [
+    "Review was limited to the supplied review bundle; no builds or tests were rerun.",
+    "Raw lint, build, and Playwright logs or traces were not supplied, so their recorded summaries were treated as Host-provided evidence.",
+    "The four pre-existing Sonar issues were supplied only in aggregate and were excluded from new-code findings."
+  ]
+}

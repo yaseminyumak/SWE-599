@@ -1,0 +1,344 @@
+diff --git a/src/app/page.tsx b/src/app/page.tsx
+index 7ab4d86..22814ff 100644
+--- a/src/app/page.tsx
++++ b/src/app/page.tsx
+@@ -5,7 +5,7 @@ import Image from "next/image";
+ import Link from "next/link";
+ import { ArrowDown, ArrowRight, Search } from "lucide-react";
+ import { ProjectCard, ProjectCardData } from "@/components/project/ProjectCard";
+-import { CATEGORIES, getCategoryValue } from "@/lib/utils";
++import { CATEGORIES, DIFFICULTIES, getCategoryValue } from "@/lib/utils";
+ import { Button } from "@/components/ui/Button";
+ import { useAuth } from "@/components/AuthProvider";
+ 
+@@ -19,6 +19,7 @@ export default function HomePage() {
+   const [projects, setProjects] = useState<ProjectCardData[]>([]);
+   const [loading, setLoading] = useState(true);
+   const [category, setCategory] = useState("");
++  const [difficulty, setDifficulty] = useState("");
+   const [search, setSearch] = useState("");
+   const [query, setQuery] = useState("");
+   const [sort, setSort] = useState("recent");
+@@ -52,6 +53,7 @@ export default function HomePage() {
+ 
+   const visibleProjects = projects
+     .filter((project) => !category || getCategoryValue(project.category) === category)
++    .filter((project) => !difficulty || project.difficulty === difficulty)
+     .sort((a, b) => sort === "popular" ? b._count.likes - a._count.likes : 0);
+ 
+   const selectCategory = (value: string) => {
+@@ -107,15 +109,24 @@ export default function HomePage() {
+             </button>
+           ))}
+         </div>
+-        <div className="mt-8 flex items-center justify-between border-b border-border pb-3 text-sm">
++        <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3 text-sm">
+           <h3 className="font-medium">Projeleri keşfet</h3>
+-          <label className="flex items-center gap-2">
+-            <span className="text-foreground/70">Sırala:</span>
+-            <select value={sort} onChange={(event) => setSort(event.target.value)} className="bg-transparent font-medium">
+-              <option value="recent">En yeni</option>
+-              <option value="popular">En çok beğenilen</option>
+-            </select>
+-          </label>
++          <div className="flex flex-wrap items-center gap-4">
++            <label className="flex items-center gap-2">
++              <span className="text-foreground/70">Zorluk:</span>
++              <select value={difficulty} onChange={(event) => setDifficulty(event.target.value)} className="bg-transparent font-medium">
++                <option value="">Tümü</option>
++                {DIFFICULTIES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
++              </select>
++            </label>
++            <label className="flex items-center gap-2">
++              <span className="text-foreground/70">Sırala:</span>
++              <select value={sort} onChange={(event) => setSort(event.target.value)} className="bg-transparent font-medium">
++                <option value="recent">En yeni</option>
++                <option value="popular">En çok beğenilen</option>
++              </select>
++            </label>
++          </div>
+         </div>
+         {loading ? (
+           <p className="py-12 text-foreground/70" role="status">Projeler yükleniyor...</p>
+@@ -127,16 +138,16 @@ export default function HomePage() {
+           </div>
+         ) : (
+           <div className="mt-7 border border-dashed border-border bg-blush/40 p-8 text-center">
+-            <p>{category || query ? "Aramana uygun proje bulunamadı." : "Henüz bir proje paylaşılmamış."}</p>
+-            {(category || query) && (
+-              <button type="button" className="mt-3 text-sm font-semibold underline" onClick={() => { setCategory(""); setSearch(""); setQuery(""); }}>
++            <p>{category || difficulty || query ? "Aramana uygun proje bulunamadı." : "Henüz bir proje paylaşılmamış."}</p>
++            {(category || difficulty || query) && (
++              <button type="button" className="mt-3 text-sm font-semibold underline" onClick={() => { setCategory(""); setDifficulty(""); setSearch(""); setQuery(""); }}>
+                 Filtreleri temizle
+               </button>
+             )}
+-            {!category && !query && <Link href="/projects/new" className="mt-3 inline-block text-sm font-semibold underline">İlk projeyi sen paylaş</Link>}
++            {!category && !difficulty && !query && <Link href="/projects/new" className="mt-3 inline-block text-sm font-semibold underline">İlk projeyi sen paylaş</Link>}
+           </div>
+         )}
+-        {!loading && !error && !category && !query && projects.length === 0 && (
++        {!loading && !error && !category && !difficulty && !query && projects.length === 0 && (
+           <div className="mt-12">
+             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#985961]">İlham panosu · Örnek içerik</p>
+             <p className="mt-2 text-sm text-foreground/80">Topluluk projeleri gelene kadar, üretmeye başlamak için birkaç fikir.</p>
+diff --git a/src/components/project/ProjectCard.tsx b/src/components/project/ProjectCard.tsx
+index 8e3da87..4123641 100644
+--- a/src/components/project/ProjectCard.tsx
++++ b/src/components/project/ProjectCard.tsx
+@@ -4,13 +4,14 @@ import { useState } from "react";
+ import Link from "next/link";
+ import { Heart, MessageCircle } from "lucide-react";
+ import { Avatar } from "@/components/ui/Avatar";
+-import { formatDate, getCategoryLabel } from "@/lib/utils";
++import { formatDate, getCategoryLabel, getDifficultyLabel } from "@/lib/utils";
+ 
+ export type ProjectCardData = {
+   id: string;
+   title: string;
+   description: string;
+   category: string;
++  difficulty?: string | null;
+   mediaUrls: string;
+   author: { id: string; name: string; avatarUrl?: string | null };
+   _count: { likes: number; comments: number };
+@@ -20,6 +21,7 @@ export type ProjectCardData = {
+ 
+ export function ProjectCard({ project }: { project: ProjectCardData }) {
+   const [imageFailed, setImageFailed] = useState(false);
++  const difficultyLabel = getDifficultyLabel(project.difficulty);
+   let image: string | undefined;
+   try {
+     const media: unknown = JSON.parse(project.mediaUrls || "[]");
+@@ -43,7 +45,10 @@ export function ProjectCard({ project }: { project: ProjectCardData }) {
+       </Link>
+       <div className="space-y-3 p-5">
+         <div className="flex items-start justify-between gap-3 text-xs text-foreground/70">
+-          <span>{getCategoryLabel(project.category)}</span>
++          <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
++            <span>{getCategoryLabel(project.category)}</span>
++            {difficultyLabel && <span className="rounded-full bg-blush px-2 py-0.5">{difficultyLabel}</span>}
++          </div>
+           <span className="shrink-0">{formatDate(project.createdAt)}</span>
+         </div>
+         <Link href={`/projects/${project.id}`} className="block hover:text-primary-hover">
+diff --git a/src/lib/utils.ts b/src/lib/utils.ts
+index 202d8f9..a680fbf 100644
+--- a/src/lib/utils.ts
++++ b/src/lib/utils.ts
+@@ -13,6 +13,16 @@ export function formatDate(date: Date | string): string {
+   }).format(new Date(date));
+ }
+ 
++export const DIFFICULTIES = [
++  { value: "easy", label: "Kolay" },
++  { value: "medium", label: "Orta" },
++  { value: "hard", label: "Zor" },
++] as const;
++
++export function getDifficultyLabel(value: string | null | undefined): string | undefined {
++  return DIFFICULTIES.find((difficulty) => difficulty.value === value)?.label;
++}
++
+ export const CATEGORIES = [
+   { value: "wood-painting-dekopaj", label: "Ahşap Boyama & Dekopaj" },
+   { value: "ceramics-clay", label: "Seramik & Kil Sanatları" },
+@@ -42,4 +52,4 @@ export function getCategoryValue(value: string): string {
+ export function getCategoryLabel(value: string): string {
+   if (value === "other") return "Diğer";
+   return CATEGORIES.find((c) => c.value === getCategoryValue(value))?.label ?? value;
+-}
+\ No newline at end of file
++}
+diff --git a/tests/project-discovery-difficulty.test.mjs b/tests/project-discovery-difficulty.test.mjs
+new file mode 100644
+index 0000000..48d5e27
+--- /dev/null
++++ b/tests/project-discovery-difficulty.test.mjs
+@@ -0,0 +1,186 @@
++import assert from "node:assert/strict";
++import { spawnSync } from "node:child_process";
++import { readFileSync } from "node:fs";
++import { mkdtemp, rm } from "node:fs/promises";
++import { registerHooks } from "node:module";
++import { tmpdir } from "node:os";
++import { join } from "node:path";
++import { fileURLToPath } from "node:url";
++import { after, before, test } from "node:test";
++import { PrismaClient } from "@prisma/client";
++import React from "react";
++import { renderToStaticMarkup } from "react-dom/server";
++import ts from "typescript";
++
++const root = fileURLToPath(new URL("..", import.meta.url));
++const directory = await mkdtemp(join(tmpdir(), "elce-discovery-test-"));
++const source = (path) => new URL(`../src/${path}`, import.meta.url).href;
++let prisma, listProjects, HomePage, ProjectCard;
++
++// Exercise the page's actual event handlers and effects without a browser dependency.
++const state = [];
++let cursor = 0;
++let previousDeps;
++let pendingEffect;
++globalThis.discoveryTest = {
++  getAuthUser: async () => null,
++  useState(initial) {
++    const index = cursor++;
++    if (!(index in state)) state[index] = initial;
++    return [state[index], (value) => { state[index] = typeof value === "function" ? value(state[index]) : value; }];
++  },
++  useEffect(effect, deps) {
++    if (!previousDeps || deps.some((dep, i) => dep !== previousDeps[i])) {
++      previousDeps = deps;
++      pendingEffect = effect;
++    }
++  },
++};
++
++registerHooks({
++  resolve(specifier, context, nextResolve) {
++    const mocks = {
++      "next/server": "next/server.js",
++      "next/link": "data:text/javascript,import React from 'react'; export default function Link({href,children,...props}) { return React.createElement('a',{href,...props},children) }",
++      "next/image": "data:text/javascript,export default function Image() { return null }",
++      "@/lib/prisma": "data:text/javascript,export const prisma = globalThis.discoveryTest.prisma",
++      "@/lib/auth": "data:text/javascript,export const getAuthUser = globalThis.discoveryTest.getAuthUser",
++      "@/components/AuthProvider": "data:text/javascript,export const useAuth = () => ({ user: null })",
++    };
++    if (specifier === "react" && context.parentURL === source("app/page.tsx")) {
++      return nextResolve("data:text/javascript,export const useState = globalThis.discoveryTest.useState; export const useEffect = globalThis.discoveryTest.useEffect", context);
++    }
++    if (mocks[specifier]) return nextResolve(mocks[specifier], context);
++    if (specifier.startsWith("@/")) return nextResolve(source(`${specifier.slice(2)}${specifier.includes("components/") ? ".tsx" : ".ts"}`), context);
++    // data: modules cannot resolve bare imports relative to the project.
++    if (specifier === "react" && context.parentURL?.startsWith("data:")) return nextResolve("react", { ...context, parentURL: import.meta.url });
++    return nextResolve(specifier, context);
++  },
++  load(url, context, nextLoad) {
++    if (url.startsWith(source("")) && url.endsWith(".tsx")) {
++      const text = requireText(url);
++      return { format: "module", shortCircuit: true, source: ts.transpileModule(text, { compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.ESNext } }).outputText };
++    }
++    return nextLoad(url, context);
++  },
++});
++
++// Synchronous hooks need synchronous source reads.
++function requireText(url) { return readFileSync(new URL(url), "utf8"); }
++
++before(async () => {
++  const databaseUrl = `file:${join(directory, "test.db")}`;
++  const migration = spawnSync(process.execPath, [fileURLToPath(new URL("../node_modules/prisma/build/index.js", import.meta.url)), "migrate", "deploy"], {
++    cwd: root, env: { ...process.env, DATABASE_URL: databaseUrl }, encoding: "utf8",
++  });
++  assert.equal(migration.status, 0, migration.stderr || migration.stdout);
++  prisma = new PrismaClient({ datasourceUrl: databaseUrl });
++  globalThis.discoveryTest.prisma = prisma;
++  ({ GET: listProjects } = await import("../src/app/api/projects/route.ts"));
++  ({ default: HomePage } = await import("../src/app/page.tsx"));
++  ({ ProjectCard } = await import("../src/components/project/ProjectCard.tsx"));
++  await prisma.user.createMany({ data: [
++    { id: "maker", name: "Maker", email: "maker@example.test", password: "hash" },
++    { id: "fan", name: "Fan", email: "fan@example.test", password: "hash" },
++  ] });
++  await prisma.craftProject.createMany({ data: [
++    { id: "easy-old", title: "Clay bowl", description: "Bowl", category: "pottery", difficulty: "easy", authorId: "maker", createdAt: new Date("2024-01-01") },
++    { id: "easy-new", title: "Clay vase", description: "Vase", category: "ceramics-clay", difficulty: "easy", authorId: "maker", createdAt: new Date("2024-02-01") },
++    { id: "medium", title: "Clay cup", description: "Cup", category: "ceramics-clay", difficulty: "medium", authorId: "maker", createdAt: new Date("2024-03-01") },
++    { id: "hard", title: "Clay scarf", description: "Scarf", category: "yarn-knitting", difficulty: "hard", authorId: "maker", createdAt: new Date("2024-04-01") },
++    { id: "none", title: "Other", description: "Other", category: "ceramics-clay", authorId: "maker", createdAt: new Date("2024-05-01") },
++    { id: "draft", title: "Clay draft", description: "Draft", category: "ceramics-clay", difficulty: "easy", status: "DRAFT", authorId: "maker" },
++  ] });
++  await prisma.like.create({ data: { userId: "fan", projectId: "easy-old" } });
++});
++
++after(async () => {
++  await prisma?.$disconnect();
++  await rm(directory, { recursive: true, force: true });
++});
++
++const card = { id: "test-id", title: "Project", description: "Description", category: "pottery", mediaUrls: "[]", author: { id: "maker", name: "Maker" }, _count: { likes: 0, comments: 0 }, createdAt: "2024-01-01" };
++
++test("cards render only supported Turkish difficulty labels and preserve project links", () => {
++  for (const [difficulty, label] of [["easy", "Kolay"], ["medium", "Orta"], ["hard", "Zor"]]) {
++    const html = renderToStaticMarkup(React.createElement(ProjectCard, { project: { ...card, difficulty } }));
++    assert.match(html, new RegExp(`>${label}</span>`));
++    assert.equal((html.match(/href="\/projects\/test-id"/g) || []).length, 2);
++  }
++  for (const difficulty of [null, "", "unsupported", "toString", undefined]) {
++    const html = renderToStaticMarkup(React.createElement(ProjectCard, { project: { ...card, difficulty } }));
++    assert.doesNotMatch(html, />Kolay<|>Orta<|>Zor</);
++    assert.doesNotMatch(html, /rounded-full bg-blush px-2 py-0\.5/);
++  }
++});
++
++function render() { cursor = 0; return HomePage(); }
++function nodes(node) {
++  if (Array.isArray(node)) return node.flatMap(nodes);
++  if (!React.isValidElement(node)) return [];
++  return [node, ...nodes(node.props.children)];
++}
++function text(node) {
++  if (Array.isArray(node)) return node.map(text).join("");
++  if (React.isValidElement(node)) return text(node.props.children);
++  return typeof node === "string" ? node : "";
++}
++function find(tree, type, predicate) { return nodes(tree).find((node) => node.type === type && predicate(node)); }
++function ids(tree) { return nodes(tree).filter((node) => node.type === ProjectCard).map((node) => node.props.project.id); }
++function select(tree, label, value) {
++  const element = find(tree, "label", (node) => text(node).startsWith(label));
++  const control = find(element, "select", () => true);
++  assert.ok(control, label);
++  control.props.onChange({ target: { value } });
++}
++async function runEffect() {
++  if (pendingEffect) {
++    const effect = pendingEffect;
++    pendingEffect = undefined;
++    effect();
++    // Resolve the API response and its JSON before rendering again.
++    for (let i = 0; i < 50 && state[1]; i++) await new Promise((resolve) => setTimeout(resolve, 10));
++    assert.equal(state[1], false, "project request completed");
++  }
++}
++
++test("difficulty combines with published search, category and sorting; clearing restores results", async () => {
++  const originalFetch = globalThis.fetch;
++  globalThis.fetch = (url) => listProjects(new Request(`http://localhost${url}`));
++  try {
++    state.length = 0; previousDeps = undefined;
++    let tree = render(); await runEffect(); tree = render();
++    assert.deepEqual(ids(tree), ["none", "hard", "medium", "easy-new", "easy-old"]);
++    const difficultyControl = find(find(tree, "label", (node) => text(node).startsWith("Zorluk:")), "select", () => true);
++    assert.deepEqual(nodes(difficultyControl).filter((node) => node.type === "option").map((node) => [node.props.value, text(node)]), [
++      ["", "Tümü"], ["easy", "Kolay"], ["medium", "Orta"], ["hard", "Zor"],
++    ]);
++    select(tree, "Zorluk:", "hard"); tree = render();
++    assert.deepEqual(ids(tree), ["hard"]);
++    select(tree, "Zorluk:", "medium"); tree = render();
++    assert.deepEqual(ids(tree), ["medium"]);
++    select(tree, "Zorluk:", "easy"); tree = render();
++    assert.deepEqual(ids(tree), ["easy-new", "easy-old"]);
++    select(tree, "Sırala:", "popular"); tree = render();
++    assert.deepEqual(ids(tree), ["easy-old", "easy-new"]);
++    find(tree, "button", (node) => text(node) === "Seramik & Kil Sanatları").props.onClick(); tree = render();
++    find(tree, "input", (node) => node.props.id === "project-search").props.onChange({ target: { value: "Clay" } }); tree = render();
++    find(tree, "form", (node) => node.props.id === "proje-ara").props.onSubmit({ preventDefault() {} }); tree = render();
++    await runEffect(); tree = render();
++    assert.deepEqual(ids(tree), ["easy-old", "easy-new"]);
++    select(tree, "Zorluk:", "medium"); tree = render();
++    assert.deepEqual(ids(tree), ["medium"]);
++    select(tree, "Zorluk:", "hard"); tree = render();
++    assert.deepEqual(ids(tree), []);
++    assert.ok(text(tree).includes("Aramana uygun proje bulunamadı."));
++    select(tree, "Zorluk:", ""); tree = render();
++    assert.deepEqual(ids(tree), ["easy-old", "medium", "easy-new"]);
++    select(tree, "Zorluk:", "hard"); tree = render();
++    find(tree, "button", (node) => text(node) === "Filtreleri temizle").props.onClick(); tree = render();
++    await runEffect(); tree = render();
++    assert.deepEqual(ids(tree), ["easy-old", "none", "hard", "medium", "easy-new"]);
++    for (const node of nodes(tree).filter((node) => node.type === ProjectCard)) {
++      assert.match(renderToStaticMarkup(React.createElement(ProjectCard, { project: node.props.project })), new RegExp(`href="/projects/${node.props.project.id}"`));
++    }
++  } finally { globalThis.fetch = originalFetch; }
++});

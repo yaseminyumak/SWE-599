@@ -1,0 +1,9 @@
+{
+  "task_id": "TASK-0003",
+  "issue_number": 8,
+  "issue_url": "https://github.com/yaseminyumak/SWE-599/issues/8",
+  "title": "TASK-0003: Show Difficulty on Project Cards",
+  "clean_base_sha": "be2338bfb4c9971495a33261aa15592c6587abfc",
+  "run_limit_seconds": 1800,
+  "max_corrective_rounds": 1
+}

@@ -1,0 +1,87 @@
+{
+  "candidate_id": "candidate-04",
+  "blind_review_compromised": false,
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "evidence": "src/lib/utils.ts:16-24 defines the exact easy/medium/hard to Kolay/Orta/Zor mapping and returns undefined for other values. src/components/project/ProjectCard.tsx:24,48-50 renders the label only when mapped. Focused tests cover all supported values plus null, empty, undefined, and unsupported values; the supplied independent Playwright check also passed."
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "evidence": "src/app/page.tsx:54-57 composes difficulty with the existing category filter and popular/recent sorting, while the existing API query continues to handle keyword search and published-project retrieval. The focused test exercises every difficulty, draft exclusion, category, keyword, and popular-sort combinations; the independent Playwright check passed."
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "evidence": "The difficulty select has an empty T\u00fcm\u00fc option at src/app/page.tsx:117-120, and the clear-filters action resets difficulty at lines 142-147. Project detail links remain /projects/<id> in ProjectCard.tsx:35,54. Focused tests verify clearing difficulty with other filters active, clearing all filters, and preserved links; the independent acceptance check passed."
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "evidence": "The compact pill uses the existing metadata text size and muted colors within the unchanged p-5 card content, with flex-wrap/min-w-0 protection (ProjectCard.tsx:46-52). The filter reuses the adjacent sort select styling and adds responsive wrapping (page.tsx:112-129). Supplied independent Playwright evidence reports consistent styling and no horizontal overflow at 390x844."
+    }
+  ],
+  "dimension_scores": {
+    "correctness": {
+      "score": 5,
+      "reason": "The implementation exactly maps supported values, omits unsupported or absent labels, composes difficulty with existing discovery behavior, and preserves clearing and navigation. Focused tests, the 31-test suite, and independent acceptance checks all passed."
+    },
+    "maintainability": {
+      "score": 4,
+      "reason": "Production changes are small, readable, and centralize labels in a shared helper. The test harness is comparatively intricate and coupled to mocked hook state ordering, creating a minor maintenance burden."
+    },
+    "architecture_fit": {
+      "score": 5,
+      "reason": "Difficulty follows the existing client-side category and sorting pattern, reuses shared utilities and adjacent controls, and introduces no unnecessary abstraction or architectural change."
+    },
+    "test_quality": {
+      "score": 4,
+      "reason": "Focused tests meaningfully cover label mappings, unsupported values, published-only filtering, combined search/category/sort behavior, clearing, and links. Coverage is strong, though the custom React hook mock is brittle and responsive/focus styling is verified through supplied independent evidence rather than the committed test."
+    },
+    "security_and_failure_handling": {
+      "score": 5,
+      "reason": "The change adds no backend or credential attack surface, uses an exact allowlist for displayed difficulty labels, retains native labeled controls, and leaves existing request error and abort handling intact."
+    }
+  },
+  "sonar": {
+    "status": "ran_with_findings",
+    "baseline_comparison": "available",
+    "raw_counts": "New code: blocker=0, high=0, medium=0, low=0, unmapped=0. All open issues: 4 pre-existing unmapped MAJOR issues; quality gate OK; 47 indexed files.",
+    "raw_deduction": 0,
+    "report_reference": "checks/sonar.json (candidate-04)",
+    "findings": []
+  },
+  "findings": [],
+  "test_evidence": [
+    {
+      "command": "node --test tests/*.test.mjs",
+      "status": "pass",
+      "exit_code": 0,
+      "evidence": "tests-output.txt reports 31 tests, 31 passed, 0 failed, including both focused project-discovery difficulty tests."
+    },
+    {
+      "command": "npm run lint",
+      "status": "pass",
+      "exit_code": 0,
+      "evidence": "evidence.json checks.lint."
+    },
+    {
+      "command": "npm run build",
+      "status": "pass",
+      "exit_code": 0,
+      "evidence": "evidence.json checks.build."
+    },
+    {
+      "command": "Independent Playwright acceptance check",
+      "status": "pass",
+      "evidence": "evidence.json independent_acceptance_check reports AC-1 through AC-4 passed, including combined filtering, clearing, links, and mobile overflow verification."
+    }
+  ],
+  "decision": "accept",
+  "limitations": [
+    "Review was limited to the supplied anonymized bundle; builds, tests, and Playwright checks were not independently rerun by this reviewer.",
+    "Detailed locations for the four baseline-classified pre-existing Sonar issues were not supplied; they were excluded from new-code findings."
+  ]
+}

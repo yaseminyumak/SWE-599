@@ -1,0 +1,75 @@
+{
+  "candidate_id": "candidate-03",
+  "model_id": "github-copilot/gpt-5.3-codex",
+  "run_id": "run-01",
+  "scorecard_version": "1.10",
+  "scorecard_sha256": "712282a85682be5c5cb2bb5e2a9afc28720333478503892dfc63e97bd5508ab9",
+  "acceptance_criteria": {
+    "AC-1": "pass",
+    "AC-2": "pass",
+    "AC-3": "pass",
+    "AC-4": "pass"
+  },
+  "quality_decision": "changes_required",
+  "components": {
+    "task_success": 35.0,
+    "quality_maintainability_architecture": 22.5,
+    "quality_findings": 8.0,
+    "time_efficiency": 13.88,
+    "corrective_iterations": 10.0
+  },
+  "details": {
+    "maintainability_score": 4,
+    "architecture_fit_score": 5,
+    "ai_findings_counts": {
+      "blocker": 0,
+      "high": 0,
+      "medium": 2,
+      "low": 1
+    },
+    "ai_findings_deduction": 7,
+    "ai_findings": [
+      {
+        "severity": "medium",
+        "file": "src/components/project/ProjectCard.tsx",
+        "line": "28-30",
+        "type": "correctness",
+        "description": "Unsupported difficulty values are looked up on a normal object without verifying an own property, so inherited Object.prototype names are not omitted.",
+        "impact": "AC-1 is not fully satisfied. Values such as 'constructor' or 'toString' produce inherited functions, while '__proto__' produces an object that can cause a React render failure on the discovery page.",
+        "evidence": "DIFFICULTY_LABELS[difficulty] ?? null only handles nullish lookup results. It does not reject inherited values; the supplied independent check exercised 'expert' but did not cover prototype-key unsupported values.",
+        "baseline_status": "new"
+      },
+      {
+        "severity": "medium",
+        "file": "tests/project-discovery-difficulty.test.mjs",
+        "line": "8-29",
+        "type": "test_quality",
+        "description": "The required focused tests assert source-code patterns rather than executing the requested behavior.",
+        "impact": "The tests provide substantial false confidence: unused mappings, broken rendering, incorrect runtime filter composition, missing keyword integration, or nonfunctional clearing could still pass. They also miss the prototype-key defect.",
+        "evidence": "All four tests use fs.readFileSync and assert.match. None imports getDifficultyLabel, renders ProjectCard, constructs project collections, operates the select, or asserts resulting cards; the filtering test does not include keyword search or published-only behavior.",
+        "baseline_status": "new"
+      },
+      {
+        "severity": "low",
+        "file": "src/app/page.tsx",
+        "line": "146-152",
+        "type": "correctness",
+        "description": "A difficulty-only empty result still renders the '\u0130lk projeyi sen payla\u015f' call to action because its condition ignores difficulty.",
+        "impact": "When published projects exist but none match the selected difficulty, the page simultaneously reports no matching projects and invites the user to share the first project, producing a misleading and inconsistent empty state.",
+        "evidence": "The no-results message and clear button treat difficulty as an active filter at lines 146-148, but the call-to-action condition at line 152 checks only !category && !query.",
+        "baseline_status": "new"
+      }
+    ],
+    "coding_duration_s": 58.302,
+    "fastest_verified_duration_s": 53.968,
+    "iterations": 0,
+    "sonar_new_code_findings": 0,
+    "sonar_preexisting_findings": 4
+  },
+  "total_score": 89.38,
+  "notes": [
+    "Quality findings are AI judgments reported by github-copilot/kimi-k3.1-pro, not human-verified defects.",
+    "A finding may overlap with Quality dimension scores (maintainability/architecture_fit).",
+    "Time efficiency compares Coding wall-clock duration only, excluding independent checks, Sonar, and Quality."
+  ]
+}

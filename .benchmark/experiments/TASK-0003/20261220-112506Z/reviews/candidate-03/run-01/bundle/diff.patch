@@ -1,0 +1,141 @@
+diff --git a/src/app/page.tsx b/src/app/page.tsx
+index 7ab4d86..0f0715d 100644
+--- a/src/app/page.tsx
++++ b/src/app/page.tsx
+@@ -22,6 +22,7 @@ export default function HomePage() {
+   const [search, setSearch] = useState("");
+   const [query, setQuery] = useState("");
+   const [sort, setSort] = useState("recent");
++  const [difficulty, setDifficulty] = useState("");
+   const [error, setError] = useState<string | null>(null);
+   const [retry, setRetry] = useState(0);
+ 
+@@ -52,6 +53,7 @@ export default function HomePage() {
+ 
+   const visibleProjects = projects
+     .filter((project) => !category || getCategoryValue(project.category) === category)
++    .filter((project) => !difficulty || project.difficulty === difficulty)
+     .sort((a, b) => sort === "popular" ? b._count.likes - a._count.likes : 0);
+ 
+   const selectCategory = (value: string) => {
+@@ -107,7 +109,21 @@ export default function HomePage() {
+             </button>
+           ))}
+         </div>
+-        <div className="mt-8 flex items-center justify-between border-b border-border pb-3 text-sm">
++        <div className="mt-6 flex flex-wrap items-end justify-between gap-4 border-b border-border pb-3 text-sm">
++          <label className="flex items-center gap-2">
++            <span className="text-foreground/70">Zorluk:</span>
++            <select
++              value={difficulty}
++              onChange={(event) => setDifficulty(event.target.value)}
++              className="rounded-full border border-border bg-surface px-3 py-1.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-primary/50"
++              aria-label="Zorluk filtresi"
++            >
++              <option value="">Tümü</option>
++              <option value="easy">Kolay</option>
++              <option value="medium">Orta</option>
++              <option value="hard">Zor</option>
++            </select>
++          </label>
+           <h3 className="font-medium">Projeleri keşfet</h3>
+           <label className="flex items-center gap-2">
+             <span className="text-foreground/70">Sırala:</span>
+@@ -127,9 +143,9 @@ export default function HomePage() {
+           </div>
+         ) : (
+           <div className="mt-7 border border-dashed border-border bg-blush/40 p-8 text-center">
+-            <p>{category || query ? "Aramana uygun proje bulunamadı." : "Henüz bir proje paylaşılmamış."}</p>
+-            {(category || query) && (
+-              <button type="button" className="mt-3 text-sm font-semibold underline" onClick={() => { setCategory(""); setSearch(""); setQuery(""); }}>
++            <p>{category || query || difficulty ? "Aramana uygun proje bulunamadı." : "Henüz bir proje paylaşılmamış."}</p>
++            {(category || query || difficulty) && (
++              <button type="button" className="mt-3 text-sm font-semibold underline" onClick={() => { setCategory(""); setSearch(""); setQuery(""); setDifficulty(""); }}>
+                 Filtreleri temizle
+               </button>
+             )}
+diff --git a/src/components/project/ProjectCard.tsx b/src/components/project/ProjectCard.tsx
+index 8e3da87..9b139e8 100644
+--- a/src/components/project/ProjectCard.tsx
++++ b/src/components/project/ProjectCard.tsx
+@@ -16,8 +16,20 @@ export type ProjectCardData = {
+   _count: { likes: number; comments: number };
+   likedByMe?: boolean;
+   createdAt: string;
++  difficulty?: string | null;
+ };
+ 
++const DIFFICULTY_LABELS: Record<string, string> = {
++  easy: "Kolay",
++  medium: "Orta",
++  hard: "Zor",
++};
++
++export function getDifficultyLabel(difficulty?: string | null): string | null {
++  if (!difficulty) return null;
++  return DIFFICULTY_LABELS[difficulty] ?? null;
++}
++
+ export function ProjectCard({ project }: { project: ProjectCardData }) {
+   const [imageFailed, setImageFailed] = useState(false);
+   let image: string | undefined;
+@@ -27,6 +39,7 @@ export function ProjectCard({ project }: { project: ProjectCardData }) {
+   } catch {
+     console.error("Invalid project media for project", project.id);
+   }
++  const difficultyLabel = getDifficultyLabel(project.difficulty);
+ 
+   return (
+     <article className="group overflow-hidden border border-border bg-surface">
+@@ -42,10 +55,15 @@ export function ProjectCard({ project }: { project: ProjectCardData }) {
+         )}
+       </Link>
+       <div className="space-y-3 p-5">
+-        <div className="flex items-start justify-between gap-3 text-xs text-foreground/70">
++        <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-foreground/70">
+           <span>{getCategoryLabel(project.category)}</span>
+           <span className="shrink-0">{formatDate(project.createdAt)}</span>
+         </div>
++        {difficultyLabel && (
++          <span className="inline-flex rounded-full border border-border bg-blush px-2.5 py-1 text-[11px] font-medium leading-none text-foreground/75">
++            {difficultyLabel}
++          </span>
++        )}
+         <Link href={`/projects/${project.id}`} className="block hover:text-primary-hover">
+           <h3 className="font-serif text-2xl leading-tight">{project.title}</h3>
+         </Link>
+diff --git a/tests/project-discovery-difficulty.test.mjs b/tests/project-discovery-difficulty.test.mjs
+new file mode 100644
+index 0000000..32a9a46
+--- /dev/null
++++ b/tests/project-discovery-difficulty.test.mjs
+@@ -0,0 +1,29 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import fs from "node:fs";
++
++const projectCardSource = fs.readFileSync("src/components/project/ProjectCard.tsx", "utf8");
++const homePageSource = fs.readFileSync("src/app/page.tsx", "utf8");
++
++test("difficulty labels map easy/medium/hard to Kolay/Orta/Zor on project cards", () => {
++  assert.match(projectCardSource, /easy:\s*"Kolay"/);
++  assert.match(projectCardSource, /medium:\s*"Orta"/);
++  assert.match(projectCardSource, /hard:\s*"Zor"/);
++});
++
++test("project cards omit difficulty label when difficulty is null, empty, or unsupported", () => {
++  assert.match(projectCardSource, /if \(!difficulty\) return null;/);
++  assert.match(projectCardSource, /return DIFFICULTY_LABELS\[difficulty\] \?\? null;/);
++  assert.match(projectCardSource, /\{difficultyLabel && \(/);
++});
++
++test("difficulty filtering is combined with existing category filter and sort", () => {
++  assert.match(homePageSource, /filter\(\(project\) => !category \|\| getCategoryValue\(project\.category\) === category\)/);
++  assert.match(homePageSource, /filter\(\(project\) => !difficulty \|\| project\.difficulty === difficulty\)/);
++  assert.match(homePageSource, /sort\(\(a, b\) => sort === "popular" \? b\._count\.likes - a\._count\.likes : 0\)/);
++});
++
++test("clearing filters resets difficulty and project cards still link to /projects/<id>", () => {
++  assert.match(homePageSource, /setDifficulty\(""\)/);
++  assert.match(projectCardSource, /href=\{`\/projects\/\$\{project\.id\}`\}/);
++});

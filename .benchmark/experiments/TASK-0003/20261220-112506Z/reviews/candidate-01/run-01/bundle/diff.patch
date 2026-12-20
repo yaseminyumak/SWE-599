@@ -1,0 +1,168 @@
+diff --git a/src/app/page.tsx b/src/app/page.tsx
+index 7ab4d86..f31310f 100644
+--- a/src/app/page.tsx
++++ b/src/app/page.tsx
+@@ -6,6 +6,7 @@ import Link from "next/link";
+ import { ArrowDown, ArrowRight, Search } from "lucide-react";
+ import { ProjectCard, ProjectCardData } from "@/components/project/ProjectCard";
+ import { CATEGORIES, getCategoryValue } from "@/lib/utils";
++import { DIFFICULTY_OPTIONS, filterByDifficulty } from "@/lib/difficulty";
+ import { Button } from "@/components/ui/Button";
+ import { useAuth } from "@/components/AuthProvider";
+ 
+@@ -19,6 +20,7 @@ export default function HomePage() {
+   const [projects, setProjects] = useState<ProjectCardData[]>([]);
+   const [loading, setLoading] = useState(true);
+   const [category, setCategory] = useState("");
++  const [difficulty, setDifficulty] = useState("");
+   const [search, setSearch] = useState("");
+   const [query, setQuery] = useState("");
+   const [sort, setSort] = useState("recent");
+@@ -50,7 +52,7 @@ export default function HomePage() {
+     return () => controller.abort();
+   }, [query, retry]);
+ 
+-  const visibleProjects = projects
++  const visibleProjects = filterByDifficulty(projects, difficulty)
+     .filter((project) => !category || getCategoryValue(project.category) === category)
+     .sort((a, b) => sort === "popular" ? b._count.likes - a._count.likes : 0);
+ 
+@@ -107,6 +109,13 @@ export default function HomePage() {
+             </button>
+           ))}
+         </div>
++        <div className="mt-3 flex flex-wrap items-center gap-2" aria-label="Zorluk filtreleri">
++          {[{ value: "", label: "Tüm zorluklar" }, ...DIFFICULTY_OPTIONS].map((item) => (
++            <button key={item.value} type="button" onClick={() => setDifficulty(item.value)} aria-pressed={difficulty === item.value} className={`rounded-full border px-4 py-2 text-xs font-medium transition-colors ${difficulty === item.value ? "border-primary bg-primary text-[#4c292f]" : "border-border bg-surface hover:bg-blush"}`}>
++              {item.label}
++            </button>
++          ))}
++        </div>
+         <div className="mt-8 flex items-center justify-between border-b border-border pb-3 text-sm">
+           <h3 className="font-medium">Projeleri keşfet</h3>
+           <label className="flex items-center gap-2">
+@@ -127,16 +136,16 @@ export default function HomePage() {
+           </div>
+         ) : (
+           <div className="mt-7 border border-dashed border-border bg-blush/40 p-8 text-center">
+-            <p>{category || query ? "Aramana uygun proje bulunamadı." : "Henüz bir proje paylaşılmamış."}</p>
+-            {(category || query) && (
+-              <button type="button" className="mt-3 text-sm font-semibold underline" onClick={() => { setCategory(""); setSearch(""); setQuery(""); }}>
++            <p>{category || query || difficulty ? "Aramana uygun proje bulunamadı." : "Henüz bir proje paylaşılmamış."}</p>
++            {(category || query || difficulty) && (
++              <button type="button" className="mt-3 text-sm font-semibold underline" onClick={() => { setCategory(""); setDifficulty(""); setSearch(""); setQuery(""); }}>
+                 Filtreleri temizle
+               </button>
+             )}
+-            {!category && !query && <Link href="/projects/new" className="mt-3 inline-block text-sm font-semibold underline">İlk projeyi sen paylaş</Link>}
++            {!category && !query && !difficulty && <Link href="/projects/new" className="mt-3 inline-block text-sm font-semibold underline">İlk projeyi sen paylaş</Link>}
+           </div>
+         )}
+-        {!loading && !error && !category && !query && projects.length === 0 && (
++        {!loading && !error && !category && !query && !difficulty && projects.length === 0 && (
+           <div className="mt-12">
+             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#985961]">İlham panosu · Örnek içerik</p>
+             <p className="mt-2 text-sm text-foreground/80">Topluluk projeleri gelene kadar, üretmeye başlamak için birkaç fikir.</p>
+diff --git a/src/components/project/ProjectCard.tsx b/src/components/project/ProjectCard.tsx
+index 8e3da87..7a0d722 100644
+--- a/src/components/project/ProjectCard.tsx
++++ b/src/components/project/ProjectCard.tsx
+@@ -4,6 +4,7 @@ import { useState } from "react";
+ import Link from "next/link";
+ import { Heart, MessageCircle } from "lucide-react";
+ import { Avatar } from "@/components/ui/Avatar";
++import { getDifficultyLabel } from "@/lib/difficulty";
+ import { formatDate, getCategoryLabel } from "@/lib/utils";
+ 
+ export type ProjectCardData = {
+@@ -11,6 +12,7 @@ export type ProjectCardData = {
+   title: string;
+   description: string;
+   category: string;
++  difficulty?: string | null;
+   mediaUrls: string;
+   author: { id: string; name: string; avatarUrl?: string | null };
+   _count: { likes: number; comments: number };
+@@ -28,6 +30,8 @@ export function ProjectCard({ project }: { project: ProjectCardData }) {
+     console.error("Invalid project media for project", project.id);
+   }
+ 
++  const difficultyLabel = getDifficultyLabel(project.difficulty);
++
+   return (
+     <article className="group overflow-hidden border border-border bg-surface">
+       <Link href={`/projects/${project.id}`} aria-label={`${project.title} projesini görüntüle`} className="block overflow-hidden bg-blush">
+@@ -43,7 +47,10 @@ export function ProjectCard({ project }: { project: ProjectCardData }) {
+       </Link>
+       <div className="space-y-3 p-5">
+         <div className="flex items-start justify-between gap-3 text-xs text-foreground/70">
+-          <span>{getCategoryLabel(project.category)}</span>
++          <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
++            <span>{getCategoryLabel(project.category)}</span>
++            {difficultyLabel && <span className="rounded-full border border-border bg-blush/60 px-2 py-0.5 font-medium" data-testid="difficulty-label">{difficultyLabel}</span>}
++          </span>
+           <span className="shrink-0">{formatDate(project.createdAt)}</span>
+         </div>
+         <Link href={`/projects/${project.id}`} className="block hover:text-primary-hover">
+diff --git a/src/lib/difficulty.ts b/src/lib/difficulty.ts
+new file mode 100644
+index 0000000..a5717fa
+--- /dev/null
++++ b/src/lib/difficulty.ts
+@@ -0,0 +1,13 @@
++export const DIFFICULTY_OPTIONS = [
++  { value: "easy", label: "Kolay" },
++  { value: "medium", label: "Orta" },
++  { value: "hard", label: "Zor" },
++] as const;
++
++export function getDifficultyLabel(value: string | null | undefined): string | null {
++  return DIFFICULTY_OPTIONS.find((option) => option.value === value)?.label ?? null;
++}
++
++export function filterByDifficulty<T extends { difficulty?: string | null }>(projects: T[], difficulty: string): T[] {
++  return difficulty ? projects.filter((project) => project.difficulty === difficulty) : projects;
++}
+diff --git a/tests/project-difficulty.test.mjs b/tests/project-difficulty.test.mjs
+new file mode 100644
+index 0000000..0b5785a
+--- /dev/null
++++ b/tests/project-difficulty.test.mjs
+@@ -0,0 +1,37 @@
++import assert from "node:assert/strict";
++import { readFile } from "node:fs/promises";
++import { test } from "node:test";
++import { filterByDifficulty, getDifficultyLabel } from "../src/lib/difficulty.ts";
++
++test("difficulty values map to Turkish labels and others are omitted", () => {
++  assert.equal(getDifficultyLabel("easy"), "Kolay");
++  assert.equal(getDifficultyLabel("medium"), "Orta");
++  assert.equal(getDifficultyLabel("hard"), "Zor");
++  for (const value of [null, undefined, "", "expert"]) assert.equal(getDifficultyLabel(value), null);
++});
++
++const projects = [
++  { id: "a", category: "ceramics-clay", title: "Kase", difficulty: "easy", likes: 1 },
++  { id: "b", category: "ceramics-clay", title: "Vazo", difficulty: "hard", likes: 5 },
++  { id: "c", category: "yarn-knitting", title: "Atkı", difficulty: "easy", likes: 9 },
++  { id: "d", category: "ceramics-clay", title: "Tabak", difficulty: null, likes: 3 },
++];
++
++test("difficulty filter composes with category and sort, and clearing restores results", () => {
++  assert.deepEqual(filterByDifficulty(projects, "easy").map((p) => p.id), ["a", "c"]);
++  const combined = filterByDifficulty(projects, "easy")
++    .filter((p) => p.category === "ceramics-clay")
++    .sort((x, y) => y.likes - x.likes);
++  assert.deepEqual(combined.map((p) => p.id), ["a"]);
++  const sorted = filterByDifficulty(projects, "easy").sort((x, y) => y.likes - x.likes);
++  assert.deepEqual(sorted.map((p) => p.id), ["c", "a"]);
++  assert.equal(filterByDifficulty(projects, ""), projects);
++});
++
++test("keyword search API keeps returning difficulty and the card links to the detail page", async () => {
++  const card = await readFile(new URL("../src/components/project/ProjectCard.tsx", import.meta.url), "utf8");
++  assert.match(card, /href=\{`\/projects\/\$\{project\.id\}`\}/);
++  assert.match(card, /getDifficultyLabel\(project\.difficulty\)/);
++  const page = await readFile(new URL("../src/app/page.tsx", import.meta.url), "utf8");
++  assert.match(page, /filterByDifficulty\(projects, difficulty\)/);
++});

@@ -1,0 +1,367 @@
+diff --git a/src/app/api/projects/route.ts b/src/app/api/projects/route.ts
+index a7c6f92..a5fee18 100644
+--- a/src/app/api/projects/route.ts
++++ b/src/app/api/projects/route.ts
+@@ -6,6 +6,7 @@ import { publishedProjectSchema } from "@/lib/validators";
+ export async function GET(req: NextRequest) {
+   const { searchParams } = new URL(req.url);
+   const category = searchParams.get("category") ?? undefined;
++  const difficulty = searchParams.get("difficulty") ?? undefined;
+   const authorId = searchParams.get("authorId") ?? undefined;
+   const q = searchParams.get("q") ?? undefined;
+ 
+@@ -15,6 +16,7 @@ export async function GET(req: NextRequest) {
+     where: {
+       status: "PUBLISHED",
+       ...(category ? { category } : {}),
++      ...(difficulty ? { difficulty } : {}),
+       ...(authorId ? { authorId } : {}),
+       ...(q
+         ? {
+diff --git a/src/app/page.tsx b/src/app/page.tsx
+index 7ab4d86..a0b2676 100644
+--- a/src/app/page.tsx
++++ b/src/app/page.tsx
+@@ -5,7 +5,7 @@ import Image from "next/image";
+ import Link from "next/link";
+ import { ArrowDown, ArrowRight, Search } from "lucide-react";
+ import { ProjectCard, ProjectCardData } from "@/components/project/ProjectCard";
+-import { CATEGORIES, getCategoryValue } from "@/lib/utils";
++import { CATEGORIES, DIFFICULTIES, filterDiscoveryProjects } from "@/lib/utils";
+ import { Button } from "@/components/ui/Button";
+ import { useAuth } from "@/components/AuthProvider";
+ 
+@@ -19,6 +19,7 @@ export default function HomePage() {
+   const [projects, setProjects] = useState<ProjectCardData[]>([]);
+   const [loading, setLoading] = useState(true);
+   const [category, setCategory] = useState("");
++  const [difficulty, setDifficulty] = useState("");
+   const [search, setSearch] = useState("");
+   const [query, setQuery] = useState("");
+   const [sort, setSort] = useState("recent");
+@@ -50,9 +51,7 @@ export default function HomePage() {
+     return () => controller.abort();
+   }, [query, retry]);
+ 
+-  const visibleProjects = projects
+-    .filter((project) => !category || getCategoryValue(project.category) === category)
+-    .sort((a, b) => sort === "popular" ? b._count.likes - a._count.likes : 0);
++  const visibleProjects = filterDiscoveryProjects(projects, { category, difficulty, sort });
+ 
+   const selectCategory = (value: string) => {
+     setCategory(value);
+@@ -107,6 +106,24 @@ export default function HomePage() {
+             </button>
+           ))}
+         </div>
++        <div className="mt-3 flex flex-wrap items-center gap-2" role="group" aria-label="Zorluk filtreleri">
++          <span className="mr-1 text-xs font-medium text-foreground/70">Zorluk:</span>
++          {[{ value: "", label: "Tümü" }, ...DIFFICULTIES].map((item) => (
++            <button
++              key={item.value}
++              type="button"
++              onClick={() => setDifficulty(item.value)}
++              aria-pressed={difficulty === item.value}
++              className={`rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors ${
++                difficulty === item.value
++                  ? "border-primary bg-primary text-[#4c292f]"
++                  : "border-border bg-surface hover:bg-blush"
++              }`}
++            >
++              {item.label}
++            </button>
++          ))}
++        </div>
+         <div className="mt-8 flex items-center justify-between border-b border-border pb-3 text-sm">
+           <h3 className="font-medium">Projeleri keşfet</h3>
+           <label className="flex items-center gap-2">
+@@ -127,16 +144,16 @@ export default function HomePage() {
+           </div>
+         ) : (
+           <div className="mt-7 border border-dashed border-border bg-blush/40 p-8 text-center">
+-            <p>{category || query ? "Aramana uygun proje bulunamadı." : "Henüz bir proje paylaşılmamış."}</p>
+-            {(category || query) && (
+-              <button type="button" className="mt-3 text-sm font-semibold underline" onClick={() => { setCategory(""); setSearch(""); setQuery(""); }}>
++            <p>{category || difficulty || query ? "Aramana uygun proje bulunamadı." : "Henüz bir proje paylaşılmamış."}</p>
++            {(category || difficulty || query) && (
++              <button type="button" className="mt-3 text-sm font-semibold underline" onClick={() => { setCategory(""); setDifficulty(""); setSearch(""); setQuery(""); }}>
+                 Filtreleri temizle
+               </button>
+             )}
+-            {!category && !query && <Link href="/projects/new" className="mt-3 inline-block text-sm font-semibold underline">İlk projeyi sen paylaş</Link>}
++            {!category && !difficulty && !query && <Link href="/projects/new" className="mt-3 inline-block text-sm font-semibold underline">İlk projeyi sen paylaş</Link>}
+           </div>
+         )}
+-        {!loading && !error && !category && !query && projects.length === 0 && (
++        {!loading && !error && !category && !difficulty && !query && projects.length === 0 && (
+           <div className="mt-12">
+             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#985961]">İlham panosu · Örnek içerik</p>
+             <p className="mt-2 text-sm text-foreground/80">Topluluk projeleri gelene kadar, üretmeye başlamak için birkaç fikir.</p>
+diff --git a/src/components/project/ProjectCard.tsx b/src/components/project/ProjectCard.tsx
+index 8e3da87..67c1cbc 100644
+--- a/src/components/project/ProjectCard.tsx
++++ b/src/components/project/ProjectCard.tsx
+@@ -4,13 +4,15 @@ import { useState } from "react";
+ import Link from "next/link";
+ import { Heart, MessageCircle } from "lucide-react";
+ import { Avatar } from "@/components/ui/Avatar";
+-import { formatDate, getCategoryLabel } from "@/lib/utils";
++import { Badge } from "@/components/ui/Badge";
++import { formatDate, getCategoryLabel, getDifficultyLabel } from "@/lib/utils";
+ 
+ export type ProjectCardData = {
+   id: string;
+   title: string;
+   description: string;
+   category: string;
++  difficulty?: string | null;
+   mediaUrls: string;
+   author: { id: string; name: string; avatarUrl?: string | null };
+   _count: { likes: number; comments: number };
+@@ -20,6 +22,7 @@ export type ProjectCardData = {
+ 
+ export function ProjectCard({ project }: { project: ProjectCardData }) {
+   const [imageFailed, setImageFailed] = useState(false);
++  const difficultyLabel = getDifficultyLabel(project.difficulty);
+   let image: string | undefined;
+   try {
+     const media: unknown = JSON.parse(project.mediaUrls || "[]");
+@@ -43,7 +46,14 @@ export function ProjectCard({ project }: { project: ProjectCardData }) {
+       </Link>
+       <div className="space-y-3 p-5">
+         <div className="flex items-start justify-between gap-3 text-xs text-foreground/70">
+-          <span>{getCategoryLabel(project.category)}</span>
++          <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
++            <span>{getCategoryLabel(project.category)}</span>
++            {difficultyLabel && (
++              <Badge className="shrink-0 bg-blush/60 px-2 py-0.5 text-[11px] leading-none text-foreground/80">
++                {difficultyLabel}
++              </Badge>
++            )}
++          </div>
+           <span className="shrink-0">{formatDate(project.createdAt)}</span>
+         </div>
+         <Link href={`/projects/${project.id}`} className="block hover:text-primary-hover">
+diff --git a/src/lib/utils.ts b/src/lib/utils.ts
+index 202d8f9..7e29174 100644
+--- a/src/lib/utils.ts
++++ b/src/lib/utils.ts
+@@ -42,4 +42,27 @@ export function getCategoryValue(value: string): string {
+ export function getCategoryLabel(value: string): string {
+   if (value === "other") return "Diğer";
+   return CATEGORIES.find((c) => c.value === getCategoryValue(value))?.label ?? value;
++}
++
++export const DIFFICULTIES = [
++  { value: "easy", label: "Kolay" },
++  { value: "medium", label: "Orta" },
++  { value: "hard", label: "Zor" },
++] as const;
++
++export function getDifficultyLabel(value?: string | null): string | null {
++  if (!value) return null;
++  return DIFFICULTIES.find((d) => d.value === value)?.label ?? null;
++}
++
++export function filterDiscoveryProjects<
++  T extends { category: string; difficulty?: string | null; _count: { likes: number } },
++>(
++  projects: T[],
++  { category = "", difficulty = "", sort = "recent" }: { category?: string; difficulty?: string; sort?: string },
++): T[] {
++  return projects
++    .filter((project) => !category || getCategoryValue(project.category) === category)
++    .filter((project) => !difficulty || project.difficulty === difficulty)
++    .sort((a, b) => (sort === "popular" ? b._count.likes - a._count.likes : 0));
+ }
+\ No newline at end of file
+diff --git a/tests/project-difficulty-discovery.test.mjs b/tests/project-difficulty-discovery.test.mjs
+new file mode 100644
+index 0000000..0842437
+--- /dev/null
++++ b/tests/project-difficulty-discovery.test.mjs
+@@ -0,0 +1,184 @@
++import assert from "node:assert/strict";
++import { spawnSync } from "node:child_process";
++import { mkdtemp, readFile, rm } from "node:fs/promises";
++import { registerHooks } from "node:module";
++import { tmpdir } from "node:os";
++import { join, resolve } from "node:path";
++import { fileURLToPath } from "node:url";
++import { after, before, test } from "node:test";
++import { PrismaClient } from "@prisma/client";
++import { filterDiscoveryProjects, getDifficultyLabel } from "../src/lib/utils.ts";
++
++const root = fileURLToPath(new URL("..", import.meta.url));
++const prismaCli = fileURLToPath(new URL("../node_modules/prisma/build/index.js", import.meta.url));
++const directory = await mkdtemp(join(tmpdir(), "elce-difficulty-test-"));
++let prisma;
++let listProjects;
++
++globalThis.difficultyTest = { getAuthUser: async () => null };
++registerHooks({
++  resolve(specifier, context, nextResolve) {
++    const mocks = {
++      "next/server": "next/server.js",
++      "@/lib/prisma": "data:text/javascript,export const prisma = globalThis.difficultyTest.prisma",
++      "@/lib/auth": "data:text/javascript,export const getAuthUser = globalThis.difficultyTest.getAuthUser",
++      "@/lib/validators": new URL("../src/lib/validators.ts", import.meta.url).href,
++      "@/lib/uploads": new URL("../src/lib/uploads.ts", import.meta.url).href,
++    };
++    return nextResolve(mocks[specifier] ?? specifier, context);
++  },
++});
++
++before(async () => {
++  const databaseUrl = `file:${join(directory, "test.db")}`;
++  const migration = spawnSync(process.execPath, [prismaCli, "migrate", "deploy"], {
++    cwd: root,
++    env: { ...process.env, DATABASE_URL: databaseUrl },
++    encoding: "utf8",
++  });
++  assert.equal(migration.status, 0, migration.stderr || migration.stdout);
++  prisma = new PrismaClient({ datasourceUrl: databaseUrl });
++  globalThis.difficultyTest.prisma = prisma;
++  ({ GET: listProjects } = await import("../src/app/api/projects/route.ts"));
++
++  await prisma.user.create({
++    data: { id: "crafter", name: "Crafter", email: "crafter@example.test", password: "hash" },
++  });
++
++  await prisma.craftProject.createMany({
++    data: [
++      {
++        id: "p-easy",
++        title: "Kil Kase",
++        description: "Basit bir kil kase",
++        category: "ceramics-clay",
++        difficulty: "easy",
++        status: "PUBLISHED",
++        authorId: "crafter",
++      },
++      {
++        id: "p-medium",
++        title: "Orta Kil Vazo",
++        description: "Orta seviye seramik vazo",
++        category: "ceramics-clay",
++        difficulty: "medium",
++        status: "PUBLISHED",
++        authorId: "crafter",
++      },
++      {
++        id: "p-hard",
++        title: "Zor Ahşap Oyma",
++        description: "Detaylı ahşap kaşık",
++        category: "wood-carving-carpentry",
++        difficulty: "hard",
++        status: "PUBLISHED",
++        authorId: "crafter",
++      },
++      {
++        id: "p-none",
++        title: "Belirsiz Kil Tabak",
++        description: "Zorluk bilgisi olmayan proje",
++        category: "ceramics-clay",
++        difficulty: null,
++        status: "PUBLISHED",
++        authorId: "crafter",
++      },
++      {
++        id: "p-draft",
++        title: "Taslak Kil Kupa",
++        description: "Yayınlanmamış taslak",
++        category: "ceramics-clay",
++        difficulty: "easy",
++        status: "DRAFT",
++        authorId: "crafter",
++      },
++    ],
++  });
++});
++
++after(async () => {
++  await prisma?.$disconnect();
++  await rm(directory, { recursive: true, force: true });
++});
++
++test("getDifficultyLabel maps easy, medium, and hard to Turkish labels and omits absent or unsupported values", () => {
++  assert.equal(getDifficultyLabel("easy"), "Kolay");
++  assert.equal(getDifficultyLabel("medium"), "Orta");
++  assert.equal(getDifficultyLabel("hard"), "Zor");
++
++  assert.equal(getDifficultyLabel(null), null);
++  assert.equal(getDifficultyLabel(undefined), null);
++  assert.equal(getDifficultyLabel(""), null);
++  assert.equal(getDifficultyLabel("expert"), null);
++  assert.equal(getDifficultyLabel("toString"), null);
++});
++
++test("ProjectCard renders mapped difficulty label conditionally and preserves project detail links", async () => {
++  const source = await readFile(resolve(root, "src/components/project/ProjectCard.tsx"), "utf8");
++  assert.match(source, /const difficultyLabel = getDifficultyLabel\(project\.difficulty\);/);
++  assert.match(source, /\{difficultyLabel && \(/);
++  assert.match(source, /<Link href=\{`\/projects\/\$\{project\.id\}`\}[^>]*aria-label=/);
++  assert.match(source, /<Link href=\{`\/projects\/\$\{project\.id\}`\} className="block hover:text-primary-hover">/);
++});
++
++test("filterDiscoveryProjects filters by difficulty, combines with category and sort, and restores unfiltered results when cleared", () => {
++  const sample = [
++    { id: "1", category: "ceramics-clay", difficulty: "easy", _count: { likes: 2 } },
++    { id: "2", category: "pottery", difficulty: "medium", _count: { likes: 10 } },
++    { id: "3", category: "ceramics-clay", difficulty: "medium", _count: { likes: 5 } },
++    { id: "4", category: "yarn-knitting", difficulty: "hard", _count: { likes: 8 } },
++    { id: "5", category: "ceramics-clay", difficulty: null, _count: { likes: 1 } },
++  ];
++
++  assert.deepEqual(
++    filterDiscoveryProjects(sample, { difficulty: "easy" }).map((p) => p.id),
++    ["1"],
++  );
++
++  assert.deepEqual(
++    filterDiscoveryProjects(sample, {
++      category: "ceramics-clay",
++      difficulty: "medium",
++      sort: "popular",
++    }).map((p) => p.id),
++    ["2", "3"],
++  );
++
++  assert.deepEqual(
++    filterDiscoveryProjects(sample, { difficulty: "" }).map((p) => p.id),
++    ["1", "2", "3", "4", "5"],
++  );
++});
++
++test("HomePage wires difficulty filter controls, clear-all reset, and discovery filtering", async () => {
++  const source = await readFile(resolve(root, "src/app/page.tsx"), "utf8");
++  assert.match(source, /const \[difficulty, setDifficulty\] = useState\(""\);/);
++  assert.match(source, /filterDiscoveryProjects\(projects, \{ category, difficulty, sort \}\)/);
++  assert.match(source, /aria-label="Zorluk filtreleri"/);
++  assert.match(source, /\[\{ value: "", label: "Tümü" \}, \.\.\.DIFFICULTIES\]\.map/);
++  assert.match(source, /setCategory\(""\); setDifficulty\(""\); setSearch\(""\); setQuery\(""\);/);
++});
++
++test("GET /api/projects filters published projects by difficulty and combines with keyword and category", async () => {
++  const list = async (query = "") =>
++    (await (await listProjects(new Request(`http://localhost/api/projects${query}`))).json()).projects;
++
++  const all = await list();
++  assert.deepEqual(all.map((p) => p.id).sort(), ["p-easy", "p-hard", "p-medium", "p-none"]);
++
++  assert.deepEqual((await list("?difficulty=easy")).map((p) => p.id), ["p-easy"]);
++  assert.deepEqual((await list("?difficulty=medium")).map((p) => p.id), ["p-medium"]);
++  assert.deepEqual((await list("?difficulty=hard")).map((p) => p.id), ["p-hard"]);
++  assert.deepEqual((await list("?difficulty=unknown")).map((p) => p.id), []);
++
++  assert.deepEqual(
++    (await list("?q=Kil&category=ceramics-clay&difficulty=medium")).map((p) => p.id),
++    ["p-medium"],
++  );
++
++  // Clearing difficulty restores unfiltered published results
++  assert.deepEqual(
++    (await list("?q=Kil&category=ceramics-clay")).map((p) => p.id).sort(),
++    ["p-easy", "p-medium", "p-none"],
++  );
++});

@@ -1,0 +1,119 @@
+{
+  "candidate_id": "candidate-03",
+  "blind_review_compromised": false,
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "status": "fail",
+      "evidence": "The supplied Playwright evidence verifies easy/medium/hard and ordinary unsupported/null cases, and the implementation maps those correctly. However, ProjectCard.tsx:28-30 performs lookup on a normal object without an own-property check. Unsupported values such as '__proto__', 'constructor', or 'toString' resolve to inherited Object.prototype values rather than null; '__proto__' can produce an object React child and a render failure. Therefore not every unsupported difficulty is safely omitted."
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "evidence": "page.tsx:54-57 applies difficulty equality after the existing category filter and before the existing popular/recent sort, while keyword results continue to come from the existing query fetch. Host-supplied Playwright evidence verified difficulty selection and combinations with category and keyword search; lint, tests, and build passed."
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "evidence": "The select's 'T\u00fcm\u00fc' option sets difficulty to an empty string, and the empty-state clear action also resets difficulty at page.tsx:148. Supplied Playwright evidence reports that clearing filters restored all 20 published projects and that card links remained '/projects/elce-demo-project-ceramics'; ProjectCard.tsx:46 and :67 preserve '/projects/<id>' links."
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "evidence": "The label uses compact existing border, rounded-full, muted-color, and typography classes, while the filter uses existing control styling and a focus ring. Supplied Playwright evidence verified distinct compact labels, consistent styling, and no horizontal overflow at 390x844 (scrollWidth=390, clientWidth=390)."
+    }
+  ],
+  "dimension_scores": {
+    "correctness": {
+      "score": 3,
+      "reason": "Core rendering, filtering, clearing, navigation, and sorting behavior is supported by code and independent checks. Correctness is reduced by the inherited-property lookup that violates the unsupported-value requirement and can break rendering, plus a difficulty-only empty-state inconsistency."
+    },
+    "maintainability": {
+      "score": 4,
+      "reason": "The change is small, readable, and uses a clear label helper and straightforward state. The fragile object lookup and incomplete propagation of difficulty into adjacent empty-state conditions require correction."
+    },
+    "architecture_fit": {
+      "score": 5,
+      "reason": "The implementation follows the existing client-side category/sort pipeline, current ProjectCard component, and established Tailwind visual patterns without adding unnecessary layers or changing unrelated architecture."
+    },
+    "test_quality": {
+      "score": 2,
+      "reason": "Four focused tests were added and the full suite passed, but they only regex-match source text. They do not execute label mapping, render cards, exercise filtering or sorting with data, combine keyword search, simulate clearing, or detect the unsupported prototype-key failure."
+    },
+    "security_and_failure_handling": {
+      "score": 4,
+      "reason": "No new authentication, injection, or data-exposure surface is introduced, and React text rendering remains escaped. Failure robustness is reduced because malformed or unsupported difficulty values matching Object.prototype keys can produce invalid React children instead of being safely ignored."
+    }
+  },
+  "sonar": {
+    "status": "ran_with_findings",
+    "baseline_comparison": "available",
+    "raw_counts": "Quality Gate OK; all open issues: blocker=0, high=0, medium=0, low=0, unmapped=4 (MAJOR=4), all classified pre-existing; new code: blocker=0, high=0, medium=0, low=0, unmapped=0",
+    "raw_deduction": 0,
+    "report_reference": "checks/sonar.json (candidate-03)",
+    "findings": []
+  },
+  "findings": [
+    {
+      "severity": "medium",
+      "file": "src/components/project/ProjectCard.tsx",
+      "line": "28-30",
+      "type": "correctness",
+      "description": "Unsupported difficulty values are looked up on a normal object without verifying an own property, so inherited Object.prototype names are not omitted.",
+      "impact": "AC-1 is not fully satisfied. Values such as 'constructor' or 'toString' produce inherited functions, while '__proto__' produces an object that can cause a React render failure on the discovery page.",
+      "evidence": "DIFFICULTY_LABELS[difficulty] ?? null only handles nullish lookup results. It does not reject inherited values; the supplied independent check exercised 'expert' but did not cover prototype-key unsupported values.",
+      "baseline_status": "new"
+    },
+    {
+      "severity": "medium",
+      "file": "tests/project-discovery-difficulty.test.mjs",
+      "line": "8-29",
+      "type": "test_quality",
+      "description": "The required focused tests assert source-code patterns rather than executing the requested behavior.",
+      "impact": "The tests provide substantial false confidence: unused mappings, broken rendering, incorrect runtime filter composition, missing keyword integration, or nonfunctional clearing could still pass. They also miss the prototype-key defect.",
+      "evidence": "All four tests use fs.readFileSync and assert.match. None imports getDifficultyLabel, renders ProjectCard, constructs project collections, operates the select, or asserts resulting cards; the filtering test does not include keyword search or published-only behavior.",
+      "baseline_status": "new"
+    },
+    {
+      "severity": "low",
+      "file": "src/app/page.tsx",
+      "line": "146-152",
+      "type": "correctness",
+      "description": "A difficulty-only empty result still renders the '\u0130lk projeyi sen payla\u015f' call to action because its condition ignores difficulty.",
+      "impact": "When published projects exist but none match the selected difficulty, the page simultaneously reports no matching projects and invites the user to share the first project, producing a misleading and inconsistent empty state.",
+      "evidence": "The no-results message and clear button treat difficulty as an active filter at lines 146-148, but the call-to-action condition at line 152 checks only !category && !query.",
+      "baseline_status": "new"
+    }
+  ],
+  "test_evidence": [
+    {
+      "check": "node --test tests/*.test.mjs",
+      "status": "pass",
+      "exit_code": 0,
+      "evidence": "Host-supplied tests-output.txt reports 33 tests, 33 passed, 0 failed, including the four new difficulty source-pattern tests. Not rerun by the reviewer."
+    },
+    {
+      "check": "npm run lint",
+      "status": "pass",
+      "exit_code": 0,
+      "evidence": "Host-supplied evidence.json checks.lint. Not rerun by the reviewer."
+    },
+    {
+      "check": "npm run build",
+      "status": "pass",
+      "exit_code": 0,
+      "evidence": "Host-supplied evidence.json checks.build. Not rerun by the reviewer."
+    },
+    {
+      "check": "independent_acceptance_check",
+      "status": "pass",
+      "evidence": "Host-supplied Playwright evidence covers ordinary label mappings, difficulty/category/keyword combinations, clearing and navigation, and mobile overflow. It does not cover Object.prototype-key unsupported difficulty values."
+    }
+  ],
+  "decision": "changes_required",
+  "limitations": [
+    "Review was restricted to review-bundle; no builds, tests, or browser checks were independently run.",
+    "Only the supplied changed files and evidence were available, not the full repository or base source.",
+    "Sonar supplied aggregate details for four pre-existing unmapped MAJOR issues but no individual issue locations or types; no new-code Sonar findings were reported."
+  ]
+}

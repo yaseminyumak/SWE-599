@@ -1,0 +1,78 @@
+{
+  "candidate_id": "candidate-04",
+  "changed_files": [
+    "src/app/page.tsx",
+    "src/components/project/ProjectCard.tsx",
+    "src/lib/utils.ts",
+    "tests/project-discovery-difficulty.test.mjs"
+  ],
+  "checks": {
+    "lint": {
+      "passed": true,
+      "exit_code": 0
+    },
+    "tests": {
+      "passed": true,
+      "exit_code": 0
+    },
+    "build": {
+      "passed": true,
+      "exit_code": 0
+    }
+  },
+  "independent_acceptance_check": {
+    "candidate_id": "candidate-04",
+    "AC-1": {
+      "status": "pass",
+      "evidence": "Live Playwright check on seeded DB verified easy->'Kolay', medium->'Orta', hard->'Zor', while unsupported ('expert') and null difficulties omit the label."
+    },
+    "AC-2": {
+      "status": "pass",
+      "evidence": "Live Playwright check (select control) verified selecting 'Kolay' returned 2 matching projects, combined with category filter -> 1, combined with keyword search 'seramik' -> 1."
+    },
+    "AC-3": {
+      "status": "pass",
+      "evidence": "Clearing difficulty, category, and search filters restored all 20 published projects; card links remained '/projects/elce-demo-project-ceramics'."
+    },
+    "AC-4": {
+      "status": "pass",
+      "evidence": "Live Playwright check verified consistent filter/card styling, compact difficulty label distinct from title, and zero horizontal overflow on 390x844 mobile viewport (scrollWidth=390, clientWidth=390)."
+    }
+  },
+  "sonar": {
+    "status": "ran_with_findings",
+    "baseline_comparison": "available",
+    "indexed_files": 47,
+    "quality_gate_status": "OK",
+    "total_open_issues": 4,
+    "new_code_findings_count": 0,
+    "preexisting_findings_count": 4,
+    "all_issues_severity_summary": {
+      "mapped_counts": {
+        "blocker": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0
+      },
+      "unmapped_count": 4,
+      "unmapped_severities": {
+        "MAJOR": 4
+      },
+      "raw_deduction": "unknown"
+    },
+    "new_code_severity_summary": {
+      "mapped_counts": {
+        "blocker": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0
+      },
+      "unmapped_count": 0,
+      "unmapped_severities": {},
+      "raw_deduction": 0
+    },
+    "new_code_findings": [],
+    "preexisting_findings_summary": "4 open issue(s) matched the frozen baseline scan and are classified as pre_existing.",
+    "report_reference": "checks/sonar.json (candidate-04)"
+  }
+}
