@@ -299,7 +299,7 @@ function ProjectDetailPage() {
             {project.comments.map((c) => (
               <div key={c.id} className="border-b border-border pb-2">
                 <div className="flex items-center justify-between text-sm">
-                  <span className="font-medium">{c.user.name}</span>
+                  <Link href={`/profile/${c.user.id}`} className="font-medium hover:underline">{c.user.name}</Link>
                   <span className="text-foreground/60">{formatDate(c.createdAt)}</span>
                 </div>
                 <p className="text-sm text-foreground/80">{c.content}</p>
