@@ -1,0 +1,480 @@
+diff --git a/src/app/api/projects/[id]/route.ts b/src/app/api/projects/[id]/route.ts
+index 874ce69..585e7fd 100644
+--- a/src/app/api/projects/[id]/route.ts
++++ b/src/app/api/projects/[id]/route.ts
+@@ -24,6 +24,7 @@ export async function GET(
+       },
+       _count: { select: { likes: true, comments: true } },
+       likes: auth ? { where: { userId: auth.sub }, select: { id: true } } : false,
++      savedProjects: auth ? { where: { userId: auth.sub }, select: { id: true } } : false,
+     },
+   });
+ 
+@@ -32,7 +33,9 @@ export async function GET(
+   const data = {
+     ...project,
+     likedByMe: Array.isArray(project.likes) ? project.likes.length > 0 : false,
++    savedByMe: Array.isArray(project.savedProjects) ? project.savedProjects.length > 0 : false,
+     likes: undefined,
++    savedProjects: undefined,
+   };
+ 
+   return NextResponse.json({ project: data });
+@@ -133,4 +136,4 @@ export async function DELETE(
+     console.error("Unable to delete project", err);
+     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/app/api/projects/route.ts b/src/app/api/projects/route.ts
+index a7c6f92..bfb53a3 100644
+--- a/src/app/api/projects/route.ts
++++ b/src/app/api/projects/route.ts
+@@ -34,13 +34,16 @@ export async function GET(req: NextRequest) {
+       steps: { orderBy: { order: "asc" } },
+       _count: { select: { likes: true, comments: true } },
+       likes: auth ? { where: { userId: auth.sub }, select: { id: true } } : false,
++      savedProjects: auth ? { where: { userId: auth.sub }, select: { id: true } } : false,
+     },
+   });
+ 
+   const data = projects.map((p) => ({
+     ...p,
+     likedByMe: Array.isArray(p.likes) ? p.likes.length > 0 : false,
++    savedByMe: Array.isArray(p.savedProjects) ? p.savedProjects.length > 0 : false,
+     likes: undefined,
++    savedProjects: undefined,
+   }));
+ 
+   return NextResponse.json({ projects: data });
+@@ -101,4 +104,4 @@ export async function POST(req: NextRequest) {
+     console.error(err);
+     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/app/api/users/[id]/route.ts b/src/app/api/users/[id]/route.ts
+index fc8dca9..203efa1 100644
+--- a/src/app/api/users/[id]/route.ts
++++ b/src/app/api/users/[id]/route.ts
+@@ -31,6 +31,20 @@ export async function GET(
+           _count: { select: { likes: true, comments: true } },
+         },
+       },
++      savedProjects: {
++        where: {
++          project: { status: "PUBLISHED" },
++        },
++        orderBy: { createdAt: "desc" },
++        select: {
++          project: {
++            include: {
++              author: { select: { id: true, name: true, avatarUrl: true } },
++              _count: { select: { likes: true, comments: true } },
++            },
++          },
++        },
++      },
+     },
+   });
+   if (!user) return NextResponse.json({ error: "Not found" }, { status: 404 });
+@@ -39,8 +53,17 @@ export async function GET(
+     where: { followerId_followingId: { followerId: auth.sub, followingId: id } },
+     select: { id: true },
+   }) : null;
++  const isOwner = auth?.sub === id;
+   return NextResponse.json(
+-    { user: { ...user, isFollowing: follow !== null } },
++    {
++      user: {
++        ...user,
++        isFollowing: follow !== null,
++        savedProjects: isOwner
++          ? user.savedProjects.map(({ project }) => project)
++          : undefined,
++      },
++    },
+     { headers: { "Cache-Control": "private, no-store" } }
+   );
+ }
+@@ -89,4 +112,4 @@ export async function PATCH(
+     console.error("Unable to update profile", error);
+     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/app/profile/[id]/page.tsx b/src/app/profile/[id]/page.tsx
+index 7606aba..4ccc402 100644
+--- a/src/app/profile/[id]/page.tsx
++++ b/src/app/profile/[id]/page.tsx
+@@ -35,6 +35,16 @@ type Profile = {
+     createdAt: string;
+     _count: { likes: number; comments: number };
+   }[];
++  savedProjects?: {
++    id: string;
++    title: string;
++    description: string;
++    category: string;
++    mediaUrls: string;
++    createdAt: string;
++    author: { id: string; name: string; avatarUrl?: string | null };
++    _count: { likes: number; comments: number };
++  }[];
+ };
+ 
+ function ProfilePage() {
+@@ -113,6 +123,23 @@ function ProfilePage() {
+           ))}
+         </div>
+       )}
++      {user?.id === profile.id && (
++        <>
++          <h2 className="font-serif text-xl text-foreground">Kaydedilenler</h2>
++          {profile.savedProjects && profile.savedProjects.length > 0 ? (
++            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
++              {profile.savedProjects.map((p) => (
++                <ProjectCard
++                  key={p.id}
++                  project={{ ...p, likedByMe: false, savedByMe: true } satisfies ProjectCardData}
++                />
++              ))}
++            </div>
++          ) : (
++            <p className="text-foreground/60">Henüz kaydedilmiş proje yok.</p>
++          )}
++        </>
++      )}
+     </div>
+   );
+ }
+diff --git a/src/app/projects/[id]/page.tsx b/src/app/projects/[id]/page.tsx
+index d812197..c18d385 100644
+--- a/src/app/projects/[id]/page.tsx
++++ b/src/app/projects/[id]/page.tsx
+@@ -5,6 +5,7 @@ import { Suspense } from "react";
+ import { useEffect, useState } from "react";
+ import { useParams, useRouter } from "next/navigation";
+ import Link from "next/link";
++import { Bookmark } from "lucide-react";
+ import { useAuth } from "@/components/AuthProvider";
+ import { Button } from "@/components/ui/Button";
+ import { Card, CardContent, CardHeader } from "@/components/ui/Card";
+@@ -31,6 +32,7 @@ type Project = {
+   }[];
+   _count: { likes: number; comments: number };
+   likedByMe: boolean;
++  savedByMe: boolean;
+   createdAt: string;
+ };
+ 
+@@ -47,6 +49,7 @@ function ProjectDetailPage() {
+   const [loadError, setLoadError] = useState<string | null>(null);
+   const [actionError, setActionError] = useState<string | null>(null);
+   const [actionLoading, setActionLoading] = useState(false);
++  const [saved, setSaved] = useState(false);
+ 
+   const load = async () => {
+     setLoading(true);
+@@ -62,6 +65,7 @@ function ProjectDetailPage() {
+       setProject(data.project);
+       setLikes(data.project._count.likes);
+       setLiked(data.project.likedByMe);
++      setSaved(data.project.savedByMe);
+     } catch (err) {
+       console.error(err);
+       setLoadError("Proje yüklenemedi. Lütfen tekrar deneyin.");
+@@ -70,6 +74,25 @@ function ProjectDetailPage() {
+     }
+   };
+ 
++  const toggleSave = async () => {
++    if (!user) {
++      router.push("/login");
++      return;
++    }
++    setActionLoading(true);
++    setActionError(null);
++    try {
++      const res = await fetch(`/api/projects/${id}/save`, { method: saved ? "DELETE" : "PUT" });
++      if (!res.ok) throw new Error(`Save request failed: ${res.status}`);
++      setSaved(!saved);
++    } catch (err) {
++      console.error(err);
++      setActionError("Kaydetme durumu güncellenemedi. Lütfen tekrar deneyin.");
++    } finally {
++      setActionLoading(false);
++    }
++  };
++
+   useEffect(() => {
+     // eslint-disable-next-line react-hooks/set-state-in-effect
+     load();
+@@ -285,6 +308,10 @@ function ProjectDetailPage() {
+         <Button variant={liked ? "secondary" : "primary"} aria-pressed={liked} disabled={actionLoading} onClick={toggleLike}>
+           {liked ? "Beğenmekten vazgeç" : "Beğen"} · {likes}
+         </Button>
++        <Button type="button" variant={saved ? "secondary" : "ghost"} aria-pressed={saved} disabled={actionLoading} onClick={toggleSave}>
++          <Bookmark size={16} aria-hidden="true" className={saved ? "fill-current" : ""} />
++          <span className="ml-1">{saved ? "Kaydedildi" : "Kaydet"}</span>
++        </Button>
+       </div>
+       {actionError && <p role="alert" className="text-sm text-red-700">{actionError}</p>}
+ 
+diff --git a/src/components/project/ProjectCard.tsx b/src/components/project/ProjectCard.tsx
+index 7a0d722..baa7a2f 100644
+--- a/src/components/project/ProjectCard.tsx
++++ b/src/components/project/ProjectCard.tsx
+@@ -2,7 +2,7 @@
+ 
+ import { useState } from "react";
+ import Link from "next/link";
+-import { Heart, MessageCircle } from "lucide-react";
++import { Bookmark, Heart, MessageCircle } from "lucide-react";
+ import { Avatar } from "@/components/ui/Avatar";
+ import { getDifficultyLabel } from "@/lib/difficulty";
+ import { formatDate, getCategoryLabel } from "@/lib/utils";
+@@ -17,11 +17,15 @@ export type ProjectCardData = {
+   author: { id: string; name: string; avatarUrl?: string | null };
+   _count: { likes: number; comments: number };
+   likedByMe?: boolean;
++  savedByMe?: boolean;
+   createdAt: string;
+ };
+ 
+ export function ProjectCard({ project }: { project: ProjectCardData }) {
+   const [imageFailed, setImageFailed] = useState(false);
++  const [saved, setSaved] = useState(!!project.savedByMe);
++  const [saveLoading, setSaveLoading] = useState(false);
++  const [saveError, setSaveError] = useState<string | null>(null);
+   let image: string | undefined;
+   try {
+     const media: unknown = JSON.parse(project.mediaUrls || "[]");
+@@ -32,6 +36,25 @@ export function ProjectCard({ project }: { project: ProjectCardData }) {
+ 
+   const difficultyLabel = getDifficultyLabel(project.difficulty);
+ 
++  const toggleSave = async () => {
++    setSaveLoading(true);
++    setSaveError(null);
++    try {
++      const res = await fetch(`/api/projects/${project.id}/save`, { method: saved ? "DELETE" : "PUT" });
++      if (res.status === 401) {
++        setSaveError("Kaydetmek için giriş yapmalısın.");
++        return;
++      }
++      if (!res.ok) throw new Error(`Save request failed: ${res.status}`);
++      setSaved(!saved);
++    } catch (err) {
++      console.error(err);
++      setSaveError("Kaydetme durumu güncellenemedi.");
++    } finally {
++      setSaveLoading(false);
++    }
++  };
++
+   return (
+     <article className="group overflow-hidden border border-border bg-surface">
+       <Link href={`/projects/${project.id}`} aria-label={`${project.title} projesini görüntüle`} className="block overflow-hidden bg-blush">
+@@ -63,10 +86,21 @@ export function ProjectCard({ project }: { project: ProjectCardData }) {
+             <span className="truncate">{project.author.name}</span>
+           </Link>
+           <div className="flex shrink-0 items-center gap-3 text-foreground/75">
++            <button
++              type="button"
++              onClick={() => void toggleSave()}
++              disabled={saveLoading}
++              aria-pressed={saved}
++              aria-label={saved ? "Kaydı kaldır" : "Kaydet"}
++              className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-full border border-border bg-surface px-2 transition-colors hover:bg-background disabled:opacity-70"
++            >
++              <Bookmark size={15} aria-hidden="true" className={saved ? "fill-current" : ""} />
++            </button>
+             <span className="flex items-center gap-1" aria-label={`${project._count.likes} beğeni`}><Heart size={15} aria-hidden="true" />{project._count.likes}</span>
+             <span className="flex items-center gap-1" aria-label={`${project._count.comments} yorum`}><MessageCircle size={15} aria-hidden="true" />{project._count.comments}</span>
+           </div>
+         </div>
++        {saveError && <p role="alert" className="text-xs text-red-700">{saveError}</p>}
+       </div>
+     </article>
+   );
+
+diff --git a/src/app/api/projects/[id]/save/route.ts b/src/app/api/projects/[id]/save/route.ts
+new file mode 100644
+index 0000000..301ab54
+--- /dev/null
++++ b/src/app/api/projects/[id]/save/route.ts
+@@ -0,0 +1,43 @@
++import { NextResponse } from "next/server";
++import { prisma } from "@/lib/prisma";
++import { getAuthUser } from "@/lib/auth";
++
++export async function PUT(
++  _req: Request,
++  { params }: { params: Promise<{ id: string }> }
++) {
++  const auth = await getAuthUser();
++  if (!auth) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
++
++  const { id } = await params;
++  const project = await prisma.craftProject.findUnique({
++    where: { id },
++    select: { id: true, status: true },
++  });
++  if (!project || project.status !== "PUBLISHED") {
++    return NextResponse.json({ error: "Not found" }, { status: 404 });
++  }
++
++  await prisma.savedProject.upsert({
++    where: { userId_projectId: { userId: auth.sub, projectId: id } },
++    create: { userId: auth.sub, projectId: id },
++    update: {},
++  });
++
++  return NextResponse.json({ saved: true });
++}
++
++export async function DELETE(
++  _req: Request,
++  { params }: { params: Promise<{ id: string }> }
++) {
++  const auth = await getAuthUser();
++  if (!auth) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
++
++  const { id } = await params;
++  await prisma.savedProject.deleteMany({
++    where: { userId: auth.sub, projectId: id },
++  });
++
++  return NextResponse.json({ saved: false });
++}
+
+diff --git a/tests/saved-projects.test.mjs b/tests/saved-projects.test.mjs
+new file mode 100644
+index 0000000..d7e7488
+--- /dev/null
++++ b/tests/saved-projects.test.mjs
+@@ -0,0 +1,120 @@
++import assert from "node:assert/strict";
++import { spawnSync } from "node:child_process";
++import { mkdtemp, rm } from "node:fs/promises";
++import { registerHooks } from "node:module";
++import { tmpdir } from "node:os";
++import { join } from "node:path";
++import { fileURLToPath } from "node:url";
++import { after, before, test } from "node:test";
++import { PrismaClient } from "@prisma/client";
++
++const root = fileURLToPath(new URL("..", import.meta.url));
++const prismaCli = fileURLToPath(new URL("../node_modules/prisma/build/index.js", import.meta.url));
++const directory = await mkdtemp(join(tmpdir(), "elce-saved-test-"));
++let prisma;
++let auth = null;
++let saveProject;
++let unsaveProject;
++let getProfile;
++let listProjects;
++let getProject;
++
++globalThis.savedTest = { getAuthUser: async () => auth };
++registerHooks({
++  resolve(specifier, context, nextResolve) {
++    const mocks = {
++      "next/server": "next/server.js",
++      "@/lib/prisma": "data:text/javascript,export const prisma = globalThis.savedTest.prisma",
++      "@/lib/auth": "data:text/javascript,export const getAuthUser = globalThis.savedTest.getAuthUser",
++      "@/lib/validators": new URL("../src/lib/validators.ts", import.meta.url).href,
++      "@/lib/difficulty": new URL("../src/lib/difficulty.ts", import.meta.url).href,
++    };
++    return nextResolve(mocks[specifier] ?? specifier, context);
++  },
++});
++
++before(async () => {
++  const databaseUrl = `file:${join(directory, "test.db")}`;
++  const migration = spawnSync(process.execPath, [prismaCli, "migrate", "deploy"], {
++    cwd: root,
++    env: { ...process.env, DATABASE_URL: databaseUrl },
++    encoding: "utf8",
++  });
++  assert.equal(migration.status, 0, migration.stderr || migration.stdout);
++  prisma = new PrismaClient({ datasourceUrl: databaseUrl });
++  globalThis.savedTest.prisma = prisma;
++  ({ PUT: saveProject, DELETE: unsaveProject } = await import("../src/app/api/projects/[id]/save/route.ts"));
++  ({ GET: getProfile } = await import("../src/app/api/users/[id]/route.ts"));
++  ({ GET: listProjects } = await import("../src/app/api/projects/route.ts"));
++  ({ GET: getProject } = await import("../src/app/api/projects/[id]/route.ts"));
++
++  await prisma.user.createMany({ data: [
++    { id: "owner", name: "Owner", email: "owner@example.test", password: "hash" },
++    { id: "other", name: "Other", email: "other@example.test", password: "hash" },
++  ] });
++  await prisma.craftProject.createMany({ data: [
++    { id: "pub", authorId: "owner", title: "Published", description: "Published", category: "pottery", status: "PUBLISHED" },
++    { id: "draft", authorId: "owner", title: "Draft", description: "Draft", category: "pottery", status: "DRAFT" },
++  ] });
++});
++
++after(async () => {
++  await prisma?.$disconnect();
++  await rm(directory, { recursive: true, force: true });
++});
++
++const params = (id) => ({ params: Promise.resolve({ id }) });
++
++test("save/unsave requires authentication and is idempotent", async () => {
++  auth = null;
++  assert.equal((await saveProject(new Request("http://localhost"), params("pub"))).status, 401);
++  assert.equal((await unsaveProject(new Request("http://localhost"), params("pub"))).status, 401);
++
++  auth = { sub: "other" };
++  assert.equal((await saveProject(new Request("http://localhost"), params("pub"))).status, 200);
++  assert.equal((await saveProject(new Request("http://localhost"), params("pub"))).status, 200);
++  assert.equal(await prisma.savedProject.count({ where: { userId: "other", projectId: "pub" } }), 1);
++
++  assert.equal((await unsaveProject(new Request("http://localhost"), params("pub"))).status, 200);
++  assert.equal((await unsaveProject(new Request("http://localhost"), params("pub"))).status, 200);
++  assert.equal(await prisma.savedProject.count({ where: { userId: "other", projectId: "pub" } }), 0);
++});
++
++test("cannot save unpublished or missing projects", async () => {
++  auth = { sub: "other" };
++  assert.equal((await saveProject(new Request("http://localhost"), params("draft"))).status, 404);
++  assert.equal((await saveProject(new Request("http://localhost"), params("missing"))).status, 404);
++  assert.equal(await prisma.savedProject.count(), 0);
++});
++
++test("saved projects are private to owner profile and only include published projects", async () => {
++  auth = { sub: "other" };
++  await saveProject(new Request("http://localhost"), params("pub"));
++  await prisma.savedProject.create({ data: { userId: "other", projectId: "draft" } });
++
++  const ownProfile = await getProfile(new Request("http://localhost/api/users/other"), params("other"));
++  const ownUser = (await ownProfile.json()).user;
++  assert.equal(Array.isArray(ownUser.savedProjects), true);
++  assert.deepEqual(ownUser.savedProjects.map((p) => p.id), ["pub"]);
++
++  auth = { sub: "owner" };
++  const otherView = await getProfile(new Request("http://localhost/api/users/other"), params("other"));
++  const otherUser = (await otherView.json()).user;
++  assert.equal("savedProjects" in otherUser, true);
++  assert.equal(otherUser.savedProjects, undefined);
++});
++
++test("project list and detail include savedByMe flag for authenticated user", async () => {
++  auth = { sub: "other" };
++  await saveProject(new Request("http://localhost"), params("pub"));
++
++  const listed = (await (await listProjects(new Request("http://localhost/api/projects"))).json()).projects;
++  assert.equal(listed.find((p) => p.id === "pub").savedByMe, true);
++
++  const detail = (await (await getProject(new Request("http://localhost/api/projects/pub"), params("pub"))).json()).project;
++  assert.equal(detail.savedByMe, true);
++
++  await unsaveProject(new Request("http://localhost"), params("pub"));
++  const listedAfter = (await (await listProjects(new Request("http://localhost/api/projects"))).json()).projects;
++  assert.equal(listedAfter.find((p) => p.id === "pub").savedByMe, false);
++});

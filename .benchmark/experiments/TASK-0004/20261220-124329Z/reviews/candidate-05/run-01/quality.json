@@ -1,0 +1,114 @@
+{
+  "candidate_id": "candidate-05",
+  "blind_review_compromised": false,
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "evidence": "The save route uses an upsert keyed by userId_projectId and unsave uses deleteMany scoped to the authenticated user, providing idempotent persistence. The supplied tests and independent live API/DB check confirm repeated saves retain one row and repeated unsaves retain zero rows; drafts return 404."
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "evidence": "PUT and DELETE require a valid authenticated user and derive ownership exclusively from auth.sub. Profile savedProjects are returned only when auth.sub matches the requested profile ID. Supplied tests verify 401 responses, ignore attempted body-based user reassignment, preserve another user's record on DELETE, and omit savedProjects for guests and other users."
+    },
+    {
+      "id": "AC-3",
+      "status": "fail",
+      "evidence": "Immediate card/detail updates after a successful request are implemented and the supplied Playwright check passes. However, on the discovery page a save/unsave followed by a category or difficulty filter that excludes and then re-includes the card remounts it with the stale original project.savedByMe prop, because the page does not update its projects state through onSaveChange. The displayed state can therefore become inaccurate after a successful action."
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "evidence": "The profile API queries saved projects only for the owner and filters related projects to PUBLISHED; the UI renders Kaydedilenler only under isOwner and supplies an empty state. Supplied API, UI, and independent live checks confirm privacy and exclusion of unpublished or deleted projects."
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "evidence": "Native keyboard-accessible buttons provide aria-pressed, aria-busy, accessible labels, 44px card targets, visible bookmark states, loading indicators, status/error announcements, and an empty saved-projects state. Fixed card dimensions and reserved detail error space limit layout movement. The independent Playwright check reports accessible states and zero horizontal overflow at 390x844."
+    }
+  ],
+  "dimension_scores": {
+    "correctness": {
+      "score": 3,
+      "reason": "Server-side save/unsave behavior is robust, but discovery cards lose their locally confirmed saved state after ordinary client-side filtering unmounts and remounts them."
+    },
+    "maintainability": {
+      "score": 4,
+      "reason": "The implementation is generally readable and scoped, though the ProjectCard prop/local-state reconciliation is comparatively intricate and requires every parent to synchronize savedByMe correctly."
+    },
+    "architecture_fit": {
+      "score": 4,
+      "reason": "Prisma routes, React client state, and the existing ProjectCard abstraction are used consistently with the project. State ownership is inconsistent because the discovery page uses the new card control without the synchronization callback supplied by the profile page."
+    },
+    "test_quality": {
+      "score": 3,
+      "reason": "The temporary-database API tests meaningfully cover authentication, authorization, idempotency, privacy, and publication filtering. UI coverage is primarily source-regex assertion and does not exercise filtering/remounting or real loading/error interactions."
+    },
+    "security_and_failure_handling": {
+      "score": 5,
+      "reason": "Authentication, per-user record scoping, private profile projection, response validation, and server/client failure handling are appropriate for the task; no new security defect was verified."
+    }
+  },
+  "sonar": {
+    "status": "ran_with_findings",
+    "baseline_comparison": "available",
+    "raw_counts": "All open issues: blocker=0, high=0, medium=0, low=0, unmapped=4 (MAJOR=4); new code: blocker=0, high=0, medium=0, low=0, unmapped=0; pre_existing=4; quality_gate=OK.",
+    "raw_deduction": 0,
+    "report_reference": "checks/sonar.json (candidate-05)",
+    "findings": []
+  },
+  "findings": [
+    {
+      "severity": "medium",
+      "file": "src/components/project/ProjectCard.tsx",
+      "line": "37-47, 91-99; discovery usage at src/app/page.tsx:55-57 and 135",
+      "type": "correctness/state-synchronization",
+      "description": "A discovery card's confirmed saved state exists only in component-local state and is not written back to the discovery page's projects array. Client-side category or difficulty filtering can unmount the card and later remount it with its stale savedByMe prop.",
+      "impact": "After saving or unsaving, users can see the opposite saved state simply by filtering the project out and back in. This undermines the card's core per-user state accuracy, although persisted data remains idempotent.",
+      "evidence": "Code reproduction: load an initially unsaved discovery card, save it successfully, select a category or difficulty that excludes it, then clear that filter. ProjectCard remounts with savedByMe=false because src/app/page.tsx renders ProjectCard without onSaveChange and does not refetch for these client-side filters.",
+      "baseline_status": "new"
+    },
+    {
+      "severity": "low",
+      "file": "tests/saved-projects.test.mjs",
+      "line": "266-296",
+      "type": "test-coverage",
+      "description": "The card, detail, and profile UI test asserts source-code patterns rather than rendering components and exercising interactions.",
+      "impact": "Behavioral regressions in state synchronization, filtering/remounting, request handling, and loading/error feedback can pass the added suite; the discovery-card state defect above is not detected.",
+      "evidence": "The test uses readFile plus assert.match/assert.doesNotMatch and contains no component render, click, filter, remount, or mocked-fetch interaction.",
+      "baseline_status": "new"
+    }
+  ],
+  "test_evidence": [
+    {
+      "check": "node --test tests/*.test.mjs",
+      "status": "pass",
+      "exit_code": 0,
+      "evidence": "tests-output.txt reports 38 tests, 38 passed, 0 failed. Not rerun by the reviewer."
+    },
+    {
+      "check": "npm run lint",
+      "status": "pass",
+      "exit_code": 0,
+      "evidence": "Host-supplied evidence.json checks.lint. Not rerun by the reviewer."
+    },
+    {
+      "check": "npm run build",
+      "status": "pass",
+      "exit_code": 0,
+      "evidence": "Host-supplied evidence.json checks.build. Not rerun by the reviewer."
+    },
+    {
+      "check": "independent_acceptance_check",
+      "status": "pass_with_coverage_limitation",
+      "evidence": "evidence.json reports live API/DB and Playwright passes for AC-1 through AC-5. The described Playwright scope covers immediate card/detail states and mobile overflow, not the filter-exclude/reinclude reproduction identified in this review."
+    }
+  ],
+  "decision": "changes_required",
+  "limitations": [
+    "Per instructions, the reviewer did not run builds or tests and inspected only review-bundle/.",
+    "The supplied independent UI evidence does not cover saved-state persistence across client-side filter unmount/remount sequences.",
+    "The four pre-existing Sonar MAJOR issues are available only as a baseline-classified summary and are excluded from new-code findings."
+  ]
+}

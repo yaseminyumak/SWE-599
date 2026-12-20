@@ -1,0 +1,23 @@
+{
+  "candidate_id": "candidate-03",
+  "AC-1": {
+    "status": "pass",
+    "evidence": "Live API & DB check verified authenticated save (PUT -> 200) and unsave (DELETE -> 200) are idempotent (repeated save keeps count=1, repeated unsave keeps count=0) and saving a DRAFT project returns 404."
+  },
+  "AC-2": {
+    "status": "pass",
+    "evidence": "Live API & DB check verified unauthenticated PUT/DELETE return 401 and another authenticated user calling DELETE does not remove the owner's SavedProject record."
+  },
+  "AC-3": {
+    "status": "pass",
+    "evidence": "Live Playwright check verified all 20 discovery cards and the project detail page render accurate saved/unsaved aria-pressed state immediately without losing other interactive state."
+  },
+  "AC-4": {
+    "status": "pass",
+    "evidence": "Live API & Playwright check verified owner profile renders private 'Kaydedilenler' section with saved published project, excludes DRAFT projects, and omits 'Kaydedilenler' and savedProjects for guests and other users."
+  },
+  "AC-5": {
+    "status": "pass",
+    "evidence": "Live Playwright check verified save controls follow existing card/detail visual language, expose accessible labels/aria-pressed states, and produce zero horizontal overflow on 390x844 mobile viewport."
+  }
+}

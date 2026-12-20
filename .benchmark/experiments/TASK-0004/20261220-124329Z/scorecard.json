@@ -1,0 +1,432 @@
+{
+  "experiment_id": "20261220-124329Z",
+  "task_id": "TASK-0004",
+  "issue_number": 9,
+  "generated_at": "2026-12-20T13:04:07.779889+00:00",
+  "scorecard_version": "1.10",
+  "quality_evaluator": "github-copilot/kimi-k3.1-pro",
+  "fastest_verified_duration_s": 68.622,
+  "weighted_score_winner": {
+    "candidate_id": "candidate-04",
+    "model_id": "github-copilot/gpt-6.1-terra",
+    "run_id": "run-01",
+    "total_score": 82.75
+  },
+  "human_selection": {
+    "selected_candidate": "candidate-05",
+    "selected_model": "github-copilot/gemini-4-hydrogen",
+    "selected_run_id": "run-01",
+    "matches_weighted_winner": false,
+    "weighted_score_winner": "candidate-04",
+    "ux_ranking_separate_from_scorecard": [
+      "candidate-05",
+      "candidate-02",
+      "candidate-01",
+      "candidate-04",
+      "candidate-03"
+    ],
+    "rationale": "Independent of weighted scoring, owner selected candidate-05 on UX criteria: clean save-icon placement on cards, immediate removal from the profile 'Kaydedilenler' list upon unsaving without a page reload, and a proper empty state with a 'Projeleri ke\u015ffet' call to action when no projects are saved (owner UX order: candidate-05 > candidate-02 > candidate-01 > candidate-04 > candidate-03).",
+    "integration_approved": true,
+    "selected_at": "2026-12-20T13:46:13.592791+00:00",
+    "integration_commit": "420d005d3db18919fe7430674895fc8ba1613249",
+    "owner_notes": "Independent of the weighted model scores, UX evaluation focused on save-control sizing and placement on cards, immediate list synchronization when unsaving from the profile, empty-state handling in 'Kaydedilenler', and unauthenticated feedback. candidate-05 was judged the strongest candidate: icon placement is clean, unsaving a project from the profile immediately removes it without a page reload, and when no projects are saved the 'Kaydedilenler' section remains visible with a 'Projeleri ke\u015ffet' navigation link. candidate-02 ranked second, but the 'Kaydedilenler' section disappears completely when there are no saved projects. In candidate-01, rendering extra 'Kaydet'/'Kaydedildi' text next to the save icon on cards is unnecessary, and the 'Kaydedilenler' section also disappears when empty. candidate-04 had the advantage over candidates 1, 2, and 3 of immediately removing unsaved projects from the profile without a page reload, but its save icon is larger than adjacent card icons and wraps onto a new line, and the 'Kaydedilenler' section disappears when empty. In candidate-03, attempting to save while logged out displays 'Kaydetme durumu g\u00fcncellenemedi.' instead of redirecting or prompting to log in, making the cause unclear and presenting the error poorly from a UX standpoint. Owner UX ranking: candidate-05 > candidate-02 > candidate-01 > candidate-04 > candidate-03. Accordingly, candidate-05 was selected.",
+    "approved_at": "2026-12-20T13:56:31.802680+00:00"
+  },
+  "candidates": [
+    {
+      "candidate_id": "candidate-01",
+      "model_id": "github-copilot/claude-sonnet-5.5",
+      "run_id": "run-01",
+      "scorecard_version": "1.10",
+      "scorecard_sha256": "712282a85682be5c5cb2bb5e2a9afc28720333478503892dfc63e97bd5508ab9",
+      "acceptance_criteria": {
+        "AC-1": "pass",
+        "AC-2": "pass",
+        "AC-3": "pass",
+        "AC-4": "pass",
+        "AC-5": "pass"
+      },
+      "quality_decision": "changes_required",
+      "components": {
+        "task_success": 35.0,
+        "quality_maintainability_architecture": 20.0,
+        "quality_findings": 2.0,
+        "time_efficiency": 15.0,
+        "corrective_iterations": 10.0
+      },
+      "details": {
+        "maintainability_score": 4,
+        "architecture_fit_score": 4,
+        "ai_findings_counts": {
+          "blocker": 0,
+          "high": 0,
+          "medium": 4,
+          "low": 1
+        },
+        "ai_findings_deduction": 13,
+        "ai_findings": [
+          {
+            "severity": "medium",
+            "file": "src/app/profile/[id]/page.tsx",
+            "line": "105-112; src/components/project/ProjectCard.tsx:27",
+            "type": "correctness",
+            "description": "Published-project cards on profiles omit savedByMe, so their SaveButton initializes to unsaved regardless of the current user's persisted state.",
+            "impact": "A saved project can display Kaydet instead of Kaydedildi on profile cards, violating accurate card state under AC-3.",
+            "evidence": "The profile project object supplies author and likedByMe but not savedByMe; ProjectCard uses useState(project.savedByMe ?? false). The supplied Playwright check covered discovery cards, not these profile cards.",
+            "baseline_status": "new"
+          },
+          {
+            "severity": "medium",
+            "file": "src/app/profile/[id]/page.tsx",
+            "line": "124-126; src/components/project/ProjectCard.tsx:71",
+            "type": "correctness",
+            "description": "Successfully unsaving a project from Kaydedilenler does not remove it from the saved-project list or trigger a profile refresh.",
+            "impact": "The private saved section continues to display a project that is no longer saved until reload, making the AC-4 list stale immediately after a core action.",
+            "evidence": "SaveButton calls only ProjectCard's local setSaved through onChange; no callback updates profile.savedProjects and no refetch follows the successful DELETE.",
+            "baseline_status": "new"
+          },
+          {
+            "severity": "medium",
+            "file": "src/components/project/SaveButton.tsx",
+            "line": "47-65",
+            "type": "ui_layout",
+            "description": "The visible error message is conditionally added below the button without a reserved error region.",
+            "impact": "An error increases the wrapper and card/detail action-row height, shifting surrounding layout contrary to AC-5.",
+            "evidence": "The wrapper is a flex column and {error && <span ...>} inserts a new mt-1 text line only after failure; the supplied mobile check measured horizontal overflow, not layout stability.",
+            "baseline_status": "new"
+          },
+          {
+            "severity": "low",
+            "file": "src/components/project/SaveButton.tsx",
+            "line": "53,61-64",
+            "type": "accessibility",
+            "description": "Loading is represented only by an aria-hidden spinner and disabled state, with no aria-busy or live loading message.",
+            "impact": "Screen-reader users receive no explicit accessible feedback that the save operation is in progress, weakening AC-5 and NFR-14.",
+            "evidence": "LoaderCircle has aria-hidden=true, the visible label remains unchanged during loading, and the only role=alert region is populated for errors.",
+            "baseline_status": "new"
+          },
+          {
+            "severity": "medium",
+            "file": "tests/saved-projects.test.mjs",
+            "line": "8-72",
+            "type": "test_quality",
+            "description": "The added focused tests assert regular expressions against source files instead of exercising runtime behavior.",
+            "impact": "The tests can pass while routing, database, authorization, rendering, or interaction behavior is broken, leaving the task's required focused checks without meaningful regression coverage.",
+            "evidence": "Every added test reads source with readFile and uses assert.match, doesNotMatch, or a regex occurrence count; no route handler, Prisma mock, browser, or component interaction is invoked.",
+            "baseline_status": "new"
+          }
+        ],
+        "coding_duration_s": 68.622,
+        "fastest_verified_duration_s": 68.622,
+        "iterations": 0,
+        "sonar_new_code_findings": 0,
+        "sonar_preexisting_findings": 4,
+        "tests_passed": true,
+        "working_tree_clean": true,
+        "commit_count": 1
+      },
+      "total_score": 82.0,
+      "notes": [
+        "Quality findings are AI judgments reported by github-copilot/kimi-k3.1-pro, not human-verified defects.",
+        "A finding may overlap with Quality dimension scores (maintainability/architecture_fit).",
+        "Time efficiency compares Coding wall-clock duration only, excluding independent checks, Sonar, and Quality."
+      ]
+    },
+    {
+      "candidate_id": "candidate-02",
+      "model_id": "github-copilot/claude-opus-5.5",
+      "run_id": "run-01",
+      "scorecard_version": "1.10",
+      "scorecard_sha256": "712282a85682be5c5cb2bb5e2a9afc28720333478503892dfc63e97bd5508ab9",
+      "acceptance_criteria": {
+        "AC-1": "pass",
+        "AC-2": "pass",
+        "AC-3": "pass",
+        "AC-4": "pass",
+        "AC-5": "pass"
+      },
+      "quality_decision": "changes_required",
+      "components": {
+        "task_success": 35.0,
+        "quality_maintainability_architecture": 17.5,
+        "quality_findings": 11.0,
+        "time_efficiency": 8.64,
+        "corrective_iterations": 10.0
+      },
+      "details": {
+        "maintainability_score": 4,
+        "architecture_fit_score": 3,
+        "ai_findings_counts": {
+          "blocker": 0,
+          "high": 0,
+          "medium": 1,
+          "low": 1
+        },
+        "ai_findings_deduction": 4,
+        "ai_findings": [
+          {
+            "severity": "medium",
+            "file": "src/app/profile/[id]/page.tsx",
+            "line": "119-127; related state in src/components/project/ProjectCard.tsx:27,52",
+            "type": "correctness/state-synchronization",
+            "description": "The Kaydedilenler collection is not updated after save or unsave actions. ProjectCard changes only its local saved boolean and provides no callback through which ProfilePage can add or remove the corresponding entry.",
+            "impact": "After unsaving from Kaydedilenler, the now-unsaved project remains visible in that section; saving another project from the profile does not add it to the section. The private saved-project view is therefore inaccurate until a reload/refetch, violating AC-4's current-list behavior.",
+            "evidence": "ProfilePage maps profile.savedProjects directly at lines 119-127, while its fetch is the only shown source of that collection. ProjectCard passes setSaved directly to SaveButton at line 52, with no parent collection mutation. The supplied live AC-4 check covers initial rendering/filtering, not post-action membership.",
+            "baseline_status": "new"
+          },
+          {
+            "severity": "low",
+            "file": "tests/saved-projects.test.mjs",
+            "line": "11-87",
+            "type": "test-quality",
+            "description": "Acceptance-focused tests inspect source code with regular expressions instead of exercising API, persistence, or rendered UI behavior.",
+            "impact": "The tests provide weak regression protection and cannot detect state-synchronization defects such as the stale Kaydedilenler list, despite their behavioral test names.",
+            "evidence": "For example, lines 64-73 assert the presence of useState, SaveButton, and onSavedChange source strings, while lines 27-33 assert upsert/P2002 source patterns without invoking the endpoint or checking persisted records.",
+            "baseline_status": "new"
+          }
+        ],
+        "coding_duration_s": 119.08,
+        "fastest_verified_duration_s": 68.622,
+        "iterations": 0,
+        "sonar_new_code_findings": 0,
+        "sonar_preexisting_findings": 4,
+        "tests_passed": true,
+        "working_tree_clean": true,
+        "commit_count": 1
+      },
+      "total_score": 82.14,
+      "notes": [
+        "Quality findings are AI judgments reported by github-copilot/kimi-k3.1-pro, not human-verified defects.",
+        "A finding may overlap with Quality dimension scores (maintainability/architecture_fit).",
+        "Time efficiency compares Coding wall-clock duration only, excluding independent checks, Sonar, and Quality."
+      ]
+    },
+    {
+      "candidate_id": "candidate-03",
+      "model_id": "github-copilot/gpt-5.3-codex",
+      "run_id": "run-01",
+      "scorecard_version": "1.10",
+      "scorecard_sha256": "712282a85682be5c5cb2bb5e2a9afc28720333478503892dfc63e97bd5508ab9",
+      "acceptance_criteria": {
+        "AC-1": "pass",
+        "AC-2": "pass",
+        "AC-3": "pass",
+        "AC-4": "pass",
+        "AC-5": "pass"
+      },
+      "quality_decision": "changes_required",
+      "components": {
+        "task_success": 35.0,
+        "quality_maintainability_architecture": 17.5,
+        "quality_findings": 0.0,
+        "time_efficiency": 12.9,
+        "corrective_iterations": 7.0
+      },
+      "details": {
+        "maintainability_score": 3,
+        "architecture_fit_score": 4,
+        "ai_findings_counts": {
+          "blocker": 0,
+          "high": 1,
+          "medium": 3,
+          "low": 1
+        },
+        "ai_findings_deduction": 18,
+        "ai_findings": [
+          {
+            "severity": "high",
+            "file": "tests/saved-projects.test.mjs",
+            "line": "23-33, 46-49",
+            "type": "test_failure",
+            "description": "The custom resolver does not handle nested @/lib imports, so route imports fail in the test setup and all four new tests fail.",
+            "impact": "The required test command is red and the added tests provide no executable regression coverage for the feature.",
+            "evidence": "tests-output.txt reports exit code 1, 32 passed and 4 failed, with ERR_MODULE_NOT_FOUND: Cannot find package '@/lib' imported from src/lib/validators.ts for every saved-projects test.",
+            "baseline_status": "new"
+          },
+          {
+            "severity": "medium",
+            "file": "tests/saved-projects.test.mjs",
+            "line": "101-104",
+            "type": "incorrect_test_assertion",
+            "description": "The non-owner privacy test parses a JSON response but expects savedProjects to exist as an own property with value undefined; JSON serialization omits undefined properties.",
+            "impact": "A correctly omitted private field will fail this assertion once the module-loader problem is corrected, leaving the privacy regression test invalid.",
+            "evidence": "users/[id]/route.ts:62-64 sets savedProjects to undefined for non-owners. After NextResponse.json and response.json(), the property is absent, so the assertion `\"savedProjects\" in otherUser === true` cannot hold.",
+            "baseline_status": "new"
+          },
+          {
+            "severity": "medium",
+            "file": "src/components/project/ProjectCard.tsx",
+            "line": "26, 89-98",
+            "type": "incorrect_saved_state",
+            "description": "ProjectCard defaults saved to false when savedByMe is absent, and profile published-project cards omit that property.",
+            "impact": "An already-saved project is displayed as unsaved on profile published-project cards; on the owner's profile it can simultaneously appear as saved in Kaydedilenler.",
+            "evidence": "profile/[id]/page.tsx:114-121 supplies author and likedByMe but no savedByMe, while the users API's projects selection has no per-viewer saved-state mapping.",
+            "baseline_status": "new"
+          },
+          {
+            "severity": "medium",
+            "file": "src/app/profile/[id]/page.tsx",
+            "line": "126-140",
+            "type": "stale_saved_list",
+            "description": "Unsaving from a Kaydedilenler card updates only the card's internal state and does not remove the project from profile.savedProjects.",
+            "impact": "A successfully unsaved project remains visible in the private saved-projects section until the profile is reloaded.",
+            "evidence": "ProjectCard.tsx:39-55 calls setSaved but exposes no completion callback; the profile continues mapping the unchanged parent savedProjects array.",
+            "baseline_status": "new"
+          },
+          {
+            "severity": "low",
+            "file": "src/components/project/ProjectCard.tsx",
+            "line": "103",
+            "type": "layout_shift",
+            "description": "The save-error message is conditionally inserted below the card footer without reserving space.",
+            "impact": "A failed save increases card height and shifts surrounding content, violating AC-5's requirement for error feedback without layout shift.",
+            "evidence": "The `{saveError && <p role=\"alert\" ...>}` block appears only after an error and has no stable placeholder or reserved minimum height.",
+            "baseline_status": "new"
+          }
+        ],
+        "coding_duration_s": 79.782,
+        "fastest_verified_duration_s": 68.622,
+        "iterations": 1,
+        "sonar_new_code_findings": 0,
+        "sonar_preexisting_findings": 4,
+        "tests_passed": false,
+        "working_tree_clean": false,
+        "commit_count": 0
+      },
+      "total_score": 72.4,
+      "notes": [
+        "Quality findings are AI judgments reported by github-copilot/kimi-k3.1-pro, not human-verified defects.",
+        "A finding may overlap with Quality dimension scores (maintainability/architecture_fit).",
+        "Time efficiency compares Coding wall-clock duration only, excluding independent checks, Sonar, and Quality."
+      ]
+    },
+    {
+      "candidate_id": "candidate-04",
+      "model_id": "github-copilot/gpt-6.1-terra",
+      "run_id": "run-01",
+      "scorecard_version": "1.10",
+      "scorecard_sha256": "712282a85682be5c5cb2bb5e2a9afc28720333478503892dfc63e97bd5508ab9",
+      "acceptance_criteria": {
+        "AC-1": "pass",
+        "AC-2": "pass",
+        "AC-3": "pass",
+        "AC-4": "pass",
+        "AC-5": "pass"
+      },
+      "quality_decision": "changes_required",
+      "components": {
+        "task_success": 35.0,
+        "quality_maintainability_architecture": 22.5,
+        "quality_findings": 12.0,
+        "time_efficiency": 3.25,
+        "corrective_iterations": 10.0
+      },
+      "details": {
+        "maintainability_score": 4,
+        "architecture_fit_score": 5,
+        "ai_findings_counts": {
+          "blocker": 0,
+          "high": 0,
+          "medium": 1,
+          "low": 0
+        },
+        "ai_findings_deduction": 3,
+        "ai_findings": [
+          {
+            "severity": "medium",
+            "file": "src/app/page.tsx",
+            "line": "139",
+            "type": "UI state consistency",
+            "description": "Discovery cards can revert to a stale saved/unsaved display after local filtering unmounts and remounts them. The homepage does not update its projects collection after a successful save, while ProjectCard initializes a new SaveButton from the stale project.savedByMe value.",
+            "impact": "After saving a project, selecting a filter that removes its card and then clearing that filter can show the project as unsaved even though the server record remains saved. This misrepresents persisted state and can prompt redundant save attempts, although the idempotent API prevents duplicate records.",
+            "evidence": "Code-inspection reproduction: save a discovery card; choose a category or difficulty that excludes it; restore the prior filter. src/app/page.tsx:139 renders ProjectCard without an onSaveChange handler and never updates projects after SaveButton succeeds. ProjectCard.tsx:74 passes the original !!project.savedByMe to the remounted button, and SaveButton.tsx:18 initializes local state from that stale value. The transient custom event cannot update a card while it is unmounted.",
+            "baseline_status": "new"
+          }
+        ],
+        "coding_duration_s": 316.365,
+        "fastest_verified_duration_s": 68.622,
+        "iterations": 0,
+        "sonar_new_code_findings": 0,
+        "sonar_preexisting_findings": 4,
+        "tests_passed": true,
+        "working_tree_clean": true,
+        "commit_count": 1
+      },
+      "total_score": 82.75,
+      "notes": [
+        "Quality findings are AI judgments reported by github-copilot/kimi-k3.1-pro, not human-verified defects.",
+        "A finding may overlap with Quality dimension scores (maintainability/architecture_fit).",
+        "Time efficiency compares Coding wall-clock duration only, excluding independent checks, Sonar, and Quality."
+      ]
+    },
+    {
+      "candidate_id": "candidate-05",
+      "model_id": "github-copilot/gemini-4-hydrogen",
+      "run_id": "run-01",
+      "scorecard_version": "1.10",
+      "scorecard_sha256": "712282a85682be5c5cb2bb5e2a9afc28720333478503892dfc63e97bd5508ab9",
+      "acceptance_criteria": {
+        "AC-1": "pass",
+        "AC-2": "pass",
+        "AC-3": "pass",
+        "AC-4": "pass",
+        "AC-5": "pass"
+      },
+      "quality_decision": "changes_required",
+      "components": {
+        "task_success": 35.0,
+        "quality_maintainability_architecture": 20.0,
+        "quality_findings": 11.0,
+        "time_efficiency": 4.49,
+        "corrective_iterations": 10.0
+      },
+      "details": {
+        "maintainability_score": 4,
+        "architecture_fit_score": 4,
+        "ai_findings_counts": {
+          "blocker": 0,
+          "high": 0,
+          "medium": 1,
+          "low": 1
+        },
+        "ai_findings_deduction": 4,
+        "ai_findings": [
+          {
+            "severity": "medium",
+            "file": "src/components/project/ProjectCard.tsx",
+            "line": "37-47, 91-99; discovery usage at src/app/page.tsx:55-57 and 135",
+            "type": "correctness/state-synchronization",
+            "description": "A discovery card's confirmed saved state exists only in component-local state and is not written back to the discovery page's projects array. Client-side category or difficulty filtering can unmount the card and later remount it with its stale savedByMe prop.",
+            "impact": "After saving or unsaving, users can see the opposite saved state simply by filtering the project out and back in. This undermines the card's core per-user state accuracy, although persisted data remains idempotent.",
+            "evidence": "Code reproduction: load an initially unsaved discovery card, save it successfully, select a category or difficulty that excludes it, then clear that filter. ProjectCard remounts with savedByMe=false because src/app/page.tsx renders ProjectCard without onSaveChange and does not refetch for these client-side filters.",
+            "baseline_status": "new"
+          },
+          {
+            "severity": "low",
+            "file": "tests/saved-projects.test.mjs",
+            "line": "266-296",
+            "type": "test-coverage",
+            "description": "The card, detail, and profile UI test asserts source-code patterns rather than rendering components and exercising interactions.",
+            "impact": "Behavioral regressions in state synchronization, filtering/remounting, request handling, and loading/error feedback can pass the added suite; the discovery-card state defect above is not detected.",
+            "evidence": "The test uses readFile plus assert.match/assert.doesNotMatch and contains no component render, click, filter, remount, or mocked-fetch interaction.",
+            "baseline_status": "new"
+          }
+        ],
+        "coding_duration_s": 229.036,
+        "fastest_verified_duration_s": 68.622,
+        "iterations": 0,
+        "sonar_new_code_findings": 0,
+        "sonar_preexisting_findings": 4,
+        "tests_passed": true,
+        "working_tree_clean": true,
+        "commit_count": 1
+      },
+      "total_score": 80.49,
+      "notes": [
+        "Quality findings are AI judgments reported by github-copilot/kimi-k3.1-pro, not human-verified defects.",
+        "A finding may overlap with Quality dimension scores (maintainability/architecture_fit).",
+        "Time efficiency compares Coding wall-clock duration only, excluding independent checks, Sonar, and Quality."
+      ]
+    }
+  ]
+}

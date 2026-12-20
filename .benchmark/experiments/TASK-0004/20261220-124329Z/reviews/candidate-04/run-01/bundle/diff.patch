@@ -1,0 +1,743 @@
+diff --git a/src/app/api/projects/[id]/route.ts b/src/app/api/projects/[id]/route.ts
+index 874ce69..802fc71 100644
+--- a/src/app/api/projects/[id]/route.ts
++++ b/src/app/api/projects/[id]/route.ts
+@@ -24,6 +24,7 @@ export async function GET(
+       },
+       _count: { select: { likes: true, comments: true } },
+       likes: auth ? { where: { userId: auth.sub }, select: { id: true } } : false,
++      savedProjects: auth ? { where: { userId: auth.sub }, select: { id: true } } : false,
+     },
+   });
+ 
+@@ -33,9 +34,11 @@ export async function GET(
+     ...project,
+     likedByMe: Array.isArray(project.likes) ? project.likes.length > 0 : false,
+     likes: undefined,
++    savedByMe: Array.isArray(project.savedProjects) ? project.savedProjects.length > 0 : false,
++    savedProjects: undefined,
+   };
+ 
+-  return NextResponse.json({ project: data });
++  return NextResponse.json({ project: data }, { headers: { "Cache-Control": "private, no-store" } });
+ }
+ 
+ export async function PATCH(
+@@ -133,4 +136,4 @@ export async function DELETE(
+     console.error("Unable to delete project", err);
+     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/app/api/projects/[id]/save/route.ts b/src/app/api/projects/[id]/save/route.ts
+new file mode 100644
+index 0000000..e10dfff
+--- /dev/null
++++ b/src/app/api/projects/[id]/save/route.ts
+@@ -0,0 +1,43 @@
++import { NextResponse } from "next/server";
++import { getAuthUser } from "@/lib/auth";
++import { prisma } from "@/lib/prisma";
++
++async function updateSaved(params: Promise<{ id: string }>, saved: boolean) {
++  try {
++    const auth = await getAuthUser();
++    if (!auth) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
++    const { id } = await params;
++
++    const result = await prisma.$transaction(async (tx) => {
++      const user = await tx.user.findUnique({ where: { id: auth.sub }, select: { id: true } });
++      if (!user) return { error: "Unauthorized", status: 401 } as const;
++      if (saved) {
++        const project = await tx.craftProject.findFirst({
++          where: { id, status: "PUBLISHED" }, select: { id: true },
++        });
++        if (!project) return { error: "Not found", status: 404 } as const;
++        await tx.savedProject.upsert({
++          where: { userId_projectId: { userId: auth.sub, projectId: id } },
++          create: { userId: auth.sub, projectId: id },
++          update: {},
++        });
++      } else {
++        await tx.savedProject.deleteMany({ where: { userId: auth.sub, projectId: id } });
++      }
++      return { savedByMe: saved } as const;
++    });
++    if ("error" in result) return NextResponse.json({ error: result.error }, { status: result.status });
++    return NextResponse.json(result, { headers: { "Cache-Control": "private, no-store" } });
++  } catch (error) {
++    console.error("Unable to update saved project", error);
++    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
++  }
++}
++
++export async function PUT(_req: Request, { params }: { params: Promise<{ id: string }> }) {
++  return updateSaved(params, true);
++}
++
++export async function DELETE(_req: Request, { params }: { params: Promise<{ id: string }> }) {
++  return updateSaved(params, false);
++}
+diff --git a/src/app/api/projects/route.ts b/src/app/api/projects/route.ts
+index a7c6f92..b3ef96d 100644
+--- a/src/app/api/projects/route.ts
++++ b/src/app/api/projects/route.ts
+@@ -34,6 +34,7 @@ export async function GET(req: NextRequest) {
+       steps: { orderBy: { order: "asc" } },
+       _count: { select: { likes: true, comments: true } },
+       likes: auth ? { where: { userId: auth.sub }, select: { id: true } } : false,
++      savedProjects: auth ? { where: { userId: auth.sub }, select: { id: true } } : false,
+     },
+   });
+ 
+@@ -41,9 +42,11 @@ export async function GET(req: NextRequest) {
+     ...p,
+     likedByMe: Array.isArray(p.likes) ? p.likes.length > 0 : false,
+     likes: undefined,
++    savedByMe: Array.isArray(p.savedProjects) ? p.savedProjects.length > 0 : false,
++    savedProjects: undefined,
+   }));
+ 
+-  return NextResponse.json({ projects: data });
++  return NextResponse.json({ projects: data }, { headers: { "Cache-Control": "private, no-store" } });
+ }
+ 
+ export async function POST(req: NextRequest) {
+@@ -101,4 +104,4 @@ export async function POST(req: NextRequest) {
+     console.error(err);
+     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/app/api/users/[id]/route.ts b/src/app/api/users/[id]/route.ts
+index fc8dca9..e4ffd48 100644
+--- a/src/app/api/users/[id]/route.ts
++++ b/src/app/api/users/[id]/route.ts
+@@ -10,6 +10,7 @@ export async function GET(
+   { params }: { params: Promise<{ id: string }> }
+ ) {
+   const { id } = await params;
++  const auth = await getAuthUser();
+   const user = await prisma.user.findUnique({
+     where: { id },
+     select: {
+@@ -29,18 +30,35 @@ export async function GET(
+         orderBy: { createdAt: "desc" },
+         include: {
+           _count: { select: { likes: true, comments: true } },
++          savedProjects: auth ? { where: { userId: auth.sub }, select: { id: true } } : false,
+         },
+       },
+     },
+   });
+   if (!user) return NextResponse.json({ error: "Not found" }, { status: 404 });
+-  const auth = await getAuthUser();
+   const follow = auth ? await prisma.follow.findUnique({
+     where: { followerId_followingId: { followerId: auth.sub, followingId: id } },
+     select: { id: true },
+   }) : null;
++  const savedProjects = auth?.sub === id ? await prisma.savedProject.findMany({
++    where: { userId: id, project: { status: "PUBLISHED" } },
++    orderBy: { createdAt: "desc" },
++    select: { project: { include: {
++      author: { select: { id: true, name: true, avatarUrl: true } },
++      _count: { select: { likes: true, comments: true } },
++    } } },
++  }) : undefined;
+   return NextResponse.json(
+-    { user: { ...user, isFollowing: follow !== null } },
++    { user: {
++      ...user,
++      projects: user.projects.map((project) => ({
++        ...project,
++        savedByMe: Array.isArray(project.savedProjects) && project.savedProjects.length > 0,
++        savedProjects: undefined,
++      })),
++      isFollowing: follow !== null,
++      ...(savedProjects ? { savedProjects: savedProjects.map(({ project }) => ({ ...project, savedByMe: true })) } : {}),
++    } },
+     { headers: { "Cache-Control": "private, no-store" } }
+   );
+ }
+@@ -89,4 +107,4 @@ export async function PATCH(
+     console.error("Unable to update profile", error);
+     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/app/page.tsx b/src/app/page.tsx
+index f31310f..810937a 100644
+--- a/src/app/page.tsx
++++ b/src/app/page.tsx
+@@ -18,6 +18,7 @@ const inspiration = [
+ export default function HomePage() {
+   const { user } = useAuth();
+   const [projects, setProjects] = useState<ProjectCardData[]>([]);
++  const [loadedFor, setLoadedFor] = useState<string | null | undefined>(undefined);
+   const [loading, setLoading] = useState(true);
+   const [category, setCategory] = useState("");
+   const [difficulty, setDifficulty] = useState("");
+@@ -38,7 +39,10 @@ export default function HomePage() {
+         const response = await fetch(`/api/projects?${params.toString()}`, { signal: controller.signal });
+         if (!response.ok) throw new Error(`Project request failed: ${response.status}`);
+         const data = await response.json();
+-        if (!controller.signal.aborted) setProjects(data.projects);
++        if (!controller.signal.aborted) {
++          setProjects(data.projects);
++          setLoadedFor(user?.id ?? null);
++        }
+       } catch (err) {
+         if (!controller.signal.aborted) {
+           console.error(err);
+@@ -50,7 +54,7 @@ export default function HomePage() {
+     };
+     load();
+     return () => controller.abort();
+-  }, [query, retry]);
++  }, [query, retry, user?.id]);
+ 
+   const visibleProjects = filterByDifficulty(projects, difficulty)
+     .filter((project) => !category || getCategoryValue(project.category) === category)
+@@ -126,7 +130,7 @@ export default function HomePage() {
+             </select>
+           </label>
+         </div>
+-        {loading ? (
++        {loading || (loadedFor !== (user?.id ?? null) && !error) ? (
+           <p className="py-12 text-foreground/70" role="status">Projeler yükleniyor...</p>
+         ) : error ? (
+           <div className="py-12" role="alert"><p>{error}</p><Button className="mt-4" onClick={() => setRetry((value) => value + 1)}>Tekrar Dene</Button></div>
+diff --git a/src/app/profile/[id]/page.tsx b/src/app/profile/[id]/page.tsx
+index 7606aba..7b6a5c0 100644
+--- a/src/app/profile/[id]/page.tsx
++++ b/src/app/profile/[id]/page.tsx
+@@ -26,6 +26,7 @@ type Profile = {
+   interests: { category: string }[];
+   _count: { followers: number; following: number };
+   isFollowing: boolean;
++  savedProjects?: ProjectCardData[];
+   projects: {
+     id: string;
+     title: string;
+@@ -34,6 +35,7 @@ type Profile = {
+     mediaUrls: string;
+     createdAt: string;
+     _count: { likes: number; comments: number };
++    savedByMe: boolean;
+   }[];
+ };
+ 
+@@ -73,7 +75,7 @@ function ProfilePage() {
+     return () => controller.abort();
+   }, [id, retry, user?.id]);
+ 
+-  if (loading) return <p className="text-foreground/60">Yükleniyor...</p>;
++  if (loading) return <p role="status" className="text-foreground/60">Yükleniyor...</p>;
+   if (error) return <div role="alert"><p>{error}</p><Button className="mt-4" onClick={() => setRetry((value) => value + 1)}>Tekrar Dene</Button></div>;
+   if (!profile) return <p className="text-foreground/60">Kullanıcı bulunamadı.</p>;
+ 
+@@ -109,10 +111,34 @@ function ProfilePage() {
+                 author: { id: profile.id, name: profile.name, avatarUrl: profile.avatarUrl },
+                 likedByMe: false,
+               } satisfies ProjectCardData}
++              onSaveChange={(saved) => setProfile((current) => {
++                if (!current?.savedProjects || current.id !== user?.id) return current;
++                const savedProjects = current.savedProjects.filter((item) => item.id !== p.id);
++                if (saved) savedProjects.unshift({ ...p, author: { id: current.id, name: current.name, avatarUrl: current.avatarUrl }, savedByMe: true });
++                return { ...current, savedProjects };
++              })}
+             />
+           ))}
+         </div>
+       )}
++      {user?.id === profile.id && profile.savedProjects && (
++        <section aria-labelledby="saved-projects-heading" className="space-y-4">
++          <h2 id="saved-projects-heading" className="font-serif text-xl text-foreground">Kaydedilenler</h2>
++          {profile.savedProjects.length === 0 ? (
++            <p className="text-foreground/60">Henüz kaydedilmiş proje yok.</p>
++          ) : (
++            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
++              {profile.savedProjects.map((project) => (
++                <ProjectCard key={project.id} project={project} onSaveChange={(saved) => {
++                  if (!saved) setProfile((current) => current && {
++                    ...current, savedProjects: current.savedProjects?.filter((item) => item.id !== project.id),
++                  });
++                }} />
++              ))}
++            </div>
++          )}
++        </section>
++      )}
+     </div>
+   );
+ }
+diff --git a/src/app/projects/[id]/page.tsx b/src/app/projects/[id]/page.tsx
+index d812197..7e124b7 100644
+--- a/src/app/projects/[id]/page.tsx
++++ b/src/app/projects/[id]/page.tsx
+@@ -2,7 +2,7 @@
+ 
+ 
+ import { Suspense } from "react";
+-import { useEffect, useState } from "react";
++import { useEffect, useRef, useState } from "react";
+ import { useParams, useRouter } from "next/navigation";
+ import Link from "next/link";
+ import { useAuth } from "@/components/AuthProvider";
+@@ -10,12 +10,14 @@ import { Button } from "@/components/ui/Button";
+ import { Card, CardContent, CardHeader } from "@/components/ui/Card";
+ import { formatDate, getCategoryLabel } from "@/lib/utils";
+ import { Avatar } from "@/components/ui/Avatar";
++import { SaveButton } from "@/components/project/SaveButton";
+ 
+ type Project = {
+   id: string;
+   title: string;
+   description: string;
+   category: string;
++  status: string;
+   mediaUrls: string;
+   author: { id: string; name: string; avatarUrl?: string | null; bio?: string | null };
+   estimatedDuration: number | null;
+@@ -31,6 +33,7 @@ type Project = {
+   }[];
+   _count: { likes: number; comments: number };
+   likedByMe: boolean;
++  savedByMe: boolean;
+   createdAt: string;
+ };
+ 
+@@ -40,6 +43,7 @@ function ProjectDetailPage() {
+   const router = useRouter();
+   const { user } = useAuth();
+   const [project, setProject] = useState<Project | null>(null);
++  const [loadedFor, setLoadedFor] = useState<string | null | undefined>(undefined);
+   const [loading, setLoading] = useState(true);
+   const [comment, setComment] = useState("");
+   const [likes, setLikes] = useState(0);
+@@ -47,26 +51,33 @@ function ProjectDetailPage() {
+   const [loadError, setLoadError] = useState<string | null>(null);
+   const [actionError, setActionError] = useState<string | null>(null);
+   const [actionLoading, setActionLoading] = useState(false);
++  const loadSequence = useRef(0);
+ 
+   const load = async () => {
++    const sequence = ++loadSequence.current;
+     setLoading(true);
+     setLoadError(null);
+     try {
+       const res = await fetch(`/api/projects/${id}`);
++      if (sequence !== loadSequence.current) return;
+       if (res.status === 404) {
+         setProject(null);
++        setLoadedFor(user?.id ?? null);
+         return;
+       }
+       if (!res.ok) throw new Error(`Project request failed: ${res.status}`);
+       const data = await res.json();
++      if (sequence !== loadSequence.current) return;
+       setProject(data.project);
++      setLoadedFor(user?.id ?? null);
+       setLikes(data.project._count.likes);
+       setLiked(data.project.likedByMe);
+     } catch (err) {
++      if (sequence !== loadSequence.current) return;
+       console.error(err);
+       setLoadError("Proje yüklenemedi. Lütfen tekrar deneyin.");
+     } finally {
+-      setLoading(false);
++      if (sequence === loadSequence.current) setLoading(false);
+     }
+   };
+ 
+@@ -74,7 +85,7 @@ function ProjectDetailPage() {
+     // eslint-disable-next-line react-hooks/set-state-in-effect
+     load();
+     // eslint-disable-next-line react-hooks/exhaustive-deps
+-  }, [id]);
++  }, [id, user?.id]);
+ 
+   const toggleLike = async () => {
+     if (!user) {
+@@ -156,7 +167,7 @@ function ProjectDetailPage() {
+     }
+   };
+ 
+-  if (loading) return <p className="text-foreground/60">Yükleniyor...</p>;
++  if (loading || (loadedFor !== (user?.id ?? null) && !loadError)) return <p role="status" className="text-foreground/60">Yükleniyor...</p>;
+   if (loadError) return <div role="alert"><p>{loadError}</p><Button className="mt-4" onClick={load}>Tekrar Dene</Button></div>;
+   if (!project) return <p className="text-foreground/60">Bulunamadı.</p>;
+ 
+@@ -281,10 +292,11 @@ function ProjectDetailPage() {
+         </CardContent>
+       </Card>
+ 
+-      <div className="flex items-center gap-3">
++      <div className="flex flex-wrap items-start gap-3">
+         <Button variant={liked ? "secondary" : "primary"} aria-pressed={liked} disabled={actionLoading} onClick={toggleLike}>
+           {liked ? "Beğenmekten vazgeç" : "Beğen"} · {likes}
+         </Button>
++        {project.status === "PUBLISHED" && <SaveButton key={user?.id ?? "guest"} projectId={id} initialSaved={project.savedByMe} />}
+       </div>
+       {actionError && <p role="alert" className="text-sm text-red-700">{actionError}</p>}
+ 
+diff --git a/src/components/project/ProjectCard.tsx b/src/components/project/ProjectCard.tsx
+index 7a0d722..1ef4dac 100644
+--- a/src/components/project/ProjectCard.tsx
++++ b/src/components/project/ProjectCard.tsx
+@@ -6,6 +6,8 @@ import { Heart, MessageCircle } from "lucide-react";
+ import { Avatar } from "@/components/ui/Avatar";
+ import { getDifficultyLabel } from "@/lib/difficulty";
+ import { formatDate, getCategoryLabel } from "@/lib/utils";
++import { SaveButton } from "@/components/project/SaveButton";
++import { useAuth } from "@/components/AuthProvider";
+ 
+ export type ProjectCardData = {
+   id: string;
+@@ -17,10 +19,12 @@ export type ProjectCardData = {
+   author: { id: string; name: string; avatarUrl?: string | null };
+   _count: { likes: number; comments: number };
+   likedByMe?: boolean;
++  savedByMe?: boolean;
+   createdAt: string;
+ };
+ 
+-export function ProjectCard({ project }: { project: ProjectCardData }) {
++export function ProjectCard({ project, onSaveChange }: { project: ProjectCardData; onSaveChange?: (saved: boolean) => void }) {
++  const { user } = useAuth();
+   const [imageFailed, setImageFailed] = useState(false);
+   let image: string | undefined;
+   try {
+@@ -67,6 +71,7 @@ export function ProjectCard({ project }: { project: ProjectCardData }) {
+             <span className="flex items-center gap-1" aria-label={`${project._count.comments} yorum`}><MessageCircle size={15} aria-hidden="true" />{project._count.comments}</span>
+           </div>
+         </div>
++        <SaveButton key={user?.id ?? "guest"} projectId={project.id} initialSaved={!!project.savedByMe} compact onChange={onSaveChange} />
+       </div>
+     </article>
+   );
+diff --git a/src/components/project/SaveButton.tsx b/src/components/project/SaveButton.tsx
+new file mode 100644
+index 0000000..2360fb0
+--- /dev/null
++++ b/src/components/project/SaveButton.tsx
+@@ -0,0 +1,81 @@
++"use client";
++
++import { useEffect, useRef, useState } from "react";
++import { useRouter } from "next/navigation";
++import { Bookmark, LoaderCircle } from "lucide-react";
++import { useAuth } from "@/components/AuthProvider";
++
++type SaveChange = { projectId: string; userId: string; saved: boolean };
++
++export function SaveButton({ projectId, initialSaved, compact = false, onChange }: {
++  projectId: string;
++  initialSaved: boolean;
++  compact?: boolean;
++  onChange?: (saved: boolean) => void;
++}) {
++  const { user, loading: authLoading } = useAuth();
++  const router = useRouter();
++  const [saved, setSaved] = useState(initialSaved);
++  const [loading, setLoading] = useState(false);
++  const [error, setError] = useState("");
++  const pending = useRef(false);
++
++  useEffect(() => {
++    // Server data can change after authentication or a refresh.
++    // eslint-disable-next-line react-hooks/set-state-in-effect
++    setSaved(initialSaved);
++  }, [initialSaved, user?.id]);
++
++  useEffect(() => {
++    const handleChange = (event: Event) => {
++      const change = (event as CustomEvent<SaveChange>).detail;
++      if (change.projectId === projectId && change.userId === user?.id) setSaved(change.saved);
++    };
++    window.addEventListener("project-save-change", handleChange);
++    return () => window.removeEventListener("project-save-change", handleChange);
++  }, [projectId, user?.id]);
++
++  const toggle = async () => {
++    if (!user) {
++      router.push("/login");
++      return;
++    }
++    if (pending.current) return;
++    pending.current = true;
++    setLoading(true);
++    setError("");
++    try {
++      const response = await fetch(`/api/projects/${projectId}/save`, { method: saved ? "DELETE" : "PUT" });
++      if (!response.ok) throw new Error(`Save request failed: ${response.status}`);
++      const data: unknown = await response.json();
++      if (!data || typeof data !== "object" || !("savedByMe" in data) || typeof data.savedByMe !== "boolean") {
++        throw new Error("Invalid save response");
++      }
++      setSaved(data.savedByMe);
++      window.dispatchEvent(new CustomEvent<SaveChange>("project-save-change", {
++        detail: { projectId, userId: user.id, saved: data.savedByMe },
++      }));
++      onChange?.(data.savedByMe);
++    } catch (err) {
++      console.error("Unable to update saved project", err);
++      setError("Kaydetme durumu güncellenemedi. Tekrar dene.");
++    } finally {
++      pending.current = false;
++      setLoading(false);
++    }
++  };
++
++  const label = saved ? "Kaydedilenlerden çıkar" : "Projeyi kaydet";
++  return (
++    <div className={compact ? "text-right" : ""}>
++      <button type="button" onClick={() => void toggle()} disabled={authLoading || loading}
++        aria-label={label} aria-pressed={saved} aria-busy={loading} title={label}
++        className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-border px-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60 ${saved ? "bg-primary text-[#4c292f]" : "bg-surface text-foreground hover:bg-blush"} ${compact ? "min-w-11" : "min-w-36"}`}>
++        {loading ? <LoaderCircle size={18} className="animate-spin" aria-hidden="true" /> : <Bookmark size={18} fill={saved ? "currentColor" : "none"} aria-hidden="true" />}
++        {!compact && <span>{saved ? "Kaydedildi" : "Kaydet"}</span>}
++      </button>
++      <span className="sr-only" role="status">{loading ? "Güncelleniyor..." : saved ? "Proje kaydedildi." : "Proje kaydedilmedi."}</span>
++      <div role="alert" className={error ? "fixed right-4 top-4 z-50 max-w-[calc(100vw-2rem)] rounded-md border border-red-200 bg-surface px-4 py-3 text-left text-sm text-red-700 shadow-lg" : "sr-only"}>{error}</div>
++    </div>
++  );
++}
+diff --git a/tests/saved-projects.test.mjs b/tests/saved-projects.test.mjs
+new file mode 100644
+index 0000000..9126f91
+--- /dev/null
++++ b/tests/saved-projects.test.mjs
+@@ -0,0 +1,229 @@
++import assert from "node:assert/strict";
++import { spawnSync } from "node:child_process";
++import { mkdtemp, rm, readFile } from "node:fs/promises";
++import { registerHooks } from "node:module";
++import { tmpdir } from "node:os";
++import { join } from "node:path";
++import { fileURLToPath } from "node:url";
++import { after, before, test } from "node:test";
++import { PrismaClient } from "@prisma/client";
++import ts from "typescript";
++import vm from "node:vm";
++
++const root = fileURLToPath(new URL("..", import.meta.url));
++const directory = await mkdtemp(join(tmpdir(), "elce-saved-test-"));
++let prisma, auth = null, save, unsave, profile, list, detail;
++globalThis.savedTest = { getAuthUser: async () => auth };
++registerHooks({
++  resolve(specifier, context, nextResolve) {
++    const mocks = {
++      "next/server": "next/server.js",
++      "@/lib/prisma": "data:text/javascript,export const prisma = globalThis.savedTest.prisma",
++      "@/lib/auth": "data:text/javascript,export const getAuthUser = globalThis.savedTest.getAuthUser",
++      "@/lib/validators": new URL("../src/lib/validators.ts", import.meta.url).href,
++      "@/lib/uploads": new URL("../src/lib/uploads.ts", import.meta.url).href,
++    };
++    return nextResolve(mocks[specifier] ?? specifier, context);
++  },
++});
++
++before(async () => {
++  const databaseUrl = `file:${join(directory, "test.db")}`;
++  const migration = spawnSync(process.execPath, [join(root, "node_modules/prisma/build/index.js"), "migrate", "deploy"], {
++    cwd: root, env: { ...process.env, DATABASE_URL: databaseUrl }, encoding: "utf8",
++  });
++  assert.equal(migration.status, 0, migration.stderr || migration.stdout);
++  prisma = new PrismaClient({ datasourceUrl: databaseUrl });
++  globalThis.savedTest.prisma = prisma;
++  ({ PUT: save, DELETE: unsave } = await import("../src/app/api/projects/[id]/save/route.ts"));
++  ({ GET: profile } = await import("../src/app/api/users/[id]/route.ts"));
++  ({ GET: list } = await import("../src/app/api/projects/route.ts"));
++  ({ GET: detail } = await import("../src/app/api/projects/[id]/route.ts"));
++  await prisma.user.createMany({ data: [
++    { id: "owner", name: "Owner", email: "owner@example.test", password: "hash" },
++    { id: "visitor", name: "Visitor", email: "visitor@example.test", password: "hash" },
++  ] });
++  await prisma.craftProject.createMany({ data: [
++    { id: "published", authorId: "owner", title: "Published", description: "Project", category: "pottery" },
++    { id: "draft", authorId: "owner", title: "Draft", description: "Project", category: "pottery", status: "DRAFT" },
++    { id: "removed", authorId: "owner", title: "Removed", description: "Project", category: "pottery" },
++  ] });
++});
++after(async () => { await prisma?.$disconnect(); await rm(directory, { recursive: true, force: true }); });
++const params = (id) => ({ params: Promise.resolve({ id }) });
++const req = () => new Request("http://localhost/api/projects/published/save", { method: "PUT", body: JSON.stringify({ userId: "owner" }) });
++const getProfile = async (id) => (await (await profile(new Request(`http://localhost/api/users/${id}`), params(id))).json()).user;
++const getDetail = async (id) => (await (await detail(new Request(`http://localhost/api/projects/${id}`), params(id))).json()).project;
++const getList = async () => (await (await list(new Request("http://localhost/api/projects"))).json()).projects;
++
++test("save and unsave require authentication and never act on another user", async () => {
++  auth = null;
++  assert.equal((await save(req(), params("published"))).status, 401);
++  assert.equal((await unsave(req(), params("published"))).status, 401);
++  auth = { sub: "missing-user" };
++  assert.equal((await save(req(), params("published"))).status, 401);
++  assert.equal((await unsave(req(), params("published"))).status, 401);
++  auth = { sub: "owner" };
++  assert.equal((await save(req(), params("published"))).status, 200);
++  auth = { sub: "visitor" };
++  assert.equal((await unsave(req(), params("published"))).status, 200);
++  assert.equal(await prisma.savedProject.count({ where: { userId: "owner", projectId: "published" } }), 1);
++  assert.equal((await save(req(), params("published"))).status, 200);
++  assert.equal(await prisma.savedProject.count({ where: { userId: "visitor", projectId: "published" } }), 1);
++  assert.equal(await prisma.savedProject.count({ where: { userId: "owner", projectId: "published" } }), 1);
++  assert.equal("savedProjects" in await getProfile("owner"), false);
++  auth = null;
++  assert.equal("savedProjects" in await getProfile("owner"), false);
++});
++
++test("save and unsave are idempotent and only published projects can be saved", async () => {
++  auth = { sub: "visitor" };
++  for (const response of await Promise.all([save(req(), params("published")), save(req(), params("published"))])) {
++    assert.equal(response.status, 200);
++    assert.deepEqual(await response.json(), { savedByMe: true });
++  }
++  assert.equal(await prisma.savedProject.count({ where: { userId: "visitor", projectId: "published" } }), 1);
++  for (const id of ["draft", "missing"]) assert.equal((await save(req(), params(id))).status, 404);
++  assert.equal(await prisma.savedProject.count({ where: { projectId: "draft" } }), 0);
++  for (let i = 0; i < 2; i++) {
++    const response = await unsave(req(), params("published"));
++    assert.equal(response.status, 200);
++    assert.deepEqual(await response.json(), { savedByMe: false });
++  }
++  assert.equal(await prisma.savedProject.count({ where: { userId: "visitor", projectId: "published" } }), 0);
++  assert.equal(await prisma.savedProject.count({ where: { userId: "owner", projectId: "published" } }), 1);
++});
++
++test("private profile and project responses contain only the current viewer's saved state", async () => {
++  auth = { sub: "owner" };
++  await save(req(), params("removed"));
++  await prisma.savedProject.create({ data: { userId: "owner", projectId: "draft" } });
++  await prisma.craftProject.delete({ where: { id: "removed" } });
++  const owner = await getProfile("owner");
++  assert.deepEqual(owner.savedProjects.map((p) => p.id), ["published"]);
++  assert.equal(owner.savedProjects[0].author.id, "owner");
++  assert.equal(owner.savedProjects[0].savedByMe, true);
++  assert.equal(owner.projects.find((p) => p.id === "published").savedByMe, true);
++  assert.equal((await getDetail("published")).savedByMe, true);
++  assert.equal((await getList()).find((p) => p.id === "published").savedByMe, true);
++  assert.equal("savedProjects" in await getDetail("published"), false);
++  assert.equal("savedProjects" in (await getList()).find((p) => p.id === "published"), false);
++  auth = { sub: "visitor" };
++  assert.equal("savedProjects" in await getProfile("owner"), false);
++  assert.equal((await getDetail("published")).savedByMe, false);
++  assert.equal((await getList()).find((p) => p.id === "published").savedByMe, false);
++  assert.deepEqual((await getProfile("visitor")).savedProjects, []);
++  auth = null;
++  assert.equal("savedProjects" in await getProfile("owner"), false);
++  assert.equal((await getDetail("published")).savedByMe, false);
++  auth = { sub: "owner" };
++  await prisma.craftProject.update({ where: { id: "published" }, data: { status: "DRAFT" } });
++  assert.deepEqual((await getProfile("owner")).savedProjects, []);
++  assert.equal((await save(req(), params("published"))).status, 404);
++  assert.equal((await unsave(req(), params("published"))).status, 200);
++});
++
++test("save control updates immediately on success and reports loading and errors", async () => {
++  const source = await readFile(new URL("../src/components/project/SaveButton.tsx", import.meta.url), "utf8");
++  const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } }).outputText;
++  let states = [], index = 0, effects = [], effectDeps = [], user = { id: "owner" }, navigated;
++  const window = new EventTarget();
++  let finish;
++  const calls = [];
++  const fetch = (url, options) => {
++    calls.push({ url, ...options });
++    return new Promise((resolve) => { finish = resolve; });
++  };
++  const hooks = {
++    useState(initial) {
++      const slot = index++;
++      if (!(slot in states)) states[slot] = initial;
++      return [states[slot], (value) => { states[slot] = typeof value === "function" ? value(states[slot]) : value; }];
++    },
++    useRef(initial) { const slot = index++; return states[slot] ??= { current: initial }; },
++    useEffect(fn, deps) {
++      const slot = index++;
++      if (!effectDeps[slot] || deps.some((item, i) => item !== effectDeps[slot][i])) {
++        effectDeps[slot] = deps;
++        effects.push(fn);
++      }
++    },
++  };
++  const jsx = (type, props) => ({ type, props });
++  const modules = {
++    react: hooks,
++    "react/jsx-runtime": { jsx, jsxs: jsx },
++    "next/navigation": { useRouter: () => ({ push: (url) => { navigated = url; } }) },
++    "lucide-react": { Bookmark: "Bookmark", LoaderCircle: "LoaderCircle" },
++    "@/components/AuthProvider": { useAuth: () => ({ user, loading: false }) },
++  };
++  const exports = {};
++  vm.runInNewContext(compiled, { exports, require: (id) => modules[id], window, CustomEvent, fetch, console });
++  let changes = [];
++  const props = { projectId: "published", initialSaved: false, onChange: (saved) => changes.push(saved) };
++  const render = () => {
++    index = 0; effects = [];
++    const tree = exports.SaveButton(props);
++    effects.forEach((effect) => effect());
++    return tree;
++  };
++  const button = (tree) => tree.props.children[0];
++  const alert = (tree) => tree.props.children[2];
++  const tick = () => new Promise((resolve) => setImmediate(resolve));
++  let tree = render();
++  assert.equal(button(tree).props["aria-pressed"], false);
++  button(tree).props.onClick();
++  tree = render();
++  assert.equal(button(tree).props.disabled, true);
++  assert.equal(button(tree).props["aria-busy"], true);
++  assert.equal(calls[0].method, "PUT");
++  finish({ ok: true, json: async () => ({ savedByMe: true }) });
++  await tick();
++  tree = render();
++  assert.equal(button(tree).props["aria-pressed"], true);
++  assert.equal(button(tree).props["aria-label"], "Kaydedilenlerden çıkar");
++  assert.deepEqual(changes, [true]);
++  window.dispatchEvent(new CustomEvent("project-save-change", { detail: { projectId: "published", userId: "visitor", saved: false } }));
++  assert.equal(button(render()).props["aria-pressed"], true);
++  window.dispatchEvent(new CustomEvent("project-save-change", { detail: { projectId: "published", userId: "owner", saved: false } }));
++  assert.equal(button(render()).props["aria-pressed"], false);
++  window.dispatchEvent(new CustomEvent("project-save-change", { detail: { projectId: "published", userId: "owner", saved: true } }));
++  tree = render();
++  button(tree).props.onClick();
++  assert.equal(calls[1].method, "DELETE");
++  finish({ ok: false, status: 500 });
++  await tick();
++  tree = render();
++  assert.equal(button(tree).props["aria-pressed"], true);
++  assert.match(alert(tree).props.children, /güncellenemedi/);
++  assert.equal(alert(tree).props.role, "alert");
++  button(tree).props.onClick();
++  finish({ ok: true, json: async () => ({ savedByMe: false }) });
++  await tick();
++  tree = render();
++  assert.equal(button(tree).props["aria-pressed"], false);
++  assert.deepEqual(changes, [true, false]);
++  user = null;
++  tree = render();
++  button(tree).props.onClick();
++  assert.equal(navigated, "/login");
++  assert.equal(calls.length, 3);
++});
++
++test("cards, details and the owner-only profile wire accessible saved and empty states without reloading interactions", async () => {
++  const card = await readFile(new URL("../src/components/project/ProjectCard.tsx", import.meta.url), "utf8");
++  const detailPage = await readFile(new URL("../src/app/projects/[id]/page.tsx", import.meta.url), "utf8");
++  const profilePage = await readFile(new URL("../src/app/profile/[id]/page.tsx", import.meta.url), "utf8");
++  const control = await readFile(new URL("../src/components/project/SaveButton.tsx", import.meta.url), "utf8");
++  assert.match(card, /<SaveButton[^>]*projectId=\{project.id\} initialSaved=\{!!project.savedByMe\}/);
++  assert.match(detailPage, /<SaveButton[^>]*projectId=\{id\} initialSaved=\{project.savedByMe\}/);
++  assert.match(detailPage, /value=\{comment\}/);
++  assert.match(detailPage, /aria-pressed=\{liked\}/);
++  assert.match(profilePage, /user\?\.id === profile\.id && profile\.savedProjects/);
++  assert.match(profilePage, /Kaydedilenler/);
++  assert.match(profilePage, /Henüz kaydedilmiş proje yok/);
++  assert.match(control, /min-h-11/);
++  assert.match(control, /focus-visible:outline/);
++  assert.match(control, /role="status"/);
++  assert.doesNotMatch(control, /router\.refresh|window\.location|setProject\(/);
++});

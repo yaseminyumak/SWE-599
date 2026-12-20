@@ -1,0 +1,19 @@
+{
+  "candidate_id": "candidate-04",
+  "run_id": "run-01",
+  "lint": {
+    "passed": true,
+    "exit_code": 0,
+    "duration_s": 2.693
+  },
+  "tests": {
+    "passed": true,
+    "exit_code": 0,
+    "duration_s": 2.498
+  },
+  "build": {
+    "passed": true,
+    "exit_code": 0,
+    "duration_s": 5.013
+  }
+}

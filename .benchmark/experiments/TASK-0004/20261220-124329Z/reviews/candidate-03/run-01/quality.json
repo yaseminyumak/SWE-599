@@ -1,0 +1,144 @@
+{
+  "candidate_id": "candidate-03",
+  "blind_review_compromised": false,
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "evidence": "The save route uses the userId_projectId compound key with upsert and deleteMany scoped to the authenticated user, and rejects non-published projects. evidence.json reports independent live API/DB verification of repeated save count=1, repeated unsave count=0, and DRAFT save returning 404. The added automated tests could not execute because of their module-loader failure."
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "evidence": "PUT and DELETE return 401 without authentication and derive the saved-record owner exclusively from auth.sub, preventing caller-selected ownership. Independent live checks verified unauthenticated 401 responses and that another user's DELETE does not remove the owner's record; independent profile checks also verified private-list omission for guests and other users."
+    },
+    {
+      "id": "AC-3",
+      "status": "fail",
+      "evidence": "Independent Playwright evidence passed for discovery cards and the detail page, but profile published-project cards do not receive savedByMe. ProjectCard.tsx:26 initializes their saved state to false even when the viewer has already saved the project, producing inaccurate card state outside the summarized check's coverage."
+    },
+    {
+      "id": "AC-4",
+      "status": "fail",
+      "evidence": "Initial owner privacy, published-only filtering, and non-owner/guest omission passed independent checks. However, profile/[id]/page.tsx:126-140 renders a parent-owned savedProjects array while ProjectCard only changes its internal saved flag after unsave; the removed project therefore remains under Kaydedilenler until reload."
+    },
+    {
+      "id": "AC-5",
+      "status": "fail",
+      "evidence": "Native buttons, accessible labels, aria-pressed states, visible bookmark states, and mobile overflow were independently checked. Nevertheless, ProjectCard.tsx:103 conditionally inserts the save-error paragraph without reserved space, changing card height and shifting layout after a failed action, contrary to the no-layout-shift requirement."
+    }
+  ],
+  "dimension_scores": {
+    "correctness": {
+      "score": 3,
+      "reason": "The authenticated, idempotent API behavior is sound and independently verified, but profile cards can show incorrect initial saved state and the Kaydedilenler list becomes stale after unsaving."
+    },
+    "maintainability": {
+      "score": 3,
+      "reason": "Production changes are generally small and readable, but duplicated local save state lacks synchronization with parent/profile data, and the custom global/module-hook test harness is brittle."
+    },
+    "architecture_fit": {
+      "score": 4,
+      "reason": "The implementation follows existing Next.js route, Prisma, ProjectCard, Button, and alert patterns. Its main architectural weakness is integrating card-local state without a profile-list update path."
+    },
+    "test_quality": {
+      "score": 1,
+      "reason": "All four added tests fail before exercising their assertions, the non-owner privacy assertion is incompatible with JSON serialization, and no committed UI tests cover immediate card/detail state or loading/error/empty behavior."
+    },
+    "security_and_failure_handling": {
+      "score": 4,
+      "reason": "Authentication, owner scoping, published-project validation, private response omission, and client failure alerts are present. Database failures in the new save route rely on framework-level handling rather than explicit route-local error responses."
+    }
+  },
+  "sonar": {
+    "status": "ran_with_findings",
+    "baseline_comparison": "available",
+    "raw_counts": "Quality Gate OK. All open issues: blocker=0, high=0, medium=0, low=0, unmapped=4 (MAJOR=4), all classified pre_existing. New code: blocker=0, high=0, medium=0, low=0, unmapped=0.",
+    "raw_deduction": 0,
+    "report_reference": "checks/sonar.json (candidate-03)",
+    "findings": []
+  },
+  "findings": [
+    {
+      "severity": "high",
+      "file": "tests/saved-projects.test.mjs",
+      "line": "23-33, 46-49",
+      "type": "test_failure",
+      "description": "The custom resolver does not handle nested @/lib imports, so route imports fail in the test setup and all four new tests fail.",
+      "impact": "The required test command is red and the added tests provide no executable regression coverage for the feature.",
+      "evidence": "tests-output.txt reports exit code 1, 32 passed and 4 failed, with ERR_MODULE_NOT_FOUND: Cannot find package '@/lib' imported from src/lib/validators.ts for every saved-projects test.",
+      "baseline_status": "new"
+    },
+    {
+      "severity": "medium",
+      "file": "tests/saved-projects.test.mjs",
+      "line": "101-104",
+      "type": "incorrect_test_assertion",
+      "description": "The non-owner privacy test parses a JSON response but expects savedProjects to exist as an own property with value undefined; JSON serialization omits undefined properties.",
+      "impact": "A correctly omitted private field will fail this assertion once the module-loader problem is corrected, leaving the privacy regression test invalid.",
+      "evidence": "users/[id]/route.ts:62-64 sets savedProjects to undefined for non-owners. After NextResponse.json and response.json(), the property is absent, so the assertion `\"savedProjects\" in otherUser === true` cannot hold.",
+      "baseline_status": "new"
+    },
+    {
+      "severity": "medium",
+      "file": "src/components/project/ProjectCard.tsx",
+      "line": "26, 89-98",
+      "type": "incorrect_saved_state",
+      "description": "ProjectCard defaults saved to false when savedByMe is absent, and profile published-project cards omit that property.",
+      "impact": "An already-saved project is displayed as unsaved on profile published-project cards; on the owner's profile it can simultaneously appear as saved in Kaydedilenler.",
+      "evidence": "profile/[id]/page.tsx:114-121 supplies author and likedByMe but no savedByMe, while the users API's projects selection has no per-viewer saved-state mapping.",
+      "baseline_status": "new"
+    },
+    {
+      "severity": "medium",
+      "file": "src/app/profile/[id]/page.tsx",
+      "line": "126-140",
+      "type": "stale_saved_list",
+      "description": "Unsaving from a Kaydedilenler card updates only the card's internal state and does not remove the project from profile.savedProjects.",
+      "impact": "A successfully unsaved project remains visible in the private saved-projects section until the profile is reloaded.",
+      "evidence": "ProjectCard.tsx:39-55 calls setSaved but exposes no completion callback; the profile continues mapping the unchanged parent savedProjects array.",
+      "baseline_status": "new"
+    },
+    {
+      "severity": "low",
+      "file": "src/components/project/ProjectCard.tsx",
+      "line": "103",
+      "type": "layout_shift",
+      "description": "The save-error message is conditionally inserted below the card footer without reserving space.",
+      "impact": "A failed save increases card height and shifts surrounding content, violating AC-5's requirement for error feedback without layout shift.",
+      "evidence": "The `{saveError && <p role=\"alert\" ...>}` block appears only after an error and has no stable placeholder or reserved minimum height.",
+      "baseline_status": "new"
+    }
+  ],
+  "test_evidence": [
+    {
+      "command": "node --test tests/*.test.mjs",
+      "status": "fail",
+      "exit_code": 1,
+      "evidence": "tests-output.txt: 36 tests, 32 passed, 4 failed; every tests/saved-projects.test.mjs test failed with ERR_MODULE_NOT_FOUND."
+    },
+    {
+      "command": "npm run lint",
+      "status": "pass",
+      "exit_code": 0,
+      "evidence": "evidence.json checks.lint."
+    },
+    {
+      "command": "npm run build",
+      "status": "pass",
+      "exit_code": 0,
+      "evidence": "evidence.json checks.build."
+    },
+    {
+      "command": "Independent live API/DB and Playwright acceptance checks",
+      "status": "pass_for_reported_scenarios",
+      "evidence": "evidence.json reports AC-1 through AC-5 pass for the exercised scenarios; raw logs were not included, and the additional profile-state and error-layout scenarios described in findings were not covered by the summary."
+    }
+  ],
+  "decision": "changes_required",
+  "limitations": [
+    "Per instructions, the reviewer did not execute builds or tests and inspected only review-bundle contents.",
+    "Independent API/DB and Playwright acceptance results are summary-only; raw execution logs were not supplied.",
+    "Detailed records for the four pre-existing Sonar MAJOR issues were not supplied; they are excluded from new-code findings and deductions."
+  ]
+}

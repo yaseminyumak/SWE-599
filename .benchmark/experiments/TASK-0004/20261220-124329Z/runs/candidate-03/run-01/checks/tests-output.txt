@@ -1,0 +1,134 @@
+(node:78064) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///private/tmp/swe599-TASK-0004-20261220-124329Z/workspaces/candidate-03/src/lib/auth.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /private/tmp/swe599-TASK-0004-20261220-124329Z/workspaces/candidate-03/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ logout revokes the active token without revoking another session (3.455833ms)
+✔ logout revokes existing tokens issued without a session ID (2.772292ms)
+✔ a revocation failure does not clear the session cookie (0.614084ms)
+✔ the auth module rejects a missing JWT secret (260.128041ms)
+✔ delete comment API rejects unauthenticated with 401 (15.129209ms)
+✔ delete comment API rejects non-owner with 403 (5.175459ms)
+✔ delete comment API deletes by id for owner (1.029292ms)
+✔ project detail renders delete control only for comment owner (2.130916ms)
+✔ project detail deletes comment then reloads, keeping count in sync (0.654333ms)
+✔ comment author names link to the public profile route by comment user id (4.89975ms)
+✔ comment content and displayed date rendering remain unchanged (1.6555ms)
+✔ comment render order remains mapped directly from project.comments (0.776ms)
+(node:78068) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///private/tmp/swe599-TASK-0004-20261220-124329Z/workspaces/candidate-03/src/app/api/projects/route.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /private/tmp/swe599-TASK-0004-20261220-124329Z/workspaces/candidate-03/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ publishing requires authentication and valid cover, material, and project details (136.592666ms)
+✔ published project persists optional details and ordered images and steps (8.259917ms)
+✔ publishing permits optional fields to be omitted (5.392041ms)
+✔ editing preserves validation and optional fields without losing existing data (11.173542ms)
+✔ editing rolls back if ownership changes during the transaction (10.459125ms)
+✔ failed nested updates roll back the original project and its children (23.811625ms)
+✔ only the owner can delete a project and its related records (17.186417ms)
+✔ discovery searches material names and excludes drafts with or without filters (21.640792ms)
+(node:78070) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///private/tmp/swe599-TASK-0004-20261220-124329Z/workspaces/candidate-03/src/lib/difficulty.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /private/tmp/swe599-TASK-0004-20261220-124329Z/workspaces/candidate-03/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ difficulty values map to Turkish labels and others are omitted (0.499334ms)
+✔ difficulty filter composes with category and sort, and clearing restores results (0.542042ms)
+✔ keyword search API keeps returning difficulty and the card links to the detail page (4.178334ms)
+(node:78071) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///private/tmp/swe599-TASK-0004-20261220-124329Z/workspaces/candidate-03/src/app/api/users/%5Bid%5D/route.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /private/tmp/swe599-TASK-0004-20261220-124329Z/workspaces/candidate-03/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ public profile excludes private fields and drafts while showing interests and follow counts (142.747208ms)
+✔ follow actions reject guests, self-following, and missing accounts (10.431458ms)
+✔ following and unfollowing are idempotent and update both profile counts (32.006417ms)
+✔ profile returns empty collections and zero counts, or 404 for a missing user (5.321833ms)
+✔ biography editing remains restricted to the profile owner (5.593458ms)
+✔ avatar uploads can only update the owner's profile and must refer to an existing upload (26.932583ms)
+(node:78072) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///private/tmp/swe599-TASK-0004-20261220-124329Z/workspaces/candidate-03/src/lib/validators.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /private/tmp/swe599-TASK-0004-20261220-124329Z/workspaces/candidate-03/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ registration requires a username even when a name is supplied (2.878667ms)
+✔ registration requires an email and password (0.307333ms)
+✔ registration normalizes usernames and preserves supported name fields (0.175917ms)
+(node:78073) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///private/tmp/swe599-TASK-0004-20261220-124329Z/workspaces/candidate-03/src/app/api/projects/%5Bid%5D/save/route.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /private/tmp/swe599-TASK-0004-20261220-124329Z/workspaces/candidate-03/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✖ save/unsave requires authentication and is idempotent (131.391292ms)
+✖ cannot save unpublished or missing projects (0.041417ms)
+✖ saved projects are private to owner profile and only include published projects (0.030709ms)
+✖ project list and detail include savedByMe flag for authenticated user (0.028042ms)
+ℹ tests 36
+ℹ suites 0
+ℹ pass 32
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1738.895666
+
+✖ failing tests:
+
+test at tests/saved-projects.test.mjs:68:1
+✖ save/unsave requires authentication and is idempotent (131.391292ms)
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@/lib' imported from /private/tmp/swe599-TASK-0004-20261220-124329Z/workspaces/candidate-03/src/lib/validators.ts
+      at Object.getPackageJSONURL (node:internal/modules/package_json_reader:331:9)
+      at packageResolve (node:internal/modules/esm/resolve:784:25)
+      at moduleResolve (node:internal/modules/esm/resolve:873:18)
+      at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+      at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+      at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+      at nextStep (node:internal/modules/customization_hooks:189:26)
+      at resolve (file:///private/tmp/swe599-TASK-0004-20261220-124329Z/workspaces/candidate-03/tests/saved-projects.test.mjs:32:12)
+      at nextStep (node:internal/modules/customization_hooks:189:26)
+      at resolveWithHooks (node:internal/modules/customization_hooks:417:10) {
+    code: 'ERR_MODULE_NOT_FOUND'
+  }
+
+test at tests/saved-projects.test.mjs:83:1
+✖ cannot save unpublished or missing projects (0.041417ms)
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@/lib' imported from /private/tmp/swe599-TASK-0004-20261220-124329Z/workspaces/candidate-03/src/lib/validators.ts
+      at Object.getPackageJSONURL (node:internal/modules/package_json_reader:331:9)
+      at packageResolve (node:internal/modules/esm/resolve:784:25)
+      at moduleResolve (node:internal/modules/esm/resolve:873:18)
+      at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+      at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+      at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+      at nextStep (node:internal/modules/customization_hooks:189:26)
+      at resolve (file:///private/tmp/swe599-TASK-0004-20261220-124329Z/workspaces/candidate-03/tests/saved-projects.test.mjs:32:12)
+      at nextStep (node:internal/modules/customization_hooks:189:26)
+      at resolveWithHooks (node:internal/modules/customization_hooks:417:10) {
+    code: 'ERR_MODULE_NOT_FOUND'
+  }
+
+test at tests/saved-projects.test.mjs:90:1
+✖ saved projects are private to owner profile and only include published projects (0.030709ms)
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@/lib' imported from /private/tmp/swe599-TASK-0004-20261220-124329Z/workspaces/candidate-03/src/lib/validators.ts
+      at Object.getPackageJSONURL (node:internal/modules/package_json_reader:331:9)
+      at packageResolve (node:internal/modules/esm/resolve:784:25)
+      at moduleResolve (node:internal/modules/esm/resolve:873:18)
+      at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+      at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+      at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+      at nextStep (node:internal/modules/customization_hooks:189:26)
+      at resolve (file:///private/tmp/swe599-TASK-0004-20261220-124329Z/workspaces/candidate-03/tests/saved-projects.test.mjs:32:12)
+      at nextStep (node:internal/modules/customization_hooks:189:26)
+      at resolveWithHooks (node:internal/modules/customization_hooks:417:10) {
+    code: 'ERR_MODULE_NOT_FOUND'
+  }
+
+test at tests/saved-projects.test.mjs:107:1
+✖ project list and detail include savedByMe flag for authenticated user (0.028042ms)
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@/lib' imported from /private/tmp/swe599-TASK-0004-20261220-124329Z/workspaces/candidate-03/src/lib/validators.ts
+      at Object.getPackageJSONURL (node:internal/modules/package_json_reader:331:9)
+      at packageResolve (node:internal/modules/esm/resolve:784:25)
+      at moduleResolve (node:internal/modules/esm/resolve:873:18)
+      at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+      at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+      at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+      at nextStep (node:internal/modules/customization_hooks:189:26)
+      at resolve (file:///private/tmp/swe599-TASK-0004-20261220-124329Z/workspaces/candidate-03/tests/saved-projects.test.mjs:32:12)
+      at nextStep (node:internal/modules/customization_hooks:189:26)
+      at resolveWithHooks (node:internal/modules/customization_hooks:417:10) {
+    code: 'ERR_MODULE_NOT_FOUND'
+  }

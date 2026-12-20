@@ -1,0 +1,458 @@
+diff --git a/src/app/api/projects/[id]/route.ts b/src/app/api/projects/[id]/route.ts
+index 874ce69..9ddf160 100644
+--- a/src/app/api/projects/[id]/route.ts
++++ b/src/app/api/projects/[id]/route.ts
+@@ -24,6 +24,7 @@ export async function GET(
+       },
+       _count: { select: { likes: true, comments: true } },
+       likes: auth ? { where: { userId: auth.sub }, select: { id: true } } : false,
++      savedProjects: auth ? { where: { userId: auth.sub }, select: { id: true } } : false,
+     },
+   });
+ 
+@@ -32,7 +33,9 @@ export async function GET(
+   const data = {
+     ...project,
+     likedByMe: Array.isArray(project.likes) ? project.likes.length > 0 : false,
++    savedByMe: Array.isArray(project.savedProjects) ? project.savedProjects.length > 0 : false,
+     likes: undefined,
++    savedProjects: undefined,
+   };
+ 
+   return NextResponse.json({ project: data });
+diff --git a/src/app/api/projects/[id]/save/route.ts b/src/app/api/projects/[id]/save/route.ts
+new file mode 100644
+index 0000000..7f8f3b4
+--- /dev/null
++++ b/src/app/api/projects/[id]/save/route.ts
+@@ -0,0 +1,49 @@
++import { NextRequest, NextResponse } from "next/server";
++import { Prisma } from "@prisma/client";
++import { prisma } from "@/lib/prisma";
++import { getAuthUser } from "@/lib/auth";
++
++type Params = { params: Promise<{ id: string }> };
++
++const noStore = { "Cache-Control": "private, no-store" };
++
++// Saves are always scoped to the authenticated user; no client-supplied user id is accepted.
++export async function PUT(_req: NextRequest, { params }: Params) {
++  const { id } = await params;
++  const auth = await getAuthUser();
++  if (!auth) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
++
++  const project = await prisma.craftProject.findUnique({ where: { id }, select: { status: true } });
++  if (project?.status !== "PUBLISHED") {
++    return NextResponse.json({ error: "Not found" }, { status: 404 });
++  }
++
++  try {
++    await prisma.savedProject.upsert({
++      where: { userId_projectId: { userId: auth.sub, projectId: id } },
++      create: { userId: auth.sub, projectId: id },
++      update: {},
++    });
++  } catch (error) {
++    // A concurrent identical save already created the record; the state is still "saved".
++    const isDuplicate = error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
++    if (isDuplicate) return NextResponse.json({ saved: true }, { headers: noStore });
++    console.error("Unable to save project", error);
++    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
++  }
++  return NextResponse.json({ saved: true }, { headers: noStore });
++}
++
++export async function DELETE(_req: NextRequest, { params }: Params) {
++  const { id } = await params;
++  const auth = await getAuthUser();
++  if (!auth) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
++
++  try {
++    await prisma.savedProject.deleteMany({ where: { userId: auth.sub, projectId: id } });
++  } catch (error) {
++    console.error("Unable to unsave project", error);
++    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
++  }
++  return NextResponse.json({ saved: false }, { headers: noStore });
++}
+diff --git a/src/app/api/projects/route.ts b/src/app/api/projects/route.ts
+index a7c6f92..4ce0c6d 100644
+--- a/src/app/api/projects/route.ts
++++ b/src/app/api/projects/route.ts
+@@ -34,13 +34,16 @@ export async function GET(req: NextRequest) {
+       steps: { orderBy: { order: "asc" } },
+       _count: { select: { likes: true, comments: true } },
+       likes: auth ? { where: { userId: auth.sub }, select: { id: true } } : false,
++      savedProjects: auth ? { where: { userId: auth.sub }, select: { id: true } } : false,
+     },
+   });
+ 
+   const data = projects.map((p) => ({
+     ...p,
+     likedByMe: Array.isArray(p.likes) ? p.likes.length > 0 : false,
++    savedByMe: Array.isArray(p.savedProjects) ? p.savedProjects.length > 0 : false,
+     likes: undefined,
++    savedProjects: undefined,
+   }));
+ 
+   return NextResponse.json({ projects: data });
+diff --git a/src/app/api/users/[id]/route.ts b/src/app/api/users/[id]/route.ts
+index fc8dca9..b534758 100644
+--- a/src/app/api/users/[id]/route.ts
++++ b/src/app/api/users/[id]/route.ts
+@@ -10,6 +10,7 @@ export async function GET(
+   { params }: { params: Promise<{ id: string }> }
+ ) {
+   const { id } = await params;
++  const auth = await getAuthUser();
+   const user = await prisma.user.findUnique({
+     where: { id },
+     select: {
+@@ -29,18 +30,41 @@ export async function GET(
+         orderBy: { createdAt: "desc" },
+         include: {
+           _count: { select: { likes: true, comments: true } },
++          savedProjects: auth ? { where: { userId: auth.sub }, select: { id: true } } : false,
+         },
+       },
+     },
+   });
+   if (!user) return NextResponse.json({ error: "Not found" }, { status: 404 });
+-  const auth = await getAuthUser();
+   const follow = auth ? await prisma.follow.findUnique({
+     where: { followerId_followingId: { followerId: auth.sub, followingId: id } },
+     select: { id: true },
+   }) : null;
++  // Saved projects are private: only the profile owner receives them.
++  const savedProjects = auth?.sub === id ? (await prisma.savedProject.findMany({
++    where: { userId: id, project: { status: "PUBLISHED" } },
++    orderBy: { createdAt: "desc" },
++    select: {
++      project: {
++        include: {
++          author: { select: { id: true, name: true, avatarUrl: true } },
++          _count: { select: { likes: true, comments: true } },
++        },
++      },
++    },
++  })).map(({ project }) => ({ ...project, savedByMe: true })) : undefined;
+   return NextResponse.json(
+-    { user: { ...user, isFollowing: follow !== null } },
++    {
++      user: {
++        ...user,
++        projects: user.projects.map(({ savedProjects: mySaves, ...project }) => ({
++          ...project,
++          savedByMe: Array.isArray(mySaves) && mySaves.length > 0,
++        })),
++        isFollowing: follow !== null,
++        ...(savedProjects ? { savedProjects } : {}),
++      },
++    },
+     { headers: { "Cache-Control": "private, no-store" } }
+   );
+ }
+diff --git a/src/app/profile/[id]/page.tsx b/src/app/profile/[id]/page.tsx
+index 7606aba..53e0cae 100644
+--- a/src/app/profile/[id]/page.tsx
++++ b/src/app/profile/[id]/page.tsx
+@@ -34,7 +34,10 @@ type Profile = {
+     mediaUrls: string;
+     createdAt: string;
+     _count: { likes: number; comments: number };
++    savedByMe?: boolean;
+   }[];
++  /** Present only when the viewer is the profile owner. */
++  savedProjects?: ProjectCardData[];
+ };
+ 
+ function ProfilePage() {
+@@ -113,6 +116,18 @@ function ProfilePage() {
+           ))}
+         </div>
+       )}
++      {user?.id === profile.id && profile.savedProjects && (
++        <section aria-labelledby="profile-saved-heading" className="space-y-4">
++          <h2 id="profile-saved-heading" className="font-serif text-xl text-foreground">Kaydedilenler</h2>
++          {profile.savedProjects.length === 0 ? (
++            <p className="text-foreground/60">Henüz kaydedilmiş proje yok.</p>
++          ) : (
++            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
++              {profile.savedProjects.map((p) => <ProjectCard key={p.id} project={p} />)}
++            </div>
++          )}
++        </section>
++      )}
+     </div>
+   );
+ }
+diff --git a/src/app/projects/[id]/page.tsx b/src/app/projects/[id]/page.tsx
+index d812197..fa02f5e 100644
+--- a/src/app/projects/[id]/page.tsx
++++ b/src/app/projects/[id]/page.tsx
+@@ -9,6 +9,7 @@ import { useAuth } from "@/components/AuthProvider";
+ import { Button } from "@/components/ui/Button";
+ import { Card, CardContent, CardHeader } from "@/components/ui/Card";
+ import { formatDate, getCategoryLabel } from "@/lib/utils";
++import { SaveButton } from "@/components/project/SaveButton";
+ import { Avatar } from "@/components/ui/Avatar";
+ 
+ type Project = {
+@@ -31,6 +32,7 @@ type Project = {
+   }[];
+   _count: { likes: number; comments: number };
+   likedByMe: boolean;
++  savedByMe: boolean;
+   createdAt: string;
+ };
+ 
+@@ -44,6 +46,7 @@ function ProjectDetailPage() {
+   const [comment, setComment] = useState("");
+   const [likes, setLikes] = useState(0);
+   const [liked, setLiked] = useState(false);
++  const [saved, setSaved] = useState(false);
+   const [loadError, setLoadError] = useState<string | null>(null);
+   const [actionError, setActionError] = useState<string | null>(null);
+   const [actionLoading, setActionLoading] = useState(false);
+@@ -62,6 +65,7 @@ function ProjectDetailPage() {
+       setProject(data.project);
+       setLikes(data.project._count.likes);
+       setLiked(data.project.likedByMe);
++      setSaved(data.project.savedByMe ?? false);
+     } catch (err) {
+       console.error(err);
+       setLoadError("Proje yüklenemedi. Lütfen tekrar deneyin.");
+@@ -285,6 +289,7 @@ function ProjectDetailPage() {
+         <Button variant={liked ? "secondary" : "primary"} aria-pressed={liked} disabled={actionLoading} onClick={toggleLike}>
+           {liked ? "Beğenmekten vazgeç" : "Beğen"} · {likes}
+         </Button>
++        <SaveButton projectId={project.id} projectTitle={project.title} saved={saved} onSavedChange={setSaved} appearance="labeled" />
+       </div>
+       {actionError && <p role="alert" className="text-sm text-red-700">{actionError}</p>}
+ 
+diff --git a/src/components/project/ProjectCard.tsx b/src/components/project/ProjectCard.tsx
+index 7a0d722..324de97 100644
+--- a/src/components/project/ProjectCard.tsx
++++ b/src/components/project/ProjectCard.tsx
+@@ -3,6 +3,7 @@
+ import { useState } from "react";
+ import Link from "next/link";
+ import { Heart, MessageCircle } from "lucide-react";
++import { SaveButton } from "@/components/project/SaveButton";
+ import { Avatar } from "@/components/ui/Avatar";
+ import { getDifficultyLabel } from "@/lib/difficulty";
+ import { formatDate, getCategoryLabel } from "@/lib/utils";
+@@ -17,11 +18,13 @@ export type ProjectCardData = {
+   author: { id: string; name: string; avatarUrl?: string | null };
+   _count: { likes: number; comments: number };
+   likedByMe?: boolean;
++  savedByMe?: boolean;
+   createdAt: string;
+ };
+ 
+ export function ProjectCard({ project }: { project: ProjectCardData }) {
+   const [imageFailed, setImageFailed] = useState(false);
++  const [saved, setSaved] = useState(project.savedByMe ?? false);
+   let image: string | undefined;
+   try {
+     const media: unknown = JSON.parse(project.mediaUrls || "[]");
+@@ -33,7 +36,7 @@ export function ProjectCard({ project }: { project: ProjectCardData }) {
+   const difficultyLabel = getDifficultyLabel(project.difficulty);
+ 
+   return (
+-    <article className="group overflow-hidden border border-border bg-surface">
++    <article className="group relative overflow-hidden border border-border bg-surface">
+       <Link href={`/projects/${project.id}`} aria-label={`${project.title} projesini görüntüle`} className="block overflow-hidden bg-blush">
+         {image && !imageFailed ? (
+           // Project images can come from arbitrary user-provided URLs.
+@@ -45,6 +48,9 @@ export function ProjectCard({ project }: { project: ProjectCardData }) {
+           </div>
+         )}
+       </Link>
++      <div className="absolute right-3 top-3">
++        <SaveButton projectId={project.id} projectTitle={project.title} saved={saved} onSavedChange={setSaved} />
++      </div>
+       <div className="space-y-3 p-5">
+         <div className="flex items-start justify-between gap-3 text-xs text-foreground/70">
+           <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+diff --git a/src/components/project/SaveButton.tsx b/src/components/project/SaveButton.tsx
+new file mode 100644
+index 0000000..ebb253c
+--- /dev/null
++++ b/src/components/project/SaveButton.tsx
+@@ -0,0 +1,82 @@
++"use client";
++
++import { useState } from "react";
++import { useRouter } from "next/navigation";
++import { Bookmark, LoaderCircle } from "lucide-react";
++import { useAuth } from "@/components/AuthProvider";
++import { cn } from "@/lib/utils";
++
++type SaveButtonProps = {
++  projectId: string;
++  projectTitle: string;
++  saved: boolean;
++  onSavedChange: (saved: boolean) => void;
++  /** "icon" is the compact card control; "labeled" is used on the detail page. */
++  appearance?: "icon" | "labeled";
++};
++
++export const SAVE_ERROR_MESSAGE = "Kaydetme durumu güncellenemedi. Lütfen tekrar deneyin.";
++
++export function SaveButton({ projectId, projectTitle, saved, onSavedChange, appearance = "icon" }: SaveButtonProps) {
++  const { user } = useAuth();
++  const router = useRouter();
++  const [pending, setPending] = useState(false);
++  const [error, setError] = useState<string | null>(null);
++
++  const toggleSave = async () => {
++    if (!user) {
++      router.push("/login");
++      return;
++    }
++    setPending(true);
++    setError(null);
++    try {
++      const res = await fetch(`/api/projects/${projectId}/save`, { method: saved ? "DELETE" : "PUT" });
++      if (!res.ok) throw new Error(`Save request failed: ${res.status}`);
++      const data: unknown = await res.json();
++      if (!data || typeof data !== "object" || !("saved" in data) || typeof data.saved !== "boolean") {
++        throw new Error("Invalid save response");
++      }
++      onSavedChange(data.saved);
++    } catch (err) {
++      console.error(err);
++      setError(SAVE_ERROR_MESSAGE);
++    } finally {
++      setPending(false);
++    }
++  };
++
++  const label = saved ? `${projectTitle} projesini kaydedilenlerden çıkar` : `${projectTitle} projesini kaydet`;
++  const icon = pending
++    ? <LoaderCircle size={16} className="animate-spin" aria-hidden="true" />
++    : <Bookmark size={16} aria-hidden="true" fill={saved ? "currentColor" : "none"} />;
++
++  return (
++    <span className="relative inline-flex">
++      <button
++        type="button"
++        onClick={() => void toggleSave()}
++        disabled={pending}
++        aria-pressed={saved}
++        aria-busy={pending}
++        aria-label={label}
++        title={saved ? "Kaydedildi" : "Kaydet"}
++        data-testid="save-button"
++        className={cn(
++          "inline-flex items-center justify-center gap-2 border font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-70",
++          saved ? "border-primary bg-primary text-[#4c292f] hover:bg-primary-hover" : "border-border bg-surface text-foreground hover:bg-background",
++          appearance === "icon" ? "h-11 w-11 rounded-full" : "h-11 min-w-36 rounded-md px-4 text-sm"
++        )}
++      >
++        {icon}
++        {appearance === "labeled" && <span>{saved ? "Kaydedildi" : "Kaydet"}</span>}
++      </button>
++      <span role="status" className="sr-only">{pending ? "Kaydetme durumu güncelleniyor." : ""}</span>
++      {error && (
++        <span role="alert" className="absolute right-0 top-full z-10 mt-1 w-56 border border-red-200 bg-surface px-3 py-2 text-xs text-red-700 shadow-md">
++          {error}
++        </span>
++      )}
++    </span>
++  );
++}
+diff --git a/tests/saved-projects.test.mjs b/tests/saved-projects.test.mjs
+new file mode 100644
+index 0000000..2ff8052
+--- /dev/null
++++ b/tests/saved-projects.test.mjs
+@@ -0,0 +1,87 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import { readFile } from "node:fs/promises";
++import { resolve } from "node:path";
++
++const read = (path) => readFile(resolve(process.cwd(), path), "utf8");
++const saveApi = () => read("src/app/api/projects/[id]/save/route.ts");
++const usersApi = () => read("src/app/api/users/[id]/route.ts");
++const saveButton = () => read("src/components/project/SaveButton.tsx");
++
++test("save and unsave reject unauthenticated requests with 401", async () => {
++  const source = await saveApi();
++  const matches = source.match(/if \(!auth\) return NextResponse\.json\(\{ error: "Unauthorized" \}, \{ status: 401 \}\);/g) ?? [];
++  assert.equal(matches.length, 2);
++  assert.match(source, /export async function PUT\(/);
++  assert.match(source, /export async function DELETE\(/);
++});
++
++test("save records are always scoped to the authenticated user", async () => {
++  const source = await saveApi();
++  assert.doesNotMatch(source, /req\.json\(\)|searchParams/);
++  assert.match(source, /userId_projectId: \{ userId: auth\.sub, projectId: id \}/);
++  assert.match(source, /create: \{ userId: auth\.sub, projectId: id \}/);
++  assert.match(source, /deleteMany\(\{ where: \{ userId: auth\.sub, projectId: id \} \}\)/);
++});
++
++test("saving is idempotent and only allowed for published projects", async () => {
++  const source = await saveApi();
++  assert.match(source, /savedProject\.upsert\(/);
++  assert.match(source, /update: \{\}/);
++  assert.match(source, /error\.code === "P2002"/);
++  assert.match(source, /if \(project\?\.status !== "PUBLISHED"\) \{\s*return NextResponse\.json\(\{ error: "Not found" \}, \{ status: 404 \}\);/);
++});
++
++test("schema enforces a unique user-project pair with cascade deletes", async () => {
++  const schema = await read("prisma/schema.prisma");
++  const model = schema.match(/model SavedProject \{[\s\S]*?\n\}/)[0];
++  assert.match(model, /@@unique\(\[userId, projectId\]\)/);
++  assert.match(model, /project\s+CraftProject\s+@relation\([^)]*onDelete: Cascade\)/);
++});
++
++test("saved projects are returned only to the profile owner and only when published", async () => {
++  const source = await usersApi();
++  assert.match(source, /const savedProjects = auth\?\.sub === id \? \(await prisma\.savedProject\.findMany\(\{\s*where: \{ userId: id, project: \{ status: "PUBLISHED" \} \}/);
++  assert.match(source, /\.\.\.\(savedProjects \? \{ savedProjects \} : \{\}\)/);
++  assert.match(source, /"Cache-Control": "private, no-store"/);
++});
++
++test("project APIs expose savedByMe for the current viewer only", async () => {
++  for (const path of ["src/app/api/projects/route.ts", "src/app/api/projects/[id]/route.ts"]) {
++    const source = await read(path);
++    assert.match(source, /savedProjects: auth \? \{ where: \{ userId: auth\.sub \}, select: \{ id: true \} \} : false/);
++    assert.match(source, /savedProjects: undefined/);
++  }
++});
++
++test("profile renders private Kaydedilenler section only for the owner, with empty state", async () => {
++  const source = await read("src/app/profile/[id]/page.tsx");
++  assert.match(source, /\{user\?\.id === profile\.id && profile\.savedProjects && \(/);
++  assert.match(source, />Kaydedilenler</);
++  assert.match(source, /Henüz kaydedilmiş proje yok\./);
++});
++
++test("card and detail page update saved state immediately while keeping other state", async () => {
++  const card = await read("src/components/project/ProjectCard.tsx");
++  assert.match(card, /const \[saved, setSaved\] = useState\(project\.savedByMe \?\? false\);/);
++  assert.match(card, /<SaveButton projectId=\{project\.id\} projectTitle=\{project\.title\} saved=\{saved\} onSavedChange=\{setSaved\} \/>/);
++  const detail = await read("src/app/projects/[id]/page.tsx");
++  assert.match(detail, /setSaved\(data\.project\.savedByMe \?\? false\);/);
++  assert.match(detail, /onSavedChange=\{setSaved\} appearance="labeled"/);
++  const button = await saveButton();
++  assert.match(button, /onSavedChange\(data\.saved\);/);
++  assert.doesNotMatch(button, /load\(\)|location\.reload/);
++});
++
++test("save control is accessible with loading, error and stable size", async () => {
++  const source = await saveButton();
++  assert.match(source, /type="button"/);
++  assert.match(source, /aria-pressed=\{saved\}/);
++  assert.match(source, /aria-busy=\{pending\}/);
++  assert.match(source, /aria-label=\{label\}/);
++  assert.match(source, /focus-visible:outline-2/);
++  assert.match(source, /h-11 w-11/);
++  assert.match(source, /role="status"/);
++  assert.match(source, /role="alert" className="absolute/);
++  assert.match(source, /method: saved \? "DELETE" : "PUT"/);
++});

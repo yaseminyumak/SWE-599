@@ -1,0 +1,107 @@
+{
+  "candidate_id": "candidate-04",
+  "blind_review_compromised": false,
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "evidence": "src/app/api/projects/[id]/save/route.ts:11-27 uses the authenticated user-project unique key with upsert for saving and deleteMany for unsaving, and restricts saves to PUBLISHED projects. tests/saved-projects.test.mjs:79-95 covers concurrent repeated saves, repeated unsaves, drafts, and missing projects. The Host's independent live API/DB check also passed, confirming counts remain 1 after repeated saves and 0 after repeated unsaves."
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "evidence": "The save route rejects missing or stale authentication with 401 and derives every saved-record userId exclusively from auth.sub, ignoring request-body user IDs. tests/saved-projects.test.mjs:59-77 verifies guest rejection and that a visitor cannot delete or overwrite the owner's record. The independent live API/DB check confirmed 401 responses and preservation of the owner's record."
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "evidence": "SaveButton.tsx:48-58 updates aria-pressed state only after a validated successful response and synchronizes other mounted controls through a user-scoped event without reloading the card or detail page. ProjectCard.tsx:74 and projects/[id]/page.tsx:299 wire the control into both views. The independent Playwright check passed for all 20 discovery cards and the detail page while preserving other interactions. A later homepage filter-remount consistency edge is reported separately in findings."
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "evidence": "api/users/[id]/route.ts:43-60 queries savedProjects only when auth.sub equals the requested profile ID and filters the required project relation to PUBLISHED, excluding drafts and deleted projects. profile/[id]/page.tsx:124-141 additionally renders Kaydedilenler only for the owner and supplies an empty state. API tests and the independent live API/Playwright checks verified owner-only exposure and exclusion of drafts, deleted projects, guests, and other users."
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "evidence": "SaveButton.tsx:68-78 provides a native keyboard-accessible button, visible saved styling and icon fill, accessible labels, aria-pressed/aria-busy, a minimum 44px touch target, stable loading dimensions, screen-reader status, and a fixed-position error alert that avoids content layout displacement. The profile supplies loading/error/empty feedback. Independent Playwright evidence confirmed accessible states, existing visual language, and zero horizontal overflow at 390x844."
+    }
+  ],
+  "dimension_scores": {
+    "correctness": {
+      "score": 4,
+      "reason": "The server operations are idempotent, authorization-scoped, and well covered, and direct UI updates work correctly. One verified homepage state-consistency defect allows a saved card to appear unsaved after it is unmounted and remounted by local filtering."
+    },
+    "maintainability": {
+      "score": 4,
+      "reason": "The shared SaveButton and updateSaved helper keep the implementation compact and readable. User-scoped synchronization is understandable, but homepage and profile state updates are handled inconsistently, which contributes to the remount edge case."
+    },
+    "architecture_fit": {
+      "score": 5,
+      "reason": "The change follows the existing Next.js route-handler, Prisma, AuthProvider, ProjectCard, and client-component patterns without adding unnecessary layers or dependencies. Private no-store responses appropriately fit the new viewer-specific data."
+    },
+    "test_quality": {
+      "score": 4,
+      "reason": "The added tests exercise real API routes against a temporary migrated database, including concurrent idempotency, authorization, privacy, and publication filtering. SaveButton tests cover success, loading, failure, retry, events, and guest navigation. Some UI assertions are source-regex based, and no test covers homepage filter unmount/remount state; independent live checks provide additional coverage."
+    },
+    "security_and_failure_handling": {
+      "score": 5,
+      "reason": "Saved records are strictly bound to the authenticated principal, stale users are rejected, unpublished projects return 404, private lists are owner-only, viewer-specific responses use private no-store, and failures return generic errors while preserving the prior UI state."
+    }
+  },
+  "sonar": {
+    "status": "ran_with_findings",
+    "baseline_comparison": "available",
+    "raw_counts": "All open issues: 4 MAJOR, with Quality-severity mapped counts blocker/high/medium/low = 0/0/0/0 and unmapped = 4; new code: 0 findings, mapped counts 0/0/0/0 and unmapped = 0; pre-existing: 4; Quality Gate: OK.",
+    "raw_deduction": 0,
+    "report_reference": "checks/sonar.json (candidate-04)",
+    "findings": []
+  },
+  "findings": [
+    {
+      "severity": "medium",
+      "file": "src/app/page.tsx",
+      "line": "139",
+      "type": "UI state consistency",
+      "description": "Discovery cards can revert to a stale saved/unsaved display after local filtering unmounts and remounts them. The homepage does not update its projects collection after a successful save, while ProjectCard initializes a new SaveButton from the stale project.savedByMe value.",
+      "impact": "After saving a project, selecting a filter that removes its card and then clearing that filter can show the project as unsaved even though the server record remains saved. This misrepresents persisted state and can prompt redundant save attempts, although the idempotent API prevents duplicate records.",
+      "evidence": "Code-inspection reproduction: save a discovery card; choose a category or difficulty that excludes it; restore the prior filter. src/app/page.tsx:139 renders ProjectCard without an onSaveChange handler and never updates projects after SaveButton succeeds. ProjectCard.tsx:74 passes the original !!project.savedByMe to the remounted button, and SaveButton.tsx:18 initializes local state from that stale value. The transient custom event cannot update a card while it is unmounted.",
+      "baseline_status": "new"
+    }
+  ],
+  "test_evidence": [
+    {
+      "command": "node --test tests/*.test.mjs",
+      "status": "pass",
+      "evidence": "tests-output.txt reports 37 tests, 37 passed, 0 failed, 0 skipped; evidence.json records exit_code 0."
+    },
+    {
+      "command": "npm run lint",
+      "status": "pass",
+      "evidence": "evidence.json records passed = true and exit_code 0; raw lint output was not included."
+    },
+    {
+      "command": "npm run build",
+      "status": "pass",
+      "evidence": "evidence.json records passed = true and exit_code 0; raw build output was not included."
+    },
+    {
+      "command": "Host independent acceptance checks",
+      "status": "pass",
+      "evidence": "evidence.json reports AC-1 through AC-5 passing live API/DB and Playwright checks."
+    },
+    {
+      "command": "Reviewer-run checks",
+      "status": "not_run",
+      "evidence": "No builds or tests were run during this review, as instructed."
+    }
+  ],
+  "decision": "changes_required",
+  "limitations": [
+    "Review was limited to the supplied review-bundle; no source outside it was inspected and no commands were executed.",
+    "Raw lint/build logs were not supplied, so their pass statuses rely on evidence.json.",
+    "Only Sonar summary evidence was supplied for the four pre-existing MAJOR issues; their individual locations and types were unavailable, and they were excluded from new-code findings.",
+    "The homepage filter-remount defect was verified by code inspection rather than a reviewer-run browser reproduction."
+  ]
+}

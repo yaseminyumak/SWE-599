@@ -1,0 +1,146 @@
+{
+  "candidate_id": "candidate-01",
+  "blind_review_compromised": false,
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "evidence": "The save route uses a session-scoped compound-key upsert and deleteMany, and PUT verifies PUBLISHED status. Host-supplied live API/DB checks confirmed repeated save keeps one record, repeated unsave keeps zero, and saving a DRAFT returns 404."
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "evidence": "PUT and DELETE return 401 without authentication, derive userId exclusively from auth.sub, and scope deletion to that user. Profile savedProjects is queried only when auth.sub equals the profile id. Live checks confirmed guest rejection and that another user cannot delete the owner's record."
+    },
+    {
+      "id": "AC-3",
+      "status": "fail",
+      "evidence": "Discovery cards and detail passed the supplied Playwright check, but profile published-project cards omit savedByMe at src/app/profile/[id]/page.tsx:105-112. ProjectCard therefore initializes saved to false at ProjectCard.tsx:27 even when the current user has saved that project, producing an inaccurate card state."
+    },
+    {
+      "id": "AC-4",
+      "status": "fail",
+      "evidence": "Initial owner-only visibility and published filtering are implemented and passed live checks. However, unsaving from Kaydedilenler only changes ProjectCard's internal button state; profile.savedProjects is never updated or refetched, so the unsaved project remains listed until a reload (profile page:124-126; ProjectCard.tsx:27,71)."
+    },
+    {
+      "id": "AC-5",
+      "status": "fail",
+      "evidence": "Keyboard-native controls, 44px minimum targets, visible state text, and mobile overflow checks are present. Nevertheless, the visible error is conditionally inserted beneath the button without reserved space (SaveButton.tsx:47-65), changing the control's height and causing layout shift. Loading is only an aria-hidden spinner with no accessible busy/status announcement."
+    }
+  ],
+  "dimension_scores": {
+    "correctness": {
+      "score": 3,
+      "reason": "The persistence and authorization paths are sound and independently verified, but profile cards can show incorrect saved state, Kaydedilenler remains stale after unsave, and error rendering violates the no-layout-shift requirement."
+    },
+    "maintainability": {
+      "score": 4,
+      "reason": "The change is compact and reuses one SaveButton across card and detail views. The main weakness is distributing saved state between parent data and unsynchronized card-local state, which causes the profile inconsistencies."
+    },
+    "architecture_fit": {
+      "score": 4,
+      "reason": "The implementation follows existing Next.js route, Prisma, authentication, and likedByMe response patterns without unnecessary abstraction. Profile integration does not fully supply the new card data or own list updates."
+    },
+    "test_quality": {
+      "score": 2,
+      "reason": "All 41 supplied tests passed, but the nine added tests only regex-match source text rather than execute handlers, database behavior, or components. They provide weak regression protection for authorization, idempotency, privacy, state synchronization, and accessibility; Host-supplied live checks provide broader external evidence."
+    },
+    "security_and_failure_handling": {
+      "score": 4,
+      "reason": "Session-derived ownership, scoped deletion, owner-only saved-list retrieval, published-only saving, and private no-store responses appropriately protect the feature. UI requests handle server/network failures, though the new API route has no local database-error handling."
+    }
+  },
+  "sonar": {
+    "status": "ran_with_findings",
+    "baseline_comparison": "available",
+    "raw_counts": "New code: 0 findings; mapped blocker/high/medium/low = 0/0/0/0; unmapped new = 0. All open issues: 4 pre-existing MAJOR findings, all unmapped to the Quality severity scale. Quality Gate: OK.",
+    "raw_deduction": 0,
+    "report_reference": "checks/sonar.json (candidate-01)",
+    "findings": []
+  },
+  "findings": [
+    {
+      "severity": "medium",
+      "file": "src/app/profile/[id]/page.tsx",
+      "line": "105-112; src/components/project/ProjectCard.tsx:27",
+      "type": "correctness",
+      "description": "Published-project cards on profiles omit savedByMe, so their SaveButton initializes to unsaved regardless of the current user's persisted state.",
+      "impact": "A saved project can display Kaydet instead of Kaydedildi on profile cards, violating accurate card state under AC-3.",
+      "evidence": "The profile project object supplies author and likedByMe but not savedByMe; ProjectCard uses useState(project.savedByMe ?? false). The supplied Playwright check covered discovery cards, not these profile cards.",
+      "baseline_status": "new"
+    },
+    {
+      "severity": "medium",
+      "file": "src/app/profile/[id]/page.tsx",
+      "line": "124-126; src/components/project/ProjectCard.tsx:71",
+      "type": "correctness",
+      "description": "Successfully unsaving a project from Kaydedilenler does not remove it from the saved-project list or trigger a profile refresh.",
+      "impact": "The private saved section continues to display a project that is no longer saved until reload, making the AC-4 list stale immediately after a core action.",
+      "evidence": "SaveButton calls only ProjectCard's local setSaved through onChange; no callback updates profile.savedProjects and no refetch follows the successful DELETE.",
+      "baseline_status": "new"
+    },
+    {
+      "severity": "medium",
+      "file": "src/components/project/SaveButton.tsx",
+      "line": "47-65",
+      "type": "ui_layout",
+      "description": "The visible error message is conditionally added below the button without a reserved error region.",
+      "impact": "An error increases the wrapper and card/detail action-row height, shifting surrounding layout contrary to AC-5.",
+      "evidence": "The wrapper is a flex column and {error && <span ...>} inserts a new mt-1 text line only after failure; the supplied mobile check measured horizontal overflow, not layout stability.",
+      "baseline_status": "new"
+    },
+    {
+      "severity": "low",
+      "file": "src/components/project/SaveButton.tsx",
+      "line": "53,61-64",
+      "type": "accessibility",
+      "description": "Loading is represented only by an aria-hidden spinner and disabled state, with no aria-busy or live loading message.",
+      "impact": "Screen-reader users receive no explicit accessible feedback that the save operation is in progress, weakening AC-5 and NFR-14.",
+      "evidence": "LoaderCircle has aria-hidden=true, the visible label remains unchanged during loading, and the only role=alert region is populated for errors.",
+      "baseline_status": "new"
+    },
+    {
+      "severity": "medium",
+      "file": "tests/saved-projects.test.mjs",
+      "line": "8-72",
+      "type": "test_quality",
+      "description": "The added focused tests assert regular expressions against source files instead of exercising runtime behavior.",
+      "impact": "The tests can pass while routing, database, authorization, rendering, or interaction behavior is broken, leaving the task's required focused checks without meaningful regression coverage.",
+      "evidence": "Every added test reads source with readFile and uses assert.match, doesNotMatch, or a regex occurrence count; no route handler, Prisma mock, browser, or component interaction is invoked.",
+      "baseline_status": "new"
+    }
+  ],
+  "test_evidence": [
+    {
+      "command": "node --test tests/*.test.mjs",
+      "status": "pass",
+      "exit_code": 0,
+      "evidence": "Host-supplied tests-output.txt reports 41 tests, 41 passed, 0 failed. The reviewer did not rerun the command."
+    },
+    {
+      "command": "npm run lint",
+      "status": "pass",
+      "exit_code": 0,
+      "evidence": "Host-supplied evidence.json records lint passed with exit code 0; raw lint output is not included."
+    },
+    {
+      "command": "npm run build",
+      "status": "pass",
+      "exit_code": 0,
+      "evidence": "Host-supplied evidence.json records build passed with exit code 0; raw build output is not included."
+    },
+    {
+      "command": "Independent live API/DB and Playwright acceptance checks",
+      "status": "pass",
+      "exit_code": null,
+      "evidence": "Host-supplied evidence.json reports passing idempotency, authorization, discovery/detail state, private profile filtering, accessibility-state, and 390x844 overflow checks. These checks did not cover the profile-card and layout-shift defects identified in source review."
+    }
+  ],
+  "decision": "changes_required",
+  "limitations": [
+    "Per instruction, the reviewer did not run builds/tests or inspect anything outside review-bundle; all command and live-check outcomes are Host-supplied.",
+    "The four pre-existing Sonar issues were provided only as an aggregate summary, without individual type or location details; they are excluded from new-code findings and deductions.",
+    "Raw lint and build logs were not included, only recorded pass statuses and exit codes.",
+    "No independent dynamic verification was performed for profile-card state, saved-list removal after unsave, layout stability, or screen-reader loading feedback."
+  ]
+}

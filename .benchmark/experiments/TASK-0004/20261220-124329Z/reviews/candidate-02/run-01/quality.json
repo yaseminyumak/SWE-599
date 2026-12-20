@@ -1,0 +1,111 @@
+{
+  "candidate_id": "candidate-02",
+  "blind_review_compromised": false,
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "evidence": "src/app/api/projects/[id]/save/route.ts:16-34 restricts saving to PUBLISHED projects and uses the userId_projectId unique key with upsert/update:{} plus P2002 handling; DELETE uses idempotent deleteMany. The supplied live API/DB check confirmed repeated saves retain count=1, repeated unsaves retain count=0, and saving a DRAFT returns 404."
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "evidence": "Both save endpoints return 401 without authentication, and every mutation scopes userId to auth.sub without accepting a client-supplied user ID. The saved-profile query additionally requires auth.sub === id. The supplied live check verified unauthenticated 401 responses and that another user's DELETE does not remove the owner's record."
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "evidence": "ProjectCard.tsx:27,52 and projects/[id]/page.tsx:49,68,292 update only the saved state through onSavedChange after a validated successful response, preserving other local interaction state. The supplied Playwright check verified immediate accurate aria-pressed states on all 20 discovery cards and the detail page."
+    },
+    {
+      "id": "AC-4",
+      "status": "fail",
+      "evidence": "The owner-only PUBLISHED query and omission for guests/other users are implemented and initially verified. However, profile/[id]/page.tsx:119-127 renders the fetched profile.savedProjects collection without any mutation callback, while ProjectCard.tsx:27,52 updates only card-local state. Consequently, unsaving from Kaydedilenler leaves the project listed, and saving from the profile does not add it, until a reload/refetch."
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "evidence": "SaveButton.tsx:54-79 provides a native keyboard-accessible button, 44px touch targets, visible focus styling, saved/unsaved labels and icon fill, aria-pressed/aria-busy, a spinner and screen-reader status, an absolute role=alert error, and stable control dimensions. The profile includes an empty state, and the supplied 390x844 Playwright check reported zero horizontal overflow."
+    }
+  ],
+  "dimension_scores": {
+    "correctness": {
+      "score": 3,
+      "reason": "The server-side save/unsave behavior is idempotent and the card/detail controls update correctly, but the profile's saved-project collection becomes stale after save/unsave actions, undermining a core task view until reload."
+    },
+    "maintainability": {
+      "score": 4,
+      "reason": "The reusable SaveButton and concise API routes are readable and follow existing conventions. The principal maintainability weakness is duplicated card-local saved state without a parent-level update path for the profile collection."
+    },
+    "architecture_fit": {
+      "score": 3,
+      "reason": "Prisma queries, authentication, response shapes, and component styling fit the existing project. The state-flow design does not integrate ProjectCard mutations with ProfilePage's saved collection, producing avoidable inconsistency between related views."
+    },
+    "test_quality": {
+      "score": 2,
+      "reason": "The nine added tests primarily assert regular expressions against source text rather than executing routes, database behavior, or UI interactions. They do not exercise the discovered post-mutation profile staleness and could pass while behavior is broken; supplied external live checks mitigate verification risk but do not improve the added tests' design."
+    },
+    "security_and_failure_handling": {
+      "score": 5,
+      "reason": "Authentication, auth.sub-scoped mutations, owner-only saved-list retrieval, published-status filtering, private no-store responses, validated client responses, and visible generic error handling are present. No new security defect was identified."
+    }
+  },
+  "sonar": {
+    "status": "ran_with_findings",
+    "baseline_comparison": "available",
+    "raw_counts": "All open issues: blocker=0, high=0, medium=0, low=0, unmapped=4 (MAJOR=4); new code: blocker=0, high=0, medium=0, low=0, unmapped=0; pre_existing=4.",
+    "raw_deduction": 0,
+    "report_reference": "checks/sonar.json (candidate-02)",
+    "findings": []
+  },
+  "findings": [
+    {
+      "severity": "medium",
+      "file": "src/app/profile/[id]/page.tsx",
+      "line": "119-127; related state in src/components/project/ProjectCard.tsx:27,52",
+      "type": "correctness/state-synchronization",
+      "description": "The Kaydedilenler collection is not updated after save or unsave actions. ProjectCard changes only its local saved boolean and provides no callback through which ProfilePage can add or remove the corresponding entry.",
+      "impact": "After unsaving from Kaydedilenler, the now-unsaved project remains visible in that section; saving another project from the profile does not add it to the section. The private saved-project view is therefore inaccurate until a reload/refetch, violating AC-4's current-list behavior.",
+      "evidence": "ProfilePage maps profile.savedProjects directly at lines 119-127, while its fetch is the only shown source of that collection. ProjectCard passes setSaved directly to SaveButton at line 52, with no parent collection mutation. The supplied live AC-4 check covers initial rendering/filtering, not post-action membership.",
+      "baseline_status": "new"
+    },
+    {
+      "severity": "low",
+      "file": "tests/saved-projects.test.mjs",
+      "line": "11-87",
+      "type": "test-quality",
+      "description": "Acceptance-focused tests inspect source code with regular expressions instead of exercising API, persistence, or rendered UI behavior.",
+      "impact": "The tests provide weak regression protection and cannot detect state-synchronization defects such as the stale Kaydedilenler list, despite their behavioral test names.",
+      "evidence": "For example, lines 64-73 assert the presence of useState, SaveButton, and onSavedChange source strings, while lines 27-33 assert upsert/P2002 source patterns without invoking the endpoint or checking persisted records.",
+      "baseline_status": "new"
+    }
+  ],
+  "test_evidence": [
+    {
+      "command": "node --test tests/*.test.mjs",
+      "status": "pass",
+      "evidence": "tests-output.txt reports 41 tests, 41 passed, 0 failed, including the nine saved-projects tests."
+    },
+    {
+      "command": "npm run lint",
+      "status": "pass",
+      "evidence": "evidence.json records checks.lint.passed=true and exit_code=0."
+    },
+    {
+      "command": "npm run build",
+      "status": "pass",
+      "evidence": "evidence.json records checks.build.passed=true and exit_code=0."
+    },
+    {
+      "command": "Host independent live API/DB and Playwright acceptance checks",
+      "status": "pass",
+      "evidence": "evidence.json reports passes for AC-1 through AC-5. The AC-4 evidence verifies initial owner rendering, DRAFT exclusion, and guest/other-user omission, but does not cover saved-section membership after a save/unsave action."
+    }
+  ],
+  "decision": "changes_required",
+  "limitations": [
+    "The reviewer did not execute builds or tests and did not inspect anything outside review-bundle/, as instructed; reported command outcomes are Host-supplied evidence.",
+    "The post-mutation AC-4 failure is established from the supplied React data flow; no reviewer-run browser reproduction was performed.",
+    "The four Sonar MAJOR issues were supplied only as a pre-existing summary and are excluded from new-code findings; no new-code Sonar findings were reported."
+  ]
+}

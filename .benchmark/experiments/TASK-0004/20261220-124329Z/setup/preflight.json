@@ -1,0 +1,56 @@
+{
+  "candidate-01": {
+    "verified": true,
+    "subagent": "coding",
+    "parent_session_id": "ses_d6c851e94ffenAhrd4j08aE5eY",
+    "child_session_ids": [
+      "ses_d6c850c45ffeJQRmpOKWXuOSvP"
+    ],
+    "duration_s": 9.322
+  },
+  "candidate-02": {
+    "verified": true,
+    "subagent": "coding",
+    "parent_session_id": "ses_d6c851e9fffeV25CS7X3xoUKRK",
+    "child_session_ids": [
+      "ses_d6c850be4ffeTlbme8EMHGXO50"
+    ],
+    "duration_s": 8.349
+  },
+  "candidate-03": {
+    "verified": true,
+    "subagent": "coding",
+    "parent_session_id": "ses_d6c851d9dfferHqW3X0CaxcqC3",
+    "child_session_ids": [
+      "ses_d6c850addffeNNoF0YpLZefLQ0"
+    ],
+    "duration_s": 9.633
+  },
+  "candidate-04": {
+    "verified": true,
+    "subagent": "coding",
+    "parent_session_id": "ses_d6c851e93ffeFQuWYvrXV7Kv2C",
+    "child_session_ids": [
+      "ses_d6c850aa6ffeTlghNk1YR2W236"
+    ],
+    "duration_s": 8.8
+  },
+  "candidate-05": {
+    "verified": true,
+    "subagent": "coding",
+    "parent_session_id": "ses_d6c851ec0ffeYZ7LPqoBr15cpo",
+    "child_session_ids": [
+      "ses_d6c850a32ffeZ6EjLtREZaXfy6"
+    ],
+    "duration_s": 9.891
+  },
+  "quality": {
+    "verified": true,
+    "subagent": "quality",
+    "parent_session_id": "ses_d6c851eb9ffeF2MSRP8599Ai7D",
+    "child_session_ids": [
+      "ses_d6c850b9affe5t6w2XEtNrgO0W"
+    ],
+    "duration_s": 8.692
+  }
+}

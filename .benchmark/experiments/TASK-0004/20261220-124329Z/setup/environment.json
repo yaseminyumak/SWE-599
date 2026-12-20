@@ -1,0 +1,20 @@
+{
+  "experiment_id": "20261220-124329Z",
+  "task_id": "TASK-0004",
+  "issue_number": 9,
+  "repo_frozen_base_commit": "f89ca202bc043cd3318f7d6a290142d2a0c1e0ed",
+  "clean_copy_base_commit": "179b1b44e954a84b1bdd190b89990336be014838",
+  "opencode_version": "opencode v2.3.2",
+  "node_version": "v24.22.0",
+  "npm_version": "11.19.1",
+  "os_version": "macOS 27.2.1",
+  "package_lock_sha256": "e96dfa9c9f23ebe8d856dccc44265209882b69d0235b08e06958329a4349cb6c",
+  "scorecard_sha256": "712282a85682be5c5cb2bb5e2a9afc28720333478503892dfc63e97bd5508ab9",
+  "coding_prompt_sha256": "ad3d7b49fc7c13687a90a8e694516fd64b017042f5c065dbf49d772a55bfc842",
+  "quality_prompt_sha256": "5d6926ddb3ae11baffe6355187057c2394f57729b3ea03051c9b063854f8f720",
+  "run_limit_seconds": 1800,
+  "max_corrective_rounds": 1,
+  "parallel_execution": true,
+  "workspace_root": "/private/tmp/swe599-TASK-0004-20261220-124329Z",
+  "record_root": "/Users/yaseminyumak/Projects/SWE-599/.benchmark/experiments/TASK-0004/20261220-124329Z"
+}

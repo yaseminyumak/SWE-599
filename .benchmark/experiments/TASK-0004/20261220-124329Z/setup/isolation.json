@@ -1,0 +1,65 @@
+{
+  "experiment_id": "20261220-124329Z",
+  "task_id": "TASK-0004",
+  "repo_frozen_base_commit": "f89ca202bc043cd3318f7d6a290142d2a0c1e0ed",
+  "clean_copy_base_commit": "179b1b44e954a84b1bdd190b89990336be014838",
+  "exclusion_method": "git archive excluding .benchmark/ into deterministic clean template repo, cloned per candidate",
+  "seed_commands": [
+    "npx prisma migrate deploy",
+    "npm run seed:demo"
+  ],
+  "network_os_isolation": "unverified (local macOS host processes; documented limitation per protocol)",
+  "candidates": {
+    "candidate-01": {
+      "workspace_path": "/private/tmp/swe599-TASK-0004-20261220-124329Z/workspaces/candidate-01",
+      "clean_base_sha": "179b1b44e954a84b1bdd190b89990336be014838",
+      "git_status_clean": true,
+      "benchmark_dir_excluded": true,
+      "db_path": "/private/tmp/swe599-TASK-0004-20261220-124329Z/workspaces/candidate-01/prisma/dev.db",
+      "db_size_bytes": 294912,
+      "uploads_path": "/private/tmp/swe599-TASK-0004-20261220-124329Z/workspaces/candidate-01/data/uploads",
+      "uploads_file_count": 22
+    },
+    "candidate-02": {
+      "workspace_path": "/private/tmp/swe599-TASK-0004-20261220-124329Z/workspaces/candidate-02",
+      "clean_base_sha": "179b1b44e954a84b1bdd190b89990336be014838",
+      "git_status_clean": true,
+      "benchmark_dir_excluded": true,
+      "db_path": "/private/tmp/swe599-TASK-0004-20261220-124329Z/workspaces/candidate-02/prisma/dev.db",
+      "db_size_bytes": 294912,
+      "uploads_path": "/private/tmp/swe599-TASK-0004-20261220-124329Z/workspaces/candidate-02/data/uploads",
+      "uploads_file_count": 22
+    },
+    "candidate-03": {
+      "workspace_path": "/private/tmp/swe599-TASK-0004-20261220-124329Z/workspaces/candidate-03",
+      "clean_base_sha": "179b1b44e954a84b1bdd190b89990336be014838",
+      "git_status_clean": true,
+      "benchmark_dir_excluded": true,
+      "db_path": "/private/tmp/swe599-TASK-0004-20261220-124329Z/workspaces/candidate-03/prisma/dev.db",
+      "db_size_bytes": 294912,
+      "uploads_path": "/private/tmp/swe599-TASK-0004-20261220-124329Z/workspaces/candidate-03/data/uploads",
+      "uploads_file_count": 22
+    },
+    "candidate-04": {
+      "workspace_path": "/private/tmp/swe599-TASK-0004-20261220-124329Z/workspaces/candidate-04",
+      "clean_base_sha": "179b1b44e954a84b1bdd190b89990336be014838",
+      "git_status_clean": true,
+      "benchmark_dir_excluded": true,
+      "db_path": "/private/tmp/swe599-TASK-0004-20261220-124329Z/workspaces/candidate-04/prisma/dev.db",
+      "db_size_bytes": 294912,
+      "uploads_path": "/private/tmp/swe599-TASK-0004-20261220-124329Z/workspaces/candidate-04/data/uploads",
+      "uploads_file_count": 22
+    },
+    "candidate-05": {
+      "workspace_path": "/private/tmp/swe599-TASK-0004-20261220-124329Z/workspaces/candidate-05",
+      "clean_base_sha": "179b1b44e954a84b1bdd190b89990336be014838",
+      "git_status_clean": true,
+      "benchmark_dir_excluded": true,
+      "db_path": "/private/tmp/swe599-TASK-0004-20261220-124329Z/workspaces/candidate-05/prisma/dev.db",
+      "db_size_bytes": 294912,
+      "uploads_path": "/private/tmp/swe599-TASK-0004-20261220-124329Z/workspaces/candidate-05/data/uploads",
+      "uploads_file_count": 22
+    }
+  },
+  "quality_preflight_workspace": "/private/tmp/swe599-TASK-0004-20261220-124329Z/workspaces/quality-preflight"
+}
