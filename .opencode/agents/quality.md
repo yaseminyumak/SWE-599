@@ -77,6 +77,15 @@ finding you report exactly once in the top-level `findings` list, assigning
 its severity using the Quality severity rubric; do not count the corresponding
 `sonar.findings` entry separately.
 
+New-code-only scoring:
+- Include only findings verified as `new` in the top-level `findings` list and
+  in the Quality findings deduction.
+- Do not include pre-existing findings in the top-level `findings` list or
+  deduct points for them.
+- If baseline comparison is unavailable or a finding cannot be classified
+  safely, record it as `baseline_status: "unknown"` and do not count it as a
+  new-code finding or deduct points for it.
+
 ## Deterministic evidence
 The Host/runner's raw test and build results are authoritative for whether a
 command passed. Do not replace missing logs with assumptions. You may inspect

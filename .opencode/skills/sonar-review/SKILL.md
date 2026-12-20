@@ -35,6 +35,11 @@ Prefer comparison against the exact task base commit or the repository's
 configured new-code baseline. If no baseline comparison is available, do not
 label findings as new; mark their baseline status as unknown.
 
+Only findings verified against the exact task base commit or an explicit
+comparable new-code baseline and classified as `new` may be included in
+Quality findings or deductions. Pre-existing findings and unknown-baseline
+findings are excluded from the new-code Quality score.
+
 ## Boundaries
 - Do not edit source code.
 - Do not auto-fix findings.
