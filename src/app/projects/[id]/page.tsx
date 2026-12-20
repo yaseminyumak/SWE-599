@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
+import { Bookmark, LoaderCircle } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent, CardHeader } from "@/components/ui/Card";
@@ -31,6 +32,7 @@ type Project = {
   }[];
   _count: { likes: number; comments: number };
   likedByMe: boolean;
+  savedByMe: boolean;
   createdAt: string;
 };
 
@@ -44,9 +46,12 @@ function ProjectDetailPage() {
   const [comment, setComment] = useState("");
   const [likes, setLikes] = useState(0);
   const [liked, setLiked] = useState(false);
+  const [saved, setSaved] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [actionLoading, setActionLoading] = useState(false);
+  const [saveLoading, setSaveLoading] = useState(false);
+  const [saveStatus, setSaveStatus] = useState("");
 
   const load = async () => {
     setLoading(true);
@@ -62,6 +67,7 @@ function ProjectDetailPage() {
       setProject(data.project);
       setLikes(data.project._count.likes);
       setLiked(data.project.likedByMe);
+      setSaved(Boolean(data.project.savedByMe));
     } catch (err) {
       console.error(err);
       setLoadError("Proje yüklenemedi. Lütfen tekrar deneyin.");
@@ -94,6 +100,48 @@ function ProjectDetailPage() {
       setActionError("Beğeni güncellenemedi. Lütfen tekrar deneyin.");
     } finally {
       setActionLoading(false);
+    }
+  };
+
+  const toggleSave = async () => {
+    if (!user) {
+      router.push("/login");
+      return;
+    }
+    setSaveLoading(true);
+    setActionError(null);
+    const nextSaved = !saved;
+    try {
+      const res = await fetch(`/api/projects/${id}/save`, {
+        method: nextSaved ? "PUT" : "DELETE",
+      });
+      if (res.status === 401) {
+        router.push("/login");
+        return;
+      }
+      const data: unknown = await res.json().catch(() => null);
+      if (
+        !res.ok ||
+        !data ||
+        typeof data !== "object" ||
+        !("saved" in data) ||
+        typeof data.saved !== "boolean"
+      ) {
+        throw new Error(`Save request failed: ${res.status}`);
+      }
+      const confirmedSaved = data.saved;
+      setSaved(confirmedSaved);
+      setProject((current) =>
+        current ? { ...current, savedByMe: confirmedSaved } : current
+      );
+      setSaveStatus(
+        confirmedSaved ? "Proje kaydedildi." : "Proje kaydedilenlerden çıkarıldı."
+      );
+    } catch (err) {
+      console.error(err);
+      setActionError("Kaydetme durumu güncellenemedi. Lütfen tekrar deneyin.");
+    } finally {
+      setSaveLoading(false);
     }
   };
 
@@ -281,12 +329,34 @@ function ProjectDetailPage() {
         </CardContent>
       </Card>
 
-      <div className="flex items-center gap-3">
-        <Button variant={liked ? "secondary" : "primary"} aria-pressed={liked} disabled={actionLoading} onClick={toggleLike}>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button variant={liked ? "secondary" : "primary"} aria-pressed={liked} disabled={actionLoading} onClick={toggleLike} className="min-h-11">
           {liked ? "Beğenmekten vazgeç" : "Beğen"} · {likes}
         </Button>
+        <Button
+          type="button"
+          variant="secondary"
+          aria-pressed={saved}
+          aria-busy={saveLoading}
+          disabled={saveLoading}
+          onClick={toggleSave}
+          data-testid="save-project-button"
+          className={`min-h-11 min-w-[140px] gap-2 ${saved ? "border-primary bg-blush hover:bg-primary/25" : ""}`}
+        >
+          {saveLoading ? (
+            <LoaderCircle size={16} className="animate-spin" aria-hidden="true" />
+          ) : (
+            <Bookmark size={16} className={saved ? "fill-current" : undefined} aria-hidden="true" />
+          )}
+          <span>{saveLoading ? "Güncelleniyor..." : saved ? "Kaydedildi" : "Kaydet"}</span>
+        </Button>
       </div>
-      {actionError && <p role="alert" className="text-sm text-red-700">{actionError}</p>}
+      <p role="status" className="sr-only">
+        {saveLoading ? "Kaydetme durumu güncelleniyor." : saveStatus}
+      </p>
+      <div className="min-h-5">
+        {actionError && <p role="alert" className="text-sm text-red-700">{actionError}</p>}
+      </div>
 
       <Card>
         <CardHeader>

@@ -10,6 +10,9 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
+  const auth = await getAuthUser();
+  const isOwner = auth?.sub === id;
+
   const user = await prisma.user.findUnique({
     where: { id },
     select: {
@@ -29,18 +32,99 @@ export async function GET(
         orderBy: { createdAt: "desc" },
         include: {
           _count: { select: { likes: true, comments: true } },
+          ...(auth
+            ? {
+                likes: { where: { userId: auth.sub }, select: { id: true } },
+                savedProjects: { where: { userId: auth.sub }, select: { id: true } },
+              }
+            : {}),
         },
       },
     },
   });
   if (!user) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  const auth = await getAuthUser();
-  const follow = auth ? await prisma.follow.findUnique({
-    where: { followerId_followingId: { followerId: auth.sub, followingId: id } },
-    select: { id: true },
-  }) : null;
+
+  const [follow, ownerSavedRows] = await Promise.all([
+    auth
+      ? prisma.follow.findUnique({
+          where: { followerId_followingId: { followerId: auth.sub, followingId: id } },
+          select: { id: true },
+        })
+      : Promise.resolve(null),
+    isOwner
+      ? prisma.savedProject.findMany({
+          where: { userId: id, project: { status: "PUBLISHED" } },
+          orderBy: { createdAt: "desc" },
+          select: {
+            project: {
+              select: {
+                id: true,
+                title: true,
+                description: true,
+                category: true,
+                difficulty: true,
+                mediaUrls: true,
+                createdAt: true,
+                author: { select: { id: true, name: true, avatarUrl: true } },
+                _count: { select: { likes: true, comments: true } },
+                likes: { where: { userId: auth.sub }, select: { id: true } },
+              },
+            },
+          },
+        })
+      : Promise.resolve(null),
+  ]);
+
+  const projects = user.projects.map((p) => {
+    const projectWithRelations = p as typeof p & {
+      likes?: { id: string }[];
+      savedProjects?: { id: string }[];
+    };
+    return {
+      ...p,
+      likedByMe: Array.isArray(projectWithRelations.likes) ? projectWithRelations.likes.length > 0 : false,
+      savedByMe: Array.isArray(projectWithRelations.savedProjects) ? projectWithRelations.savedProjects.length > 0 : false,
+      likes: undefined,
+      savedProjects: undefined,
+    };
+  });
+
+  const baseUser = {
+    id: user.id,
+    name: user.name,
+    username: user.username,
+    bio: user.bio,
+    avatarUrl: user.avatarUrl,
+    createdAt: user.createdAt,
+    interests: user.interests,
+    _count: user._count,
+    projects,
+    isFollowing: follow !== null,
+  };
+
+  if (isOwner && ownerSavedRows) {
+    const savedProjects = ownerSavedRows.map(({ project }) => ({
+      id: project.id,
+      title: project.title,
+      description: project.description,
+      category: project.category,
+      difficulty: project.difficulty,
+      mediaUrls: project.mediaUrls,
+      createdAt: project.createdAt,
+      author: project.author,
+      _count: project._count,
+      likedByMe: Array.isArray(project.likes) ? project.likes.length > 0 : false,
+      savedByMe: true,
+    }));
+
+    return NextResponse.json(
+      { user: { ...baseUser, savedProjects } },
+      { headers: { "Cache-Control": "private, no-store" } }
+    );
+  }
+
   return NextResponse.json(
-    { user: { ...user, isFollowing: follow !== null } },
+    { user: baseUser },
     { headers: { "Cache-Control": "private, no-store" } }
   );
 }

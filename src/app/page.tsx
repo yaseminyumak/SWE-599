@@ -50,7 +50,7 @@ export default function HomePage() {
     };
     load();
     return () => controller.abort();
-  }, [query, retry]);
+  }, [query, retry, user?.id]);
 
   const visibleProjects = filterByDifficulty(projects, difficulty)
     .filter((project) => !category || getCategoryValue(project.category) === category)

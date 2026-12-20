@@ -24,6 +24,7 @@ export async function GET(
       },
       _count: { select: { likes: true, comments: true } },
       likes: auth ? { where: { userId: auth.sub }, select: { id: true } } : false,
+      savedProjects: auth ? { where: { userId: auth.sub }, select: { id: true } } : false,
     },
   });
 
@@ -32,7 +33,9 @@ export async function GET(
   const data = {
     ...project,
     likedByMe: Array.isArray(project.likes) ? project.likes.length > 0 : false,
+    savedByMe: Array.isArray(project.savedProjects) ? project.savedProjects.length > 0 : false,
     likes: undefined,
+    savedProjects: undefined,
   };
 
   return NextResponse.json({ project: data });

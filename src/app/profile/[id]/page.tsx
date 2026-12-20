@@ -31,10 +31,14 @@ type Profile = {
     title: string;
     description: string;
     category: string;
+    difficulty?: string | null;
     mediaUrls: string;
     createdAt: string;
     _count: { likes: number; comments: number };
+    likedByMe?: boolean;
+    savedByMe?: boolean;
   }[];
+  savedProjects?: ProjectCardData[];
 };
 
 function ProfilePage() {
@@ -77,12 +81,48 @@ function ProfilePage() {
   if (error) return <div role="alert"><p>{error}</p><Button className="mt-4" onClick={() => setRetry((value) => value + 1)}>Tekrar Dene</Button></div>;
   if (!profile) return <p className="text-foreground/60">Kullanıcı bulunamadı.</p>;
 
+  const isOwner = user?.id === profile.id;
+
+  const handleSaveChange = (projectId: string, saved: boolean) => {
+    setProfile((current) => {
+      if (!current) return current;
+      const nextProjects = current.projects.map((p) =>
+        p.id === projectId ? { ...p, savedByMe: saved } : p
+      );
+      if (!current.savedProjects) {
+        return { ...current, projects: nextProjects };
+      }
+      let nextSavedProjects = current.savedProjects;
+      if (!saved) {
+        nextSavedProjects = current.savedProjects.filter((p) => p.id !== projectId);
+      } else if (!current.savedProjects.some((p) => p.id === projectId)) {
+        const matched = nextProjects.find((p) => p.id === projectId);
+        if (matched) {
+          nextSavedProjects = [
+            {
+              ...matched,
+              author: { id: current.id, name: current.name, avatarUrl: current.avatarUrl },
+              likedByMe: matched.likedByMe ?? false,
+              savedByMe: true,
+            },
+            ...current.savedProjects,
+          ];
+        }
+      }
+      return {
+        ...current,
+        projects: nextProjects,
+        savedProjects: nextSavedProjects,
+      };
+    });
+  };
+
   return (
     <div className="space-y-6">
       <CardBlock
         key={profile.id}
         profile={profile}
-        isOwner={user?.id === profile.id}
+        isOwner={isOwner}
         isAuthenticated={!!user}
         authLoading={authLoading}
         onBioChange={(bio) => setProfile((current) => current && { ...current, bio })}
@@ -96,22 +136,49 @@ function ProfilePage() {
             : current
         )}
       />
-      <h2 className="font-serif text-xl text-foreground">Yayınlanan Projeler</h2>
-      {profile.projects.length === 0 ? (
-        <p className="text-foreground/60">Henüz yayınlanmış proje yok.</p>
-      ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {profile.projects.map((p) => (
-            <ProjectCard
-              key={p.id}
-              project={{
-                ...p,
-                author: { id: profile.id, name: profile.name, avatarUrl: profile.avatarUrl },
-                likedByMe: false,
-              } satisfies ProjectCardData}
-            />
-          ))}
-        </div>
+      <section aria-labelledby="profile-projects-heading" className="space-y-4">
+        <h2 id="profile-projects-heading" className="font-serif text-xl text-foreground">Yayınlanan Projeler</h2>
+        {profile.projects.length === 0 ? (
+          <p className="text-foreground/60">Henüz yayınlanmış proje yok.</p>
+        ) : (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {profile.projects.map((p) => (
+              <ProjectCard
+                key={p.id}
+                project={{
+                  ...p,
+                  author: { id: profile.id, name: profile.name, avatarUrl: profile.avatarUrl },
+                  likedByMe: p.likedByMe ?? false,
+                  savedByMe: p.savedByMe ?? false,
+                } satisfies ProjectCardData}
+                onSaveChange={handleSaveChange}
+              />
+            ))}
+          </div>
+        )}
+      </section>
+      {isOwner && (
+        <section aria-labelledby="profile-saved-heading" className="space-y-4 border-t border-border pt-6">
+          <h2 id="profile-saved-heading" className="font-serif text-xl text-foreground">Kaydedilenler</h2>
+          {!profile.savedProjects?.length ? (
+            <div className="border border-dashed border-border bg-blush/40 p-6 text-sm text-foreground/75">
+              <p>Henüz kaydedilmiş proje yok.</p>
+              <Link href="/#projeler" className="mt-2 inline-block font-semibold text-foreground underline hover:text-primary-hover">
+                Projeleri keşfet
+              </Link>
+            </div>
+          ) : (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {profile.savedProjects.map((savedProject) => (
+                <ProjectCard
+                  key={savedProject.id}
+                  project={savedProject}
+                  onSaveChange={handleSaveChange}
+                />
+              ))}
+            </div>
+          )}
+        </section>
       )}
     </div>
   );

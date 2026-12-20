@@ -34,13 +34,16 @@ export async function GET(req: NextRequest) {
       steps: { orderBy: { order: "asc" } },
       _count: { select: { likes: true, comments: true } },
       likes: auth ? { where: { userId: auth.sub }, select: { id: true } } : false,
+      savedProjects: auth ? { where: { userId: auth.sub }, select: { id: true } } : false,
     },
   });
 
   const data = projects.map((p) => ({
     ...p,
     likedByMe: Array.isArray(p.likes) ? p.likes.length > 0 : false,
+    savedByMe: Array.isArray(p.savedProjects) ? p.savedProjects.length > 0 : false,
     likes: undefined,
+    savedProjects: undefined,
   }));
 
   return NextResponse.json({ projects: data });

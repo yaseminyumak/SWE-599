@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Heart, MessageCircle } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Bookmark, Heart, LoaderCircle, MessageCircle, X } from "lucide-react";
+import { useAuth } from "@/components/AuthProvider";
 import { Avatar } from "@/components/ui/Avatar";
 import { getDifficultyLabel } from "@/lib/difficulty";
 import { formatDate, getCategoryLabel } from "@/lib/utils";
@@ -17,11 +19,36 @@ export type ProjectCardData = {
   author: { id: string; name: string; avatarUrl?: string | null };
   _count: { likes: number; comments: number };
   likedByMe?: boolean;
+  savedByMe?: boolean;
   createdAt: string;
 };
 
-export function ProjectCard({ project }: { project: ProjectCardData }) {
+export function ProjectCard({
+  project,
+  onSaveChange,
+}: {
+  project: ProjectCardData;
+  onSaveChange?: (projectId: string, saved: boolean) => void;
+}) {
+  const router = useRouter();
+  const { user, loading: authLoading } = useAuth();
   const [imageFailed, setImageFailed] = useState(false);
+  const propSaved = Boolean(project.savedByMe);
+  const [localSaved, setLocalSaved] = useState<{
+    projectId: string;
+    propValue: boolean;
+    value: boolean;
+  } | null>(null);
+  const saved =
+    localSaved &&
+    localSaved.projectId === project.id &&
+    localSaved.propValue === propSaved
+      ? localSaved.value
+      : propSaved;
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [statusMessage, setStatusMessage] = useState("");
+
   let image: string | undefined;
   try {
     const media: unknown = JSON.parse(project.mediaUrls || "[]");
@@ -31,6 +58,52 @@ export function ProjectCard({ project }: { project: ProjectCardData }) {
   }
 
   const difficultyLabel = getDifficultyLabel(project.difficulty);
+
+  const toggleSave = async () => {
+    if (authLoading || saving) return;
+    if (!user) {
+      router.push("/login");
+      return;
+    }
+
+    setSaving(true);
+    setSaveError(null);
+    const nextSaved = !saved;
+    try {
+      const response = await fetch(`/api/projects/${project.id}/save`, {
+        method: nextSaved ? "PUT" : "DELETE",
+      });
+      if (response.status === 401) {
+        router.push("/login");
+        return;
+      }
+      const data: unknown = await response.json().catch(() => null);
+      if (
+        !response.ok ||
+        !data ||
+        typeof data !== "object" ||
+        !("saved" in data) ||
+        typeof data.saved !== "boolean"
+      ) {
+        throw new Error(`Save request failed: ${response.status}`);
+      }
+      const confirmedSaved = data.saved;
+      setLocalSaved({
+        projectId: project.id,
+        propValue: propSaved,
+        value: confirmedSaved,
+      });
+      setStatusMessage(
+        confirmedSaved ? "Proje kaydedildi." : "Proje kaydedilenlerden çıkarıldı."
+      );
+      onSaveChange?.(project.id, confirmedSaved);
+    } catch (err) {
+      console.error("Unable to update saved project", err);
+      setSaveError("Kaydetme durumu güncellenemedi. Lütfen tekrar deneyin.");
+    } finally {
+      setSaving(false);
+    }
+  };
 
   return (
     <article className="group overflow-hidden border border-border bg-surface">
@@ -62,11 +135,48 @@ export function ProjectCard({ project }: { project: ProjectCardData }) {
             <Avatar name={project.author.name} src={project.author.avatarUrl} />
             <span className="truncate">{project.author.name}</span>
           </Link>
-          <div className="flex shrink-0 items-center gap-3 text-foreground/75">
+          <div className="flex shrink-0 items-center gap-2 text-foreground/75">
             <span className="flex items-center gap-1" aria-label={`${project._count.likes} beğeni`}><Heart size={15} aria-hidden="true" />{project._count.likes}</span>
             <span className="flex items-center gap-1" aria-label={`${project._count.comments} yorum`}><MessageCircle size={15} aria-hidden="true" />{project._count.comments}</span>
+            <button
+              type="button"
+              onClick={() => void toggleSave()}
+              disabled={authLoading || saving}
+              aria-pressed={saved}
+              aria-busy={saving}
+              aria-label={saved ? `${project.title} projesini kaydedilenlerden çıkar` : `${project.title} projesini kaydet`}
+              title={saved ? "Kaydedildi" : "Kaydet"}
+              data-testid={`save-project-${project.id}`}
+              className={`inline-flex h-11 w-11 items-center justify-center rounded-full border transition-colors disabled:pointer-events-none disabled:opacity-60 ${
+                saved
+                  ? "border-primary bg-blush text-foreground hover:bg-primary/25"
+                  : "border-border bg-surface text-foreground/75 hover:bg-blush hover:text-foreground"
+              }`}
+            >
+              {saving ? (
+                <LoaderCircle size={16} className="animate-spin" aria-hidden="true" />
+              ) : (
+                <Bookmark size={16} className={saved ? "fill-current" : undefined} aria-hidden="true" />
+              )}
+            </button>
           </div>
         </div>
+        <p role="status" className="sr-only">
+          {saving ? "Kaydetme durumu güncelleniyor." : statusMessage}
+        </p>
+        {saveError && (
+          <div className="fixed right-4 top-4 z-50 flex max-w-[calc(100vw-2rem)] items-start gap-3 rounded-md border border-red-200 bg-surface px-4 py-3 text-sm text-red-700 shadow-lg">
+            <p role="alert">{saveError}</p>
+            <button
+              type="button"
+              onClick={() => setSaveError(null)}
+              aria-label="Bildirimi kapat"
+              className="shrink-0 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+              <X size={16} aria-hidden="true" />
+            </button>
+          </div>
+        )}
       </div>
     </article>
   );
